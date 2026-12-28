@@ -4,3 +4,9 @@
 Writing /tmp/kuchi/collect.py
 Writing /tmp/kuchi/kuchipaku.py
 いま 0.0分 / 目標 60分
+[  0.9分] https://www.youtube.com/watch?v=LdY98k4SfR8  12文 採用（確認用）
+[  1.4分] https://www.youtube.com/watch?v=ikpui6aJysY  5文 採用（確認用）
+[  1.4分] https://www.youtube.com/watch?v=3Meprkn0k0s  見送り: 顔の位置が一覧と合わない (0/6)
+[  1.4分] https://www.youtube.com/watch?v=ZIx9itmQ3qA  見送り: 条件に合う文がない {'横向き・ずれ': 15}
+[  2.3分] https://www.youtube.com/watch?v=wRLLrGeQfI4  11文 採用（確認用）
+[  2.6分] https://www.youtube.com/watch?v=k2Y-cy9aes0  5文 採用（確認用）

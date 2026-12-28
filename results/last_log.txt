@@ -1,0 +1,34 @@
+最初から始めます
+/tmp/kuchi
+準備OK
+Writing /tmp/kuchi/collect.py
+Writing /tmp/kuchi/kuchipaku.py
+いま 0.0分 / 目標 60分
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  一覧 train_major.csv: ここまで 4477本 356388文
+  一覧 train_minor.csv: ここまで 4477本 356388文
+  一覧 val_major.csv: ここまで 4547本 362215文
+  一覧 val_minor.csv: ここまで 4547本 362215文
+  一覧 test.csv: ここまで 4608本 369643文
+  顔の位置の記録 66048件を取り出し中
+    3.4GB目 / 取れた記録 5445件（1分）
+    6.7GB目 / 取れた記録 10822件（2分）
+    10.1GB目 / 取れた記録 16738件（3分）
+    13.5GB目 / 取れた記録 23198件（4分）
+    16.8GB目 / 取れた記録 28896件（4分）
+    20.1GB目 / 取れた記録 35211件（5分）
+    23.4GB目 / 取れた記録 40043件（6分）
+    26.8GB目 / 取れた記録 45439件（7分）
+    30.1GB目 / 取れた記録 51020件（8分）
+    33.5GB目 / 取れた記録 56313件（9分）
+    36.9GB目 / 取れた記録 62573件（10分）
+  使える動画 4608本（確認用 131本）、369643文（10分かかった）
+ERROR: [youtube] LdY98k4SfR8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+YouTubeがこの環境からの取得を断っています。
+  w-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+終了: 合計 0.0分 -> /tmp/kuchi/data/videos
+学習は飛ばします
+読む動画はありません
+{"target": 60, "minutes": 0.0, "clips": 0, "finished": false, "mode": "\u53ce\u96c6\u3060\u3051", "before": null, "after": null}
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
