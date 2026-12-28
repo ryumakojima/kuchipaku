@@ -1,6 +1,6 @@
 {
  "good": "colab",
- "running": null,
+ "running": "k",
  "phase": "collect",
  "level": 1,
  "runs": 3,
