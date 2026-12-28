@@ -1,17 +1,32 @@
 """Kaggleで会見の動画（Wikimedia Commons・CC BY）を落とし、顔と文を切り出して、前回の続きから学習する。
-pipeline.py が FILES に colab/ の中身を入れて送る"""
+pipeline.py が FILES に colab/ の中身を入れて送る。Colabでも同じものが動く（colab/start.py から）"""
 import csv, glob, json, os, re, shutil, subprocess, sys, tarfile, time
 FILES = __FILES__
-W = "/tmp/kuchi"; BASE = f"{W}/data"; VIDEOS = f"{BASE}/videos"; MODEL = f"{BASE}/model.pt"; HOME = f"{W}/home"; OUT = "/kaggle/working"
+W = "/tmp/kuchi"; BASE = f"{W}/data"; VIDEOS = f"{BASE}/videos"; MODEL = f"{BASE}/model.pt"; HOME = f"{W}/home"; OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else f"{W}/out"
+COLAB = not OUT.startswith("/kaggle"); CUT = float(os.environ.get("CUT_HOURS", 4.5)); TRAIN = float(os.environ.get("TRAIN_HOURS", 4))
 os.environ["MULTIVSR"] = f"{W}/multivsr"
-for d in (f"{W}/ckpt", HOME): os.makedirs(d, exist_ok=True)
+for d in (f"{W}/ckpt", HOME, OUT): os.makedirs(d, exist_ok=True)
 for n, c in FILES.items():
     for d in (HOME, W): open(f"{d}/{n}", "w", encoding="utf-8").write(c)
 sh = lambda c: subprocess.run(c, shell=True, check=True)
 sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1")
 sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
+if COLAB: sh(f"{sys.executable} -m pip install -q kaggle==2.2.6")
 import torch
 assert torch.cuda.is_available(), "GPUがありません"
+def save(s):
+    """集めた文・モデルを、Kaggleの自分用データに戻す（Colabのとき）"""
+    json.dump(s, open(f"{OUT}/summary.json", "w"))
+    with tarfile.open(f"{OUT}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")
+    json.dump({"title": "kuchipaku-colab", "id": "ryumakojima/kuchipaku-colab", "licenses": [{"name": "other"}]}, open(f"{OUT}/dataset-metadata.json", "w"))
+    for _ in range(3):
+        c = subprocess.run(["kaggle", "datasets", "version", "-p", OUT, "-m", "colab"], capture_output=True, text=True); print(c.stdout[-300:], c.stderr[-300:], flush=True)
+        if c.returncode == 0: return
+        time.sleep(60)
+    sys.exit("Kaggleに戻せませんでした")
+if COLAB and not os.path.isdir(VIDEOS):
+    sh(f"kaggle datasets download ryumakojima/kuchipaku-colab -f kuchipaku_state.bin -p {W}/in && cd {W}/in && if [ -f kuchipaku_state.bin.zip ]; then unzip -q kuchipaku_state.bin.zip && rm kuchipaku_state.bin.zip; fi")
+    with tarfile.open(f"{W}/in/kuchipaku_state.bin") as t: t.extractall(W, filter="data")
 if not os.path.isdir(VIDEOS):
     with tarfile.open(max(glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True), key=os.path.getmtime)) as t: t.extractall(W, filter="data")
 def get(url, out):
@@ -61,13 +76,13 @@ nv = f"{VENV}/lib/python3.12/site-packages/nvidia"
 env = {**os.environ, "MPLBACKEND": "Agg", "GLOG_minloglevel": "2", "TF_CPP_MIN_LOG_LEVEL": "2", "PATH": f"{VENV}/bin:" + os.environ["PATH"],
        "LD_LIBRARY_PATH": f"{nv}/cublas/lib:{nv}/cudnn/lib:" + os.environ.get("LD_LIBRARY_PATH", "")}
 env.pop("PYTHONPATH", None)
-N = min(3, max(1, os.cpu_count() - 1)); C = f"{BASE}/collect"; ps = []; base = len(open(f"{C}/done.jsonl").readlines()); print("CPU", os.cpu_count(), "→", N, "並列"); t0 = time.time()
+N = 2 if COLAB else min(3, max(1, os.cpu_count() - 1)); C = f"{BASE}/collect"; ps = []; base = len(open(f"{C}/done.jsonl").readlines()); print("CPU", os.cpu_count(), "→", N, "並列"); t0 = time.time()
 for i in range(N):
     d = f"{W}/shard{i}"; os.makedirs(d, exist_ok=True)
     if not os.path.exists(f"{d}/done.jsonl"): shutil.copy(f"{C}/done.jsonl", d)
     json.dump({"use_multivsr": False, "target_minutes": 100000, "max_minutes_per_video": 3, "scan_minutes": 7, "min_face_px": 56, "turn": 0.22, "shard": [i, N], "out_dir": VIDEOS,
                "state_dir": d, "inbox_dir": IN, "work_dir": f"{W}/work{i}"}, open(f"{W}/config{i}.json", "w"), ensure_ascii=False)
-    ps.append(subprocess.Popen([f"{VENV}/bin/python", "-u", f"{W}/collect.py", f"{W}/config{i}.json"], env={**env, "CUDA_VISIBLE_DEVICES": str(i % torch.cuda.device_count())}, stdout=open(f"{d}/log.txt", "a"), stderr=subprocess.STDOUT))
+    ps.append(subprocess.Popen(["nice", "-n", "10", f"{VENV}/bin/python", "-u", f"{W}/collect.py", f"{W}/config{i}.json"], env={**env, "CUDA_VISIBLE_DEVICES": str(i % torch.cuda.device_count())}, stdout=open(f"{d}/log.txt", "a"), stderr=subprocess.STDOUT))
     if i == 0: time.sleep(60)                 # 文字起こしのモデルを1回だけ落とすため、少し待つ
 def merge():
     """分担した記録を1つに戻す"""
@@ -83,7 +98,7 @@ def tally():
 while any(p.poll() is None for p in ps):
     time.sleep(120); a, b, c = tally(); seen = sum(len(open(f"{W}/shard{i}/done.jsonl").readlines()) for i in range(N)) - N * base
     print(f"  {(time.time()-t0)/60:.0f}分経過: 見た動画 {seen}本 / 使えた {a}本・{b}文・{c:.1f}分", flush=True)
-    if time.time() - t0 > 4.5 * 3600:                # 時間を区切って、集まったぶんで学習に進む
+    if time.time() - t0 > CUT * 3600:                # 時間を区切って、集まったぶんで学習に進む
         for p in ps: p.terminate()
         for p in ps: p.wait()
         print("時間なので切り出しはここまで")
@@ -91,6 +106,7 @@ for i, p in enumerate(ps):
     if p.returncode and p.returncode > 0: print(open(f"{W}/shard{i}/log.txt").read()[-1500:])
 assert not all((p.returncode or 0) > 0 for p in ps), "切り出しが止まりました"
 merge()
+if COLAB: save({"at": 1, "mode": "切り出しまで"})       # ここまでを残しておけば、途中で切れても続きからできる
 
 #@title 4. 学習
 import sys; sys.path.insert(0, "/tmp/kuchi")
@@ -99,13 +115,16 @@ vis = k.load_visual(f"{W}/ckpt/visual.pth")
 model = k.load_reader(f"{W}/ckpt/reader.pth")
 clips = k.prepare(VIDEOS, f"{BASE}/cache", vis, model, others=k.load_others(f"{BASE}/collect/clips.csv"), copies=2)
 clips = k.matching(model, clips, lambda c: not c["src"].startswith("http"))
-b, a = k.train(model, clips, MODEL, epochs=30, lr=5e-5, patience=4, max_hours=4)
+b, a = k.train(model, clips, MODEL, epochs=30, lr=5e-5, patience=4, max_hours=TRAIN)
 
 #@title 5. 結果を残す
 print(open(MODEL + ".txt", encoding="utf-8").read()[:3000])
 m = sum(float(r["sec"]) for r in csv.DictReader(open(f"{BASE}/collect/clips.csv", encoding="utf-8"))) / 60
-json.dump({"target": 60, "minutes": round(m, 1), "clips": len(glob.glob(VIDEOS + "/*.mp4")), "finished": bool(a), "mode": "学習だけ", "blocked": False,
-           "before": list(b.values())[0], "after": list(a.values())[0]}, open(f"{OUT}/summary.json", "w"))
+R = {"at": int(time.time()), "target": 60, "minutes": round(m, 1), "clips": len(glob.glob(VIDEOS + "/*.mp4")), "finished": bool(a), "mode": "学習だけ", "blocked": False,
+     "before": list(b.values())[0], "after": list(a.values())[0]}
+json.dump(R, open(f"{OUT}/summary.json", "w")); print(R, flush=True)
 shutil.copy(MODEL + ".txt", f"{OUT}/result.txt"); shutil.copy(f"{BASE}/collect/credits.csv", OUT)
-with tarfile.open(f"{W}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")
-shutil.move(f"{W}/kuchipaku_state.bin", f"{OUT}/kuchipaku_state.bin"); print(open(f"{OUT}/summary.json").read())
+if COLAB: save(R); print("全部おわり", flush=True)
+else:
+    with tarfile.open(f"{W}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")
+    shutil.move(f"{W}/kuchipaku_state.bin", f"{OUT}/kuchipaku_state.bin")
