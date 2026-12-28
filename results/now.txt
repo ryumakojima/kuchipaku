@@ -10,3 +10,11 @@ Writing /tmp/kuchi/kuchipaku.py
 [  1.4分] https://www.youtube.com/watch?v=ZIx9itmQ3qA  見送り: 条件に合う文がない {'横向き・ずれ': 15}
 [  2.3分] https://www.youtube.com/watch?v=wRLLrGeQfI4  11文 採用（確認用）
 [  2.6分] https://www.youtube.com/watch?v=k2Y-cy9aes0  5文 採用（確認用）
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  3.0分] https://www.youtube.com/watch?v=VOoXm58XO18  5文 採用（確認用）
+[  3.0分] https://www.youtube.com/watch?v=_u3WLruuOrw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  4.0分] https://www.youtube.com/watch?v=lE2OBs1Njak  13文 採用（確認用）
+[  5.0分] https://www.youtube.com/watch?v=9eYLKhpz1J0  15文 採用（確認用）
+[  5.5分] https://www.youtube.com/watch?v=tBZSJslSX3g  5文 採用（確認用）
+[  5.5分] https://www.youtube.com/watch?v=Is5xA80Rzao  見送り: 顔の位置が一覧と合わない (0/6)
+[  5.6分] https://www.youtube.com/watch?v=_sGNZKzeMWU  3文 採用（確認用）
