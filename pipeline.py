@@ -61,6 +61,7 @@ def source(s):
 
 def push(s):
     """つぎの実行をKaggleに送る。画面もスマホもいらない"""
+    if s.get("extra"): return push_extra(s)
     if s["phase"] == "collect" and time.time() < s.get("wait", 0): return print("休止中。次に集めるのは", time.strftime("%m/%d %H:%M UTC", time.gmtime(s["wait"])))
     slot = "d" if s["good"] == "c" else "c"
     target, gpu = TARGETS[s["level"]], s["phase"] == "train"
@@ -83,6 +84,22 @@ def push(s):
         print("Kaggle側の制限で待ち。次の回でもう一度送ります")
     else:
         fail(s, "Kaggleに送れませんでした", out)
+
+
+def push_extra(s):
+    """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
+    C = ROOT / "colab"
+    code = (C / "kaggle.py").read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in ("collect.py", "kuchipaku.py", "titles.json")}), 1)
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "run.py").write_text(code, encoding="utf-8")
+        Path(d, "kernel-metadata.json").write_text(json.dumps({
+            "id": f"{USER}/kuchipaku-{s['extra']}", "title": f"kuchipaku-{s['extra']}", "code_file": "run.py", "language": "python", "kernel_type": "script",
+            "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4", "competition_sources": [], "model_sources": [], **source(s)}))
+        c, out = kaggle("push", "-p", d)
+    print(out)
+    if c == 0 and "successfully pushed" in out: s["running"] = s["extra"]
+    elif WAIT.search(out): print("Kaggle側の制限で待ち。次の回でもう一度送ります")
+    else: fail(s, "Kaggleに送れませんでした", out)
 
 
 WEB = r'''# 学習済みモデルをブラウザ用に変換する（GPUは使わない）
@@ -204,7 +221,7 @@ def done(s, slot, r):
             if r["minutes"] < 10: return fail(s, f"動画が{r['minutes']}分しか集まりません", "")
             s.update(phase="train", dry=True)
         return
-    s["trained"] += 1
+    s["trained"] += 1; s["extra"] = None
     if not r["finished"]: return                 # 時間切れ。次も学習の続き
     msg = (f"動画 {r['minutes']}分・{r['clips']}文で学習完了\n文字誤り率（学習に使っていない動画）: {r['before']:.1f}% → {r['after']:.1f}%\n"
            "モデルの場所: https://www.kaggle.com/" + (f"datasets/{USER}/kuchipaku-colab" if slot == "colab" else f"code/{USER}/kuchipaku-{slot}/output"))

@@ -12,7 +12,8 @@ def runs(on, gap, least):
         else: out.append([i, i])
     return [(a, b + 1) for a, b in out if b - a >= least]
 if not os.path.exists(W + "/seg.json"):
-    v = W + "/v.mp4"; k.to_25fps(SRC, v); tr = k.face_track(v); n = len(tr)
+    # iPhoneの空間オーディオは読めないので外す
+    v = W + "/v.mp4"; A = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index,codec_name", "-of", "csv=p=0", SRC], capture_output=True, text=True).stdout.split(); A = [q.split(",")[0] for q in A if "aac" in q or "pcm" in q or "alac" in q]; subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", SRC, "-map", "0:v:0", *(["-map", "0:" + A[0]] if A else []), "-c", "copy", W + "/src.mov"], check=True); k.to_25fps(W + "/src.mov", v); tr = k.face_track(v); n = len(tr)
     faces = [k.crop_face(f, *t, "tight") if not np.isnan(t).any() else np.zeros((160, 160, 3), np.uint8) for f, t in zip(k.frames_of(v), tr)]
     faces = np.stack(faces[:n]); np.save(W + "/faces.npy", faces)
     g = np.stack([cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (5, 5), 0) for f in faces]).astype(np.float32)[:, 85:140, 45:115]
