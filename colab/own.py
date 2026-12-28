@@ -25,5 +25,6 @@ for n, f in new.items():
     if os.path.exists(f"{W}/mine_{n}/sheet.jpg"): sh(f"cp '{W}/mine_{n}/sheet.jpg' '{HOME}/{n}.jpg'")
 r = subprocess.run(["python3", f"{W}/own_train.py", HOME], capture_output=True, text=True)
 open(f"{HOME}/自分_学習.txt", "w", encoding="utf-8").write(r.stdout + (r.stderr[-3000:] if r.returncode else "")); print(r.stdout, r.stderr[-1500:])
-drive.flush_and_unmount()
-if r.returncode == 0: runtime.unassign()
+drive.flush_and_unmount(); print("自分の動画は終わり", r.returncode)
+if subprocess.run(["pgrep", "-f", f"{W}/go.py"], capture_output=True).returncode == 0: exec(open(f"{W}/repo/colab/start.py", encoding="utf-8").read())      # 会見の学習が動いていれば、終わるまで見守る
+elif r.returncode == 0: runtime.unassign()
