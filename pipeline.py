@@ -180,8 +180,10 @@ def colab(s):
         subprocess.run(["kaggle", "datasets", "download", f"{USER}/kuchipaku-colab", "-f", "summary.json", "-p", d], capture_output=True)
         f = Path(d, "summary.json")
         if f.exists():
-            s["colab"] = 0; s["runs"] += 1
-            return done(s, "colab", json.loads(f.read_text()))
+            r = json.loads(f.read_text())
+            if r.get("at", 1) > s.get("colab_at", 0):       # 前に受け取ったものと同じなら、新しい結果を待つ
+                s.update(colab=0, colab_at=r.get("at", 1)); s["runs"] += 1
+                return done(s, "colab", r)
     if time.time() > s["colab"]: s["colab"] = 0; print("Colabの結果が来ないので、Kaggleで学習します")
     else: print("Colabの学習を待っています")
 
