@@ -6,5 +6,11 @@
  "fails": 0,
  "stopped": false,
  "done": false,
- "history": []
+ "history": [],
+ "web": {
+  "run": 0,
+  "running": false,
+  "fails": 0,
+  "live": 0
+ }
 }
