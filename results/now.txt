@@ -1,20 +1,17 @@
-前回の続きから始めます
-/tmp/kuchi
-準備OK
-Writing /tmp/kuchi/collect.py
-Writing /tmp/kuchi/kuchipaku.py
-いま 0.0分 / 目標 60分
-[  0.9分] https://www.youtube.com/watch?v=LdY98k4SfR8  12文 採用（確認用）
-[  1.4分] https://www.youtube.com/watch?v=ikpui6aJysY  5文 採用（確認用）
-[  1.4分] https://www.youtube.com/watch?v=3Meprkn0k0s  見送り: 顔の位置が一覧と合わない (0/6)
-[  1.4分] https://www.youtube.com/watch?v=ZIx9itmQ3qA  見送り: 条件に合う文がない {'横向き・ずれ': 15}
-[  2.3分] https://www.youtube.com/watch?v=wRLLrGeQfI4  11文 採用（確認用）
-[  2.6分] https://www.youtube.com/watch?v=k2Y-cy9aes0  5文 採用（確認用）
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  3.0分] https://www.youtube.com/watch?v=VOoXm58XO18  5文 採用（確認用）
-[  3.0分] https://www.youtube.com/watch?v=_u3WLruuOrw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  4.0分] https://www.youtube.com/watch?v=lE2OBs1Njak  13文 採用（確認用）
-[  5.0分] https://www.youtube.com/watch?v=9eYLKhpz1J0  15文 採用（確認用）
-[  5.5分] https://www.youtube.com/watch?v=tBZSJslSX3g  5文 採用（確認用）
-[  5.5分] https://www.youtube.com/watch?v=Is5xA80Rzao  見送り: 顔の位置が一覧と合わない (0/6)
-[  5.6分] https://www.youtube.com/watch?v=_sGNZKzeMWU  3文 採用（確認用）
+準備OK Tesla T4 2 枚 / CPU 4 / 386 文
+  15/90本（1分）
+  30/90本（1分）
+  45/90本（2分）
+  60/90本（2分）
+  75/90本（4分）
+  90/90本（5分）
+落とした動画 90 本 / 確認用と同じなので外した 0 本
+CPU 4 → 3 並列
+  3分経過: 見た動画 2本 / 使えた 1本・15文・1.1分
+  5分経過: 見た動画 5本 / 使えた 1本・15文・1.1分
+  7分経過: 見た動画 7本 / 使えた 3本・58文・4.2分
+  9分経過: 見た動画 9本 / 使えた 3本・58文・4.2分
+  11分経過: 見た動画 10本 / 使えた 3本・58文・4.2分
+  13分経過: 見た動画 11本 / 使えた 3本・58文・4.2分
+  15分経過: 見た動画 14本 / 使えた 6本・124文・9.7分
+  17分経過: 見た動画 17本 / 使えた 7本・150文・11.9分
