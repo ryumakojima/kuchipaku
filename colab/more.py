@@ -13,7 +13,7 @@ for q in ("大臣記者会見", "閣僚記者会見", "大臣会見", "官房長
 def get(**k):
     k = {"action": "query", "format": "json", **k}
     while True:
-        r = requests.get(A, params=k, headers=H, timeout=60).json(); yield r
+        r = requests.post(A, data=k, headers=H, timeout=60).json(); yield r
         if "continue" not in r: return
         k.update(r["continue"]); time.sleep(.2)
 cats = collections.Counter(); T = list(old)                      # 使った動画と同じ分類に入っている動画も集める
@@ -29,9 +29,9 @@ for c, n in cats.most_common(400):
         for m in r["query"]["categorymembers"]:
             if re.search(r"\.(webm|ogv|mp4)$", m["title"]): names.add(m["title"][5:]); k += 1
     if k > 5: print(n, k, c)
-names = sorted(names - set(found) - old)
+names = sorted(t for t in names - set(found) - old if re.search("[ぁ-んァ-ン一-龥]", t))
 for i in range(0, len(names), 40):
-    for p in requests.get(A, params={"action": "query", "format": "json", "titles": "|".join("File:" + t for t in names[i:i+40]), "prop": "videoinfo", "viprop": "extmetadata|size", "viextmetadatafilter": "LicenseShortName|Artist"}, headers=H, timeout=60).json()["query"]["pages"].values():
+    for p in requests.post(A, data={"action": "query", "format": "json", "titles": "|".join("File:" + t for t in names[i:i+40]), "prop": "videoinfo", "viprop": "extmetadata|size", "viextmetadatafilter": "LicenseShortName|Artist"}, headers=H, timeout=60).json()["query"]["pages"].values():
         v = p.get("videoinfo", [{}])[0]; m = v.get("extmetadata", {})
         found[p["title"][5:]] = (v.get("duration", 0), v.get("height", 0), m.get("LicenseShortName", {}).get("value", ""), re.sub("<[^>]+>", "", m.get("Artist", {}).get("value", ""))[:24], "cat")
 ja = {t: x for t, x in found.items() if t not in old and re.search("[ぁ-んァ-ン一-龥]", t) and 40 < x[0] < 9000 and x[1] >= 240 and re.match("CC BY|CC0|Public|CC-BY|Attribution", x[2])}
