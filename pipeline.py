@@ -20,17 +20,24 @@ def kaggle(*a):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def tidy(out):
+    """ログから文字化けと、いらない行を除く"""
+    try: out = "".join(e.get("data", "") for e in json.loads(out)) if out.lstrip().startswith("[{") else out
+    except ValueError: pass
+    if "ã" in out:
+        try: out = "".join(c if ord(c) < 256 else "?" for c in out).encode("latin-1").decode("utf-8", "replace")
+        except UnicodeError: pass
+    lines = [l.rstrip()[:300] for l in re.split(r"[\r\n]+", out)]
+    return "\n".join(l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen[ _]modules|PYDEVD_|SyntaxWarning|^W0000|^I0000|NbConvertApp", l))
+
+
 def peek(name, seconds=60):
     """実行中のログを少しだけ読み、終わりのほうを results/now.txt に残す"""
     try:
         out = subprocess.run(["kaggle", "kernels", "logs", name, "--follow"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              timeout=seconds, env={**os.environ, "PYTHONUNBUFFERED": "1"}).stdout
     except subprocess.TimeoutExpired as e: out = e.stdout or b""
-    out = out.decode("utf-8", "replace")
-    try: out = "".join(c if ord(c) < 256 else "?" for c in out).encode("latin-1").decode("utf-8", "replace") if "ã" in out else out      # 文字化けを直す
-    except UnicodeError: pass
-    lines = [l.rstrip() for l in re.split(r"[\r\n]+", out)]
-    lines = [l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen modules|PYDEVD_|SyntaxWarning", l)][-60:]
+    lines = tidy(out.decode("utf-8", "replace")).splitlines()[-60:]
     RESULTS.mkdir(exist_ok=True); (RESULTS / "now.txt").write_text("\n".join(l[:300] for l in lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
@@ -153,6 +160,8 @@ def finish(s):
         if Path(d, "result.txt").exists() and r["mode"] != "収集だけ":
             (RESULTS / f"{s['runs']:02d}_{r['target']}min.txt").write_text(Path(d, "result.txt").read_text(encoding="utf-8"), encoding="utf-8")
     s.update(good=slot, running=None, fails=0)
+    log = kaggle("logs", f"{USER}/kuchipaku-{slot}")[1]
+    (RESULTS / "last_log.txt").write_text(tidy(log)[-20000:] + "\n", encoding="utf-8")
     s["history"].append(r)
     print("結果:", r)
     if r["mode"] == "収集だけ":
