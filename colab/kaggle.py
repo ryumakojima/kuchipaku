@@ -106,6 +106,29 @@ for i, p in enumerate(ps):
     if p.returncode and p.returncode > 0: print(open(f"{W}/shard{i}/log.txt").read()[-1500:])
 assert not all((p.returncode or 0) > 0 for p in ps), "切り出しが止まりました"
 merge()
+def join(ref):
+    """同時に動いていたKaggleの結果（文・モデル）が出るのを待って、こちらの文を足す"""
+    print("Kaggleの結果を待っています", flush=True); t1 = time.time()
+    while True:
+        c = subprocess.run(["kaggle", "kernels", "status", ref], capture_output=True, text=True).stdout
+        if "COMPLETE" in c: break
+        if re.search("ERROR|CANCEL", c) or time.time() - t1 > 5 * 3600: return print("Kaggleの結果が使えないので、こちらだけで進めます", c)
+        time.sleep(120)
+    D = f"{W}/join"; sh(f"kaggle kernels output {ref} -p {D} --file-pattern '^kuchipaku_state[.]bin$'")
+    with tarfile.open(f"{D}/kuchipaku_state.bin") as t: t.extractall(D, filter="data")
+    os.remove(f"{D}/kuchipaku_state.bin"); A, B = f"{D}/data", BASE; n = 0
+    for f, key in (("clips.csv", "file"), ("credits.csv", "file")):
+        old = list(csv.DictReader(open(f"{A}/collect/{f}", encoding="utf-8"))); have = {r[key] for r in old}
+        add = [r for r in csv.DictReader(open(f"{B}/collect/{f}", encoding="utf-8")) if r[key] not in have]
+        with open(f"{A}/collect/{f}", "a", newline="", encoding="utf-8") as o: csv.DictWriter(o, old[0].keys(), extrasaction="ignore").writerows(add)
+        if f == "clips.csv":
+            for r in add:
+                for x in (r["file"], os.path.splitext(r["file"])[0] + ".txt"):
+                    if os.path.exists(f"{B}/videos/{x}"): shutil.copy2(f"{B}/videos/{x}", f"{A}/videos/{x}"); n += x == r["file"]
+    main = set(open(f"{A}/collect/done.jsonl", encoding="utf-8"))
+    open(f"{A}/collect/done.jsonl", "a", encoding="utf-8").writelines(l for l in open(f"{B}/collect/done.jsonl", encoding="utf-8") if l not in main)
+    shutil.rmtree(B); shutil.move(A, B); print("Kaggleの結果に", n, "文を足しました", flush=True)
+if os.environ.get("MERGE"): join(os.environ["MERGE"])
 if COLAB: save({"at": 1, "mode": "切り出しまで"})       # ここまでを残しておけば、途中で切れても続きからできる
 
 #@title 4. 学習

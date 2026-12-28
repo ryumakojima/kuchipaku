@@ -23,7 +23,8 @@ for i in range(0, len(T), 40):
 names = set()
 for c, n in cats.most_common(400):
     if re.search("CC-BY|CC-PD|License|review|Uploaded|WebM|webm|maintenance|Self-pub|template|needing|without", c): continue
-    k = 0
+    k = 0; size = max(x.get("categoryinfo", {}).get("files", 0) for r in get(prop="categoryinfo", titles=c) for x in r["query"]["pages"].values())
+    if size > 2500 or not re.search("[ぁ-んァ-ン一-龥]|[Jj]apan|Prime Minister|minister|conference|Agency|[Vv]ideo", c): print("  -", n, size, c); continue
     for r in get(list="categorymembers", cmtitle=c, cmtype="file", cmlimit=500):
         for m in r["query"]["categorymembers"]:
             if re.search(r"\.(webm|ogv|mp4)$", m["title"]): names.add(m["title"][5:]); k += 1
