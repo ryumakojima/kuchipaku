@@ -261,13 +261,14 @@ def batchify(items, train):
     for i, (x, y) in enumerate(zip(xs, ys)): X[i, :len(x)] = x; M[i, 0, :len(x)] = 1; Y[i, :len(y)] = y
     return X.to(DEV), M.to(DEV), Y.to(DEV)
 
+SMOOTH = 0.1      # 正解以外の文字にも少し確率を配る量
 def loss_of(model, items, train):
     X, M, Y = batchify(items, train)
     inp = Y[:, :-1].clamp(min=0); out = Y[:, 1:].clone(); out[:, :len(PROMPT)-1] = -100
     L = inp.shape[1]
     tm = (Y[:, None, :-1] != -100) & _dl.subsequent_mask(L).to(DEV)
     with amp(): logits = model(X, inp, M, tm.long())
-    return F.cross_entropy(logits.float(), out.reshape(-1), ignore_index=-100, label_smoothing=0.1 if train else 0.0)
+    return F.cross_entropy(logits.float(), out.reshape(-1), ignore_index=-100, label_smoothing=SMOOTH if train else 0.0)
 
 def cer(ref, hyp):
     d = list(range(len(hyp)+1))
