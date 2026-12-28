@@ -67,6 +67,7 @@ ai.onmessage = ({ data: m }) => ({
   ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } $("ai").textContent = ""; idle(); },
   nomodel() { noModel = true; $("ai").textContent = "AIは学習中"; idle(); },
   progress() { bar(m.done / m.total); },
+  part() { state("read", m.text); },
   result() { window.last = m; show(m.texts); },
   error() { $("ai").textContent = "AIが止まりました。ページを開き直してください"; console.error(m.message); state("on", "読み取れませんでした"); },
 })[m.type]();

@@ -59,19 +59,44 @@ async function pump(j, end) {
   while (!j.dead && j.done < n && (end || j.done + BATCH + 2 <= n)) {
     const c = Math.min(BATCH, n - j.done), x = new Float32Array(BATCH * 5 * SIZE);
     for (let b = 0; b < c; b++) for (let k = 0; k < 5; k++) x.set(j.frames[j.done + b + k - 2] || zero, (b * 5 + k) * SIZE);
+    for (let b = 0; b < c; b++) j.move.push(motion(j.frames[j.done + b - 1], j.frames[j.done + b]));
     const f = await see(x, BATCH);
     j.feats.push(f.subarray(0, c * 512)); j.done += c;
     for (let i = 0; i < j.done - 2; i++) j.frames[i] = null;
     if (end) post("progress", { done: j.done, total: n });
   }
 }
+function motion(a, b) {                       // 口のあたりの動きの大きさ
+  if (!a || !b) return 0; let s = 0;
+  for (let y = 30; y < 74; y += 2) for (let x = 24; x < 72; x += 2) s += Math.abs(a[(y * 96 + x) * 3 + 1] - b[(y * 96 + x) * 3 + 1]);
+  return s;
+}
+const LONG = 85, MIN = 30;                     // モデルが一度に読めるのは20文字くらいまで。長いときは口が止まったところで区切る
+function pieces(move) {
+  const n = move.length, v = move.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += move[Math.min(n - 1, Math.max(0, i + k))]; return s; });
+  const out = []; let a = 0;
+  while (n - a > LONG) {
+    const hi = Math.min(a + LONG - 5, n - MIN); let c = a + MIN;
+    for (let i = a + MIN; i <= hi; i++) if (v[i] * (1 - .25 * (i - a) / LONG) < v[c] * (1 - .25 * (c - a) / LONG)) c = i;
+    out.push([a, c]); a = c;
+  }
+  out.push([a, n]); return out;
+}
 async function finish(j) {
   await pump(j, true); if (j.dead) return;
   const f = new Float32Array(j.done * 512); let at = 0;
   for (const p of j.feats) { f.set(p, at); at += p.length; }
-  const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f, [1, j.done, 512]) })).cross;
-  const r = await beam(cross, j.beam || 5, j.max || 20 + Math.ceil(j.done / 25 * 20));
-  post("result", { texts: r.texts, ids: r.ids, feats: j.debug ? f : null, ms: performance.now() - j.t0 });
+  const cuts = j.whole ? [[0, j.done]] : pieces(j.move), got = [];
+  for (const [a, b] of cuts) {
+    const u = Math.max(0, a - 2), w = Math.min(j.done, b + 2);
+    const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f.slice(u * 512, w * 512), [1, w - u, 512]) })).cross;
+    got.push(await beam(cross, j.beam || 5, j.max || 20 + Math.ceil((w - u) / 25 * 20)));
+    if (j.dead) return;
+    if (cuts.length > 1) post("part", { text: got.map(g => g.texts[0] || "").join("") });
+  }
+  const top = got.map(g => g.texts[0] || ""), texts = [top.join("")];      // ほかの候補は、1か所だけ入れかえたもの
+  for (let k = 1; k < 4 && texts.length < 4; k++) for (let i = got.length - 1; i >= 0 && texts.length < 4; i--) if (got[i].texts[k]) { const t = top.map((x, q) => q === i ? got[i].texts[k] : x).join(""); if (!texts.includes(t)) texts.push(t); }
+  post("result", { texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, ms: performance.now() - j.t0 });
 }
 async function beam(cross, B, max) {
   let past = new ort.Tensor("float32", new Float32Array(0), [LAYERS, 2, 1, HEADS, 0, DIM]);
@@ -106,7 +131,7 @@ function text(q) {
 onmessage = ({ data: m }) => {
   const run = f => chain = chain.then(f).catch(e => { console.error(e); post("error", { message: String(e && e.message || e) }); });
   if (m.type === "load") run(load);
-  if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], done: 0, t0: 0, ...m.opt }; }
+  if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], move: [], done: 0, t0: 0, ...m.opt }; }
   if (m.type === "frames" && job) { const j = job; for (const f of m.frames) j.frames.push(f); if (S.decoder) run(() => pump(j)); }
   if (m.type === "stop" && job) { const j = job; j.t0 = performance.now(); run(() => finish(j)); }
   if (m.type === "cancel" && job) { job.dead = true; job = null; }
