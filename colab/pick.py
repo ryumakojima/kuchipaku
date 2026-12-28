@@ -12,6 +12,9 @@ for t, (sec, h, lic, who, q) in J.items():
     if re.search("プロレス|試合|戦闘|訓練|共同記者|共同会見|首脳|訪問|式典|サミット|会議|歓迎|晩餐|視察|表敬|手話|サイバー|ダイジェスト|[A-Za-z]{12}", t + who): s -= 3
     if h < 360: s -= 1
     if s >= 3: P.append((s, t, sec))
-P.sort(key=lambda x: (-x[0], x[1])); out = [t for s, t, sec in P][:110]
+P.sort(key=lambda x: (-x[0], x[1])); by = collections.Counter(); out = []
+for s, t, sec in P:                               # 同じ人の定例会見ばかりにならないように
+    by[t[:7]] += 1
+    if by[t[:7]] <= 10: out.append(t)
 json.dump(out, open(f"{W}/titles2.json", "w"), ensure_ascii=False, indent=0)
 print(len(J), "→", len(P), "→", len(out)); print(" / ".join(t.rsplit(".", 1)[0][:26] for t in out))
