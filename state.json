@@ -72,9 +72,9 @@
  ],
  "web": {
   "run": 3,
-  "running": true,
+  "running": false,
   "fails": 0,
-  "live": 2
+  "live": 3
  },
  "wait": 1798545600,
  "colab": 0,
