@@ -1,6 +1,6 @@
 // 口の映像（96×96、25fps）→ 日本語。すべてこの端末の中で計算する
 const LAYERS = 12, HEADS = 12, DIM = 64, SIZE = 96 * 96 * 3, BATCH = 8;
-let ort, S = {}, meta, tokens, gpu = false;
+let ort, S = {}, meta, tokens, ban, gpu = false;
 const post = (type, x = {}) => postMessage({ type, ...x });
 
 async function load() {
@@ -23,6 +23,11 @@ async function load() {
     return out;
   };
   tokens = JSON.parse(new TextDecoder().decode(await read("tokens"))).map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+  ban = new Uint8Array(51865).fill(1); ban[meta.eot] = 0;        // 日本語の文に出ない文字（ハングルなど）は選ばない
+  tokens.forEach((b, i) => {
+    const t = new TextDecoder().decode(b).replace(/\uFFFD/g, "");
+    ban[i] = !/^[\u3040-\u30ff\u4e00-\u9fff々〆a-zA-Z0-9 ]*$/.test(t) || b.some(c => c >= 0xc0 && (c < 0xe3 || c > 0xe9)) ? 1 : 0;
+  });
   gpu = !!(self.navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null));
   ort = await import(gpu ? "./lib/ort.webgpu.min.mjs" : "./lib/ort.wasm.min.mjs");
   ort.env.wasm.wasmPaths = new URL("./lib/", self.location).href;
@@ -75,6 +80,7 @@ async function beam(cross, B, max) {
   for (let step = 0; step < max; step++) {
     const o = await S.decoder.run({ ids, past, cross }), V = o.logp.dims[1], L = o.logp.data, top = [];
     for (let b = 0; b < live.length; b++) for (let i = 0, base = b * V; i < V; i++) {
+      if (ban[i]) continue;
       const s = live[b].s + L[base + i];
       if (top.length < B || s > top[top.length - 1].s) { let p = top.length; while (p && top[p - 1].s < s) p--; top.splice(p, 0, { s, b, i }); if (top.length > B) top.pop(); }
     }
