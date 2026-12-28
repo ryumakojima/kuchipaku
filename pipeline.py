@@ -52,6 +52,13 @@ def save(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+def source(s):
+    """続きに使うもの。ふだんは前のノートの出力、Colabで学習したときはそこから戻したデータ"""
+    colab = s["good"] == "colab"
+    return {"kernel_sources": [] if colab or not s["good"] else [f"{USER}/kuchipaku-{s['good']}"],
+            "dataset_sources": [f"{USER}/kuchipaku-colab"] if colab else []}
+
+
 def push(s):
     """つぎの実行をKaggleに送る。画面もスマホもいらない"""
     if s["phase"] == "collect" and time.time() < s.get("wait", 0): return print("休止中。次に集めるのは", time.strftime("%m/%d %H:%M UTC", time.gmtime(s["wait"])))
@@ -65,8 +72,7 @@ def push(s):
         Path(d, "kernel-metadata.json").write_text(json.dumps({
             "id": f"{USER}/kuchipaku-{slot}", "title": f"kuchipaku-{slot}", "code_file": "notebook.ipynb",
             "language": "python", "kernel_type": "notebook", "is_private": True, "enable_gpu": gpu,
-            "enable_internet": True, **({"machine_shape": "NvidiaTeslaT4"} if gpu else {}), "dataset_sources": [], "competition_sources": [],
-            "model_sources": [], "kernel_sources": [f"{USER}/kuchipaku-{s['good']}"] if s["good"] else []}))
+            "enable_internet": True, **({"machine_shape": "NvidiaTeslaT4"} if gpu else {}), "competition_sources": [], "model_sources": [], **source(s)}))
         code, out = kaggle("push", "-p", d)
     print(out)
     if code == 0 and "successfully pushed" in out:
@@ -127,8 +133,8 @@ def web(s):
             Path(d, "web.py").write_text(web_script(), encoding="utf-8")
             Path(d, "kernel-metadata.json").write_text(json.dumps({
                 "id": name, "title": "kuchipaku-web", "code_file": "web.py", "language": "python", "kernel_type": "script",
-                "is_private": True, "enable_gpu": False, "enable_internet": True, "dataset_sources": [], "competition_sources": [],
-                "model_sources": [], "kernel_sources": [f"{USER}/kuchipaku-{s['good']}"] if s["trained"] else []}))
+                "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [],
+                **(source(s) if s["trained"] else {"kernel_sources": [], "dataset_sources": []})}))
             code, out = kaggle("push", "-p", d)
         print(out)
         if code == 0 and "successfully pushed" in out: w.update(running=True, run=s["trained"])
@@ -165,8 +171,24 @@ def finish(s):
         RESULTS.mkdir(exist_ok=True)
         if Path(d, "result.txt").exists() and r["mode"] != "収集だけ":
             (RESULTS / f"{s['runs']:02d}_{r['target']}min.txt").write_text(Path(d, "result.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    done(s, slot, r)
+
+
+def colab(s):
+    """Colabで学習しているあいだは、結果がデータとして戻ってくるのを待つ"""
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["kaggle", "datasets", "download", f"{USER}/kuchipaku-colab", "-f", "summary.json", "-p", d], capture_output=True)
+        f = Path(d, "summary.json")
+        if f.exists():
+            s["colab"] = 0; s["runs"] += 1
+            return done(s, "colab", json.loads(f.read_text()))
+    if time.time() > s["colab"]: s["colab"] = 0; print("Colabの結果が来ないので、Kaggleで学習します")
+    else: print("Colabの学習を待っています")
+
+
+def done(s, slot, r):
     s.update(good=slot, running=None, fails=0)
-    keep_log(slot)
+    if slot != "colab": keep_log(slot)
     s["history"].append(r)
     print("結果:", r)
     if r["mode"] == "収集だけ":
@@ -183,7 +205,7 @@ def finish(s):
     s["trained"] += 1
     if not r["finished"]: return                 # 時間切れ。次も学習の続き
     msg = (f"動画 {r['minutes']}分・{r['clips']}文で学習完了\n文字誤り率（学習に使っていない動画）: {r['before']:.1f}% → {r['after']:.1f}%\n"
-           f"モデルの場所: https://www.kaggle.com/code/{USER}/kuchipaku-{slot}/output")
+           "モデルの場所: https://www.kaggle.com/" + (f"datasets/{USER}/kuchipaku-colab" if slot == "colab" else f"code/{USER}/kuchipaku-{slot}/output"))
     if s["level"] + 1 < len(TARGETS) and not s["dry"]: s.update(level=s["level"] + 1, phase="collect")
     else: s["done"] = True
     notify("口パク学習が全部終わりました" if s["done"] else f"口パク学習 {r['target']}分ぶん完了", msg)
@@ -197,7 +219,7 @@ def main():
     if s["done"] or s["stopped"]:
         print("終了済み" if s["done"] else "停止中（results/last_error.txt）")
         web(s); return save(s)
-    if s["good"] and not (RESULTS / "last_log.txt").exists(): keep_log(s["good"])
+    if s["good"] and s["good"] != "colab" and not (RESULTS / "last_log.txt").exists(): keep_log(s["good"])
     if s["running"]:
         code, out = kaggle("status", f"{USER}/kuchipaku-{s['running']}")
         print(out)
@@ -210,8 +232,9 @@ def main():
             fail(s, f"Kaggleの実行が止まりました（{st}）", out + "\n" + log)
         elif st == "RUNNING": peek(f"{USER}/kuchipaku-{s['running']}")
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
+    if s.get("colab"): colab(s)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
-    if not (s["running"] or s["done"] or s["stopped"]): push(s)
+    if not (s["running"] or s["done"] or s["stopped"] or s.get("colab")): push(s)
     save(s)
 
 

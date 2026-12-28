@@ -1,6 +1,6 @@
 {
  "good": "d",
- "running": "c",
+ "running": null,
  "phase": "train",
  "level": 0,
  "runs": 2,
@@ -35,5 +35,6 @@
   "fails": 0,
   "live": 0
  },
- "wait": 1798545600
+ "wait": 1798545600,
+ "colab": 1798484394
 }
