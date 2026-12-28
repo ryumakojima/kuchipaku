@@ -1,34 +1,100 @@
-最初から始めます
+前回の続きから始めます
 /tmp/kuchi
 準備OK
 Writing /tmp/kuchi/collect.py
 Writing /tmp/kuchi/kuchipaku.py
 いま 0.0分 / 目標 60分
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-  一覧 train_major.csv: ここまで 4477本 356388文
-  一覧 train_minor.csv: ここまで 4477本 356388文
-  一覧 val_major.csv: ここまで 4547本 362215文
-  一覧 val_minor.csv: ここまで 4547本 362215文
-  一覧 test.csv: ここまで 4608本 369643文
-  顔の位置の記録 66048件を取り出し中
-    3.4GB目 / 取れた記録 5445件（1分）
-    6.7GB目 / 取れた記録 10822件（2分）
-    10.1GB目 / 取れた記録 16738件（3分）
-    13.5GB目 / 取れた記録 23198件（4分）
-    16.8GB目 / 取れた記録 28896件（4分）
-    20.1GB目 / 取れた記録 35211件（5分）
-    23.4GB目 / 取れた記録 40043件（6分）
-    26.8GB目 / 取れた記録 45439件（7分）
-    30.1GB目 / 取れた記録 51020件（8分）
-    33.5GB目 / 取れた記録 56313件（9分）
-    36.9GB目 / 取れた記録 62573件（10分）
-  使える動画 4608本（確認用 131本）、369643文（10分かかった）
-ERROR: [youtube] LdY98k4SfR8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+[  0.9分] https://www.youtube.com/watch?v=LdY98k4SfR8  12文 採用（確認用）
+[  1.4分] https://www.youtube.com/watch?v=ikpui6aJysY  5文 採用（確認用）
+[  1.4分] https://www.youtube.com/watch?v=3Meprkn0k0s  見送り: 顔の位置が一覧と合わない (0/6)
+[  1.4分] https://www.youtube.com/watch?v=ZIx9itmQ3qA  見送り: 条件に合う文がない {'横向き・ずれ': 15}
+[  2.3分] https://www.youtube.com/watch?v=wRLLrGeQfI4  11文 採用（確認用）
+[  2.6分] https://www.youtube.com/watch?v=k2Y-cy9aes0  5文 採用（確認用）
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  3.0分] https://www.youtube.com/watch?v=VOoXm58XO18  5文 採用（確認用）
+[  3.0分] https://www.youtube.com/watch?v=_u3WLruuOrw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  4.0分] https://www.youtube.com/watch?v=lE2OBs1Njak  13文 採用（確認用）
+[  5.0分] https://www.youtube.com/watch?v=9eYLKhpz1J0  15文 採用（確認用）
+[  5.5分] https://www.youtube.com/watch?v=tBZSJslSX3g  5文 採用（確認用）
+[  5.5分] https://www.youtube.com/watch?v=Is5xA80Rzao  見送り: 顔の位置が一覧と合わない (0/6)
+[  5.6分] https://www.youtube.com/watch?v=_sGNZKzeMWU  3文 採用（確認用）
+[  6.5分] https://www.youtube.com/watch?v=OWVBsZTNjPo  16文 採用（確認用）
+[  6.5分] https://www.youtube.com/watch?v=Oy3QohkDZ3A  見送り: 条件に合う文がない {'横向き・ずれ': 12}
+[  6.5分] https://www.youtube.com/watch?v=RUXfsxBvNlA  見送り: 顔の位置が一覧と合わない (1/6)
+[  7.2分] https://www.youtube.com/watch?v=4OO3GgDn4U4  8文 採用（確認用）
+[  7.2分] https://www.youtube.com/watch?v=eaq_nhX2xKA  見送り: 条件に合う文がない {'横向き・ずれ': 6}
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  7.2分] https://www.youtube.com/watch?v=paM0ToVZ-zw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[  7.2分] https://www.youtube.com/watch?v=9OWBmVl_NmU  見送り: 条件に合う文がない {'横向き・ずれ': 13}
+[  7.9分] https://www.youtube.com/watch?v=gE6cGM__QYY  7文 採用（確認用）
+[  8.1分] https://www.youtube.com/watch?v=mjoFxg5rbSE  3文 採用（確認用）
+[h264 @ 0x582e9e2e0800] mmco: unref short failure
+[  8.5分] https://www.youtube.com/watch?v=NC4AlDFWjvc  7文 採用（確認用）
+[  8.9分] https://www.youtube.com/watch?v=pEiBFFuI55A  5文 採用
+[  9.2分] https://www.youtube.com/watch?v=hGyPNN1v9Pg  5文 採用
+[  9.5分] https://www.youtube.com/watch?v=8wJ-jmSef5g  6文 採用
+[  9.5分] https://www.youtube.com/watch?v=XLSh_oBJmJY  見送り: 条件に合う文がない {'横向き・ずれ': 15}
+[  9.6分] https://www.youtube.com/watch?v=RkB-xQz-EuA  1文 採用
+[ 10.0分] https://www.youtube.com/watch?v=nwJfP16RO0c  7文 採用
+[ 11.0分] https://www.youtube.com/watch?v=K9DAyqxKgmc  11文 採用
+[ 11.1分] https://www.youtube.com/watch?v=uaFuCPNCqPA  1文 採用
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+ERROR: [youtube] JIIGAhQPEi4: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  
+[ 11.9分] https://www.youtube.com/watch?v=HXEINDnR-pE  10文 採用
+[ 11.9分] https://www.youtube.com/watch?v=45xutWMrLYY  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[ 11.9分] https://www.youtube.com/watch?v=JIIGAhQPEi4  見送り: o manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+[ 12.3分] https://www.youtube.com/watch?v=zwee-4O70FU  7文 採用
+[ 12.4分] https://www.youtube.com/watch?v=VxCz8aHn45I  1文 採用
+[ 12.4分] https://www.youtube.com/watch?v=ptIrc2JmRg8  見送り: 顔の位置が一覧と合わない (2/6)
+[ 12.4分] https://www.youtube.com/watch?v=S1as3tPLYJE  見送り: 条件に合う文がない {'横向き・ずれ': 12}
+[ 12.6分] https://www.youtube.com/watch?v=lBch_gn9LAI  3文 採用
+[ 12.9分] https://www.youtube.com/watch?v=exIy_r-wi40  6文 採用
+[ 13.6分] https://www.youtube.com/watch?v=TvfCXIfRDtQ  12文 採用
+[ 13.6分] https://www.youtube.com/watch?v=COMa4TAo86M  見送り: 顔の位置が一覧と合わない (1/6)
+[ 13.9分] https://www.youtube.com/watch?v=oieIOVYrj9c  3文 採用
+[ 14.2分] https://www.youtube.com/watch?v=YVzRiuzWC8E  5文 採用
+[ 14.3分] https://www.youtube.com/watch?v=wslxa_zU084  1文 採用
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+[ 15.0分] https://www.youtube.com/watch?v=iVtf8pBcg8E  12文 採用
+[ 15.0分] https://www.youtube.com/watch?v=ss_ByOmKzf4  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[ 15.6分] https://www.youtube.com/watch?v=nuQgExyWqBk  10文 採用
+[ 16.3分] https://www.youtube.com/watch?v=EyU-5GhZZQg  11文 採用
+[ 16.3分] https://www.youtube.com/watch?v=HWJpAxevpkg  見送り: 顔の位置が一覧と合わない (2/6)
+[h264 @ 0x568ebd035a40] mmco: unref short failure
+    Last message repeated 1 times
+[ 16.9分] https://www.youtube.com/watch?v=v6VZwz41wUQ  10文 採用
+[ 17.6分] https://www.youtube.com/watch?v=8nQBG5hvjpk  10文 採用
+[ 18.2分] https://www.youtube.com/watch?v=3MjPunIBz5A  8文 採用
+[ 18.2分] https://www.youtube.com/watch?v=y_elwsna0x8  見送り: 条件に合う文がない {'横向き・ずれ': 15}
+[ 18.2分] https://www.youtube.com/watch?v=z62yUMfOCBo  見送り: 顔の位置が一覧と合わない (1/6)
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+[ 18.3分] https://www.youtube.com/watch?v=9y3rvnuy4fw  1文 採用
+[ 18.3分] https://www.youtube.com/watch?v=rKKOaFFPNp8  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
+[ 19.3分] https://www.youtube.com/watch?v=GmLdCk5Xsh0  17文 採用
+[h264 @ 0x57ee1ef187c0] mmco: unref short failure
+[ 20.3分] https://www.youtube.com/watch?v=uVzBt5bIAkw  21文 採用
+[ 21.2分] https://www.youtube.com/watch?v=gXdxgu1eKSM  16文 採用
+[ 21.8分] https://www.youtube.com/watch?v=dxNyeboNofU  7文 採用
+[ 22.8分] https://www.youtube.com/watch?v=9eVtzbbI_zI  12文 採用
+ERROR: [youtube] p38ZV0KeAAQ: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  
+[ 23.2分] https://www.youtube.com/watch?v=kmKZDoGGooA  6文 採用
+[ 23.2分] https://www.youtube.com/watch?v=AwmZCbpPWLk  見送り: 顔の位置が一覧と合わない (0/6)
+[ 23.5分] https://www.youtube.com/watch?v=9vfESGYzvvM  6文 採用
+[ 23.5分] https://www.youtube.com/watch?v=p38ZV0KeAAQ  見送り: o manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+[ 24.5分] https://www.youtube.com/watch?v=QUBDaX5vtU0  13文 採用
+[ 24.8分] https://www.youtube.com/watch?v=DdmV0OFGUQk  5文 採用
+[ 25.6分] https://www.youtube.com/watch?v=mz5I_ZPUsUc  13文 採用
+[ 26.1分] https://www.youtube.com/watch?v=XGEyLWHoHV4  6文 採用
+ERROR: [youtube] 0j0ufmGGrzY: This video is unavailable
+[ 26.4分] https://www.youtube.com/watch?v=I8RFNo4dW_c  3文 採用
+[ 26.4分] https://www.youtube.com/watch?v=zw7qDhAZ3mY  見送り: 顔の位置が一覧と合わない (1/6)
+[ 26.4分] https://www.youtube.com/watch?v=0j0ufmGGrzY  見送り: ERROR: [youtube] 0j0ufmGGrzY: This video is unavailable
+ERROR: [youtube] w3ZSO7Hgcog: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
 YouTubeがこの環境からの取得を断っています。
   w-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-終了: 合計 0.0分 -> /tmp/kuchi/data/videos
+終了: 合計 26.4分 -> /tmp/kuchi/data/videos
 学習は飛ばします
 読む動画はありません
-{"target": 60, "minutes": 0.0, "clips": 0, "finished": false, "mode": "\u53ce\u96c6\u3060\u3051", "before": null, "after": null}
+{"target": 60, "minutes": 26.4, "clips": 386, "finished": false, "mode": "\u53ce\u96c6\u3060\u3051", "before": null, "after": null}
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text

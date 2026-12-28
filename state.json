@@ -1,9 +1,9 @@
 {
- "good": "c",
- "running": "d",
+ "good": "d",
+ "running": "c",
  "phase": "collect",
  "level": 0,
- "runs": 1,
+ "runs": 2,
  "trained": 0,
  "fails": 0,
  "dry": false,
@@ -14,6 +14,15 @@
    "target": 60,
    "minutes": 0.0,
    "clips": 0,
+   "finished": false,
+   "mode": "収集だけ",
+   "before": null,
+   "after": null
+  },
+  {
+   "target": 60,
+   "minutes": 26.4,
+   "clips": 386,
    "finished": false,
    "mode": "収集だけ",
    "before": null,
