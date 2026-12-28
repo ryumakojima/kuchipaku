@@ -1,6 +1,6 @@
 {
  "good": null,
- "running": null,
+ "running": "c",
  "phase": "collect",
  "level": 0,
  "runs": 0,
@@ -11,8 +11,8 @@
  "done": false,
  "history": [],
  "web": {
-  "run": -1,
-  "running": false,
+  "run": 0,
+  "running": true,
   "fails": 0,
   "live": -1
  }
