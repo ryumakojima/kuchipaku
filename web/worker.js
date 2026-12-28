@@ -70,7 +70,7 @@ async function finish(j) {
   const f = new Float32Array(j.done * 512); let at = 0;
   for (const p of j.feats) { f.set(p, at); at += p.length; }
   const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f, [1, j.done, 512]) })).cross;
-  const r = await beam(cross, j.beam || 5, j.max || 60);
+  const r = await beam(cross, j.beam || 5, j.max || 20 + Math.ceil(j.done / 25 * 20));
   post("result", { texts: r.texts, ids: r.ids, feats: j.debug ? f : null, ms: performance.now() - j.t0 });
 }
 async function beam(cross, B, max) {
@@ -100,7 +100,7 @@ async function beam(cross, B, max) {
 }
 function text(q) {
   const bytes = q.filter(i => i < tokens.length).flatMap(i => [...tokens[i]]);
-  return new TextDecoder().decode(new Uint8Array(bytes)).replace(/\uFFFD/g, "").trim();
+  return new TextDecoder().decode(new Uint8Array(bytes)).replace(/[\uFFFD\s]+/g, "");      // 元モデルは1文字ずつ空白で区切って書くので、つなげる
 }
 
 onmessage = ({ data: m }) => {
