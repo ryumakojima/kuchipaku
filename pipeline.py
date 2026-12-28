@@ -1,0 +1,115 @@
+"""口パク学習の自動運転。GitHub Actionsから定期的に呼ばれ、毎回つぎの一手だけ進める。
+
+Kaggleで実行中 → 何もしない ／ 終わった → 結果を保存して、続きか次の量を実行 ／ 止まった → 3回までやり直す
+2つのノート a と b を交互に使い、つねに「最後に成功したほう」の出力から続ける。
+"""
+import json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+USER = os.environ.get("KAGGLE_USER", "ryumakojima")
+TARGETS = [60, 180, 360]          # 集める動画の長さ（分）。順に増やす
+ROOT = Path(__file__).parent
+STATE, RESULTS = ROOT / "state.json", ROOT / "results"
+WAIT = re.compile(r"too new|try again later|quota|maximum .*session|limit|429|50[0234]", re.I)   # 待てば直るもの
+
+
+def kaggle(*a):
+    p = subprocess.run(["kaggle", "kernels", *a], capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def notify(title, body):
+    print(f"★ {title}\n{body}")
+    if os.environ.get("GH_TOKEN"):
+        subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=False)
+
+
+def save(s):
+    STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def push(s):
+    """つぎの実行をKaggleに送る。画面もスマホもいらない"""
+    slot = "b" if s["good"] == "a" else "a"
+    target = TARGETS[s["level"]]
+    with tempfile.TemporaryDirectory() as d:
+        nb = (ROOT / "notebook.ipynb").read_text(encoding="utf-8")
+        assert nb.count("TARGET_MINUTES = 60 ") == 1
+        Path(d, "notebook.ipynb").write_text(nb.replace("TARGET_MINUTES = 60 ", f"TARGET_MINUTES = {target} "), encoding="utf-8")
+        Path(d, "kernel-metadata.json").write_text(json.dumps({
+            "id": f"{USER}/kuchipaku-{slot}", "title": f"kuchipaku-{slot}", "code_file": "notebook.ipynb",
+            "language": "python", "kernel_type": "notebook", "is_private": True, "enable_gpu": True,
+            "enable_internet": True, "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [],
+            "model_sources": [], "kernel_sources": [f"{USER}/kuchipaku-{s['good']}"] if s["good"] else []}))
+        code, out = kaggle("push", "-p", d)
+    print(out)
+    if code == 0 and "successfully pushed" in out:
+        if "not valid kernel sources" in out: print("前回の出力をつなげられなかったので、最初からになります")
+        s["running"] = slot
+        print(f"kuchipaku-{slot} を開始（目標 {target}分）")
+    elif WAIT.search(out):
+        print("Kaggle側の制限で待ち。次の回でもう一度送ります")
+    else:
+        fail(s, "Kaggleに送れませんでした", out)
+
+
+def fail(s, why, log):
+    s["fails"] += 1
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / "last_error.txt").write_text(f"{why}\n\n{log[-6000:]}\n", encoding="utf-8")
+    print(f"{why}（{s['fails']}回目）\n{log[-3000:]}")
+    if s["fails"] >= 3:
+        s["stopped"] = True
+        notify("口パク学習が止まりました", f"{why}\n\n```\n{log[-1500:]}\n```\n直したら state.json の stopped を false、fails を 0 に戻すと再開します。")
+
+
+def finish(s):
+    """成功した実行の結果を受け取り、次にやることを決める"""
+    slot = s["running"]
+    with tempfile.TemporaryDirectory() as d:
+        code, out = kaggle("output", f"{USER}/kuchipaku-{slot}", "-p", d, "--file-pattern", r"^(summary\.json|result\.txt)$")
+        f = Path(d, "summary.json")
+        if not f.exists():
+            if code: return print(f"結果をまだ受け取れません。次の回でもう一度\n{out}")
+            s["running"] = None
+            return fail(s, "結果のファイルがありません", out)
+        r = json.loads(f.read_text())
+        s["runs"] += 1
+        RESULTS.mkdir(exist_ok=True)
+        if Path(d, "result.txt").exists():
+            (RESULTS / f"{s['runs']:02d}_{r['target']}min.txt").write_text(Path(d, "result.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    s.update(good=slot, running=None, fails=0)
+    s["history"].append(r)
+    print("結果:", r)
+    enough = r["minutes"] >= r["target"] * 0.95
+    same = [h for h in s["history"] if h["target"] == r["target"]]
+    stuck = len(same) >= 2 and same[-1]["minutes"] - same[-2]["minutes"] < 1      # これ以上動画が集まらない
+    if r["finished"] and (enough or stuck):
+        msg = f"動画 {r['minutes']}分・{r['clips']}文で学習完了\n文字誤り率: {r['before']:.1f}% → {r['after']:.1f}%\nモデルの場所: https://www.kaggle.com/code/{USER}/kuchipaku-{slot}/output"
+        if s["level"] + 1 < len(TARGETS) and not stuck: s["level"] += 1
+        else: s["done"] = True
+        notify("口パク学習が全部終わりました" if s["done"] else f"口パク学習 {r['target']}分ぶん完了", msg)
+
+
+def main():
+    if not os.environ.get("KAGGLE_API_TOKEN"): return print("KAGGLE_API_TOKEN がまだ登録されていません。登録されるまで待ちます")
+    s = {"good": None, "running": None, "level": 0, "runs": 0, "fails": 0, "stopped": False, "done": False, "history": []}
+    if STATE.exists(): s.update(json.loads(STATE.read_text(encoding="utf-8")))
+    if s["done"] or s["stopped"]: return print("終了済み" if s["done"] else "停止中（results/last_error.txt）")
+    if s["running"]:
+        code, out = kaggle("status", f"{USER}/kuchipaku-{s['running']}")
+        print(out)
+        m = re.search(r'status "?(?:KernelWorkerStatus\.)?(\w+)', out)
+        st = m.group(1).upper() if m and code == 0 else "?"
+        if st == "COMPLETE": finish(s)
+        elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCELLED"):
+            log = kaggle("logs", f"{USER}/kuchipaku-{s['running']}")[1]
+            s["running"] = None
+            fail(s, f"Kaggleの実行が止まりました（{st}）", out + "\n" + log)
+        else: print("実行中か、状態を確認できません。次の回を待ちます")
+    if not (s["running"] or s["done"] or s["stopped"]): push(s)
+    save(s)
+
+
+if __name__ == "__main__":
+    main()
