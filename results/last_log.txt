@@ -1,100 +1,119 @@
-前回の続きから始めます
-/tmp/kuchi
-準備OK
-Writing /tmp/kuchi/collect.py
-Writing /tmp/kuchi/kuchipaku.py
-いま 0.0分 / 目標 60分
-[  0.9分] https://www.youtube.com/watch?v=LdY98k4SfR8  12文 採用（確認用）
-[  1.4分] https://www.youtube.com/watch?v=ikpui6aJysY  5文 採用（確認用）
-[  1.4分] https://www.youtube.com/watch?v=3Meprkn0k0s  見送り: 顔の位置が一覧と合わない (0/6)
-[  1.4分] https://www.youtube.com/watch?v=ZIx9itmQ3qA  見送り: 条件に合う文がない {'横向き・ずれ': 15}
-[  2.3分] https://www.youtube.com/watch?v=wRLLrGeQfI4  11文 採用（確認用）
-[  2.6分] https://www.youtube.com/watch?v=k2Y-cy9aes0  5文 採用（確認用）
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  3.0分] https://www.youtube.com/watch?v=VOoXm58XO18  5文 採用（確認用）
-[  3.0分] https://www.youtube.com/watch?v=_u3WLruuOrw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  4.0分] https://www.youtube.com/watch?v=lE2OBs1Njak  13文 採用（確認用）
-[  5.0分] https://www.youtube.com/watch?v=9eYLKhpz1J0  15文 採用（確認用）
-[  5.5分] https://www.youtube.com/watch?v=tBZSJslSX3g  5文 採用（確認用）
-[  5.5分] https://www.youtube.com/watch?v=Is5xA80Rzao  見送り: 顔の位置が一覧と合わない (0/6)
-[  5.6分] https://www.youtube.com/watch?v=_sGNZKzeMWU  3文 採用（確認用）
-[  6.5分] https://www.youtube.com/watch?v=OWVBsZTNjPo  16文 採用（確認用）
-[  6.5分] https://www.youtube.com/watch?v=Oy3QohkDZ3A  見送り: 条件に合う文がない {'横向き・ずれ': 12}
-[  6.5分] https://www.youtube.com/watch?v=RUXfsxBvNlA  見送り: 顔の位置が一覧と合わない (1/6)
-[  7.2分] https://www.youtube.com/watch?v=4OO3GgDn4U4  8文 採用（確認用）
-[  7.2分] https://www.youtube.com/watch?v=eaq_nhX2xKA  見送り: 条件に合う文がない {'横向き・ずれ': 6}
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  7.2分] https://www.youtube.com/watch?v=paM0ToVZ-zw  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[  7.2分] https://www.youtube.com/watch?v=9OWBmVl_NmU  見送り: 条件に合う文がない {'横向き・ずれ': 13}
-[  7.9分] https://www.youtube.com/watch?v=gE6cGM__QYY  7文 採用（確認用）
-[  8.1分] https://www.youtube.com/watch?v=mjoFxg5rbSE  3文 採用（確認用）
-[h264 @ 0x582e9e2e0800] mmco: unref short failure
-[  8.5分] https://www.youtube.com/watch?v=NC4AlDFWjvc  7文 採用（確認用）
-[  8.9分] https://www.youtube.com/watch?v=pEiBFFuI55A  5文 採用
-[  9.2分] https://www.youtube.com/watch?v=hGyPNN1v9Pg  5文 採用
-[  9.5分] https://www.youtube.com/watch?v=8wJ-jmSef5g  6文 採用
-[  9.5分] https://www.youtube.com/watch?v=XLSh_oBJmJY  見送り: 条件に合う文がない {'横向き・ずれ': 15}
-[  9.6分] https://www.youtube.com/watch?v=RkB-xQz-EuA  1文 採用
-[ 10.0分] https://www.youtube.com/watch?v=nwJfP16RO0c  7文 採用
-[ 11.0分] https://www.youtube.com/watch?v=K9DAyqxKgmc  11文 採用
-[ 11.1分] https://www.youtube.com/watch?v=uaFuCPNCqPA  1文 採用
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-ERROR: [youtube] JIIGAhQPEi4: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  
-[ 11.9分] https://www.youtube.com/watch?v=HXEINDnR-pE  10文 採用
-[ 11.9分] https://www.youtube.com/watch?v=45xutWMrLYY  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[ 11.9分] https://www.youtube.com/watch?v=JIIGAhQPEi4  見送り: o manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-[ 12.3分] https://www.youtube.com/watch?v=zwee-4O70FU  7文 採用
-[ 12.4分] https://www.youtube.com/watch?v=VxCz8aHn45I  1文 採用
-[ 12.4分] https://www.youtube.com/watch?v=ptIrc2JmRg8  見送り: 顔の位置が一覧と合わない (2/6)
-[ 12.4分] https://www.youtube.com/watch?v=S1as3tPLYJE  見送り: 条件に合う文がない {'横向き・ずれ': 12}
-[ 12.6分] https://www.youtube.com/watch?v=lBch_gn9LAI  3文 採用
-[ 12.9分] https://www.youtube.com/watch?v=exIy_r-wi40  6文 採用
-[ 13.6分] https://www.youtube.com/watch?v=TvfCXIfRDtQ  12文 採用
-[ 13.6分] https://www.youtube.com/watch?v=COMa4TAo86M  見送り: 顔の位置が一覧と合わない (1/6)
-[ 13.9分] https://www.youtube.com/watch?v=oieIOVYrj9c  3文 採用
-[ 14.2分] https://www.youtube.com/watch?v=YVzRiuzWC8E  5文 採用
-[ 14.3分] https://www.youtube.com/watch?v=wslxa_zU084  1文 採用
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-[ 15.0分] https://www.youtube.com/watch?v=iVtf8pBcg8E  12文 採用
-[ 15.0分] https://www.youtube.com/watch?v=ss_ByOmKzf4  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[ 15.6分] https://www.youtube.com/watch?v=nuQgExyWqBk  10文 採用
-[ 16.3分] https://www.youtube.com/watch?v=EyU-5GhZZQg  11文 採用
-[ 16.3分] https://www.youtube.com/watch?v=HWJpAxevpkg  見送り: 顔の位置が一覧と合わない (2/6)
-[h264 @ 0x568ebd035a40] mmco: unref short failure
-    Last message repeated 1 times
-[ 16.9分] https://www.youtube.com/watch?v=v6VZwz41wUQ  10文 採用
-[ 17.6分] https://www.youtube.com/watch?v=8nQBG5hvjpk  10文 採用
-[ 18.2分] https://www.youtube.com/watch?v=3MjPunIBz5A  8文 採用
-[ 18.2分] https://www.youtube.com/watch?v=y_elwsna0x8  見送り: 条件に合う文がない {'横向き・ずれ': 15}
-[ 18.2分] https://www.youtube.com/watch?v=z62yUMfOCBo  見送り: 顔の位置が一覧と合わない (1/6)
-ERROR: unable to download video data: HTTP Error 403: Forbidden
-[ 18.3分] https://www.youtube.com/watch?v=9y3rvnuy4fw  1文 採用
-[ 18.3分] https://www.youtube.com/watch?v=rKKOaFFPNp8  見送り: ERROR: unable to download video data: HTTP Error 403: Forbidden
-[ 19.3分] https://www.youtube.com/watch?v=GmLdCk5Xsh0  17文 採用
-[h264 @ 0x57ee1ef187c0] mmco: unref short failure
-[ 20.3分] https://www.youtube.com/watch?v=uVzBt5bIAkw  21文 採用
-[ 21.2分] https://www.youtube.com/watch?v=gXdxgu1eKSM  16文 採用
-[ 21.8分] https://www.youtube.com/watch?v=dxNyeboNofU  7文 採用
-[ 22.8分] https://www.youtube.com/watch?v=9eVtzbbI_zI  12文 採用
-ERROR: [youtube] p38ZV0KeAAQ: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  
-[ 23.2分] https://www.youtube.com/watch?v=kmKZDoGGooA  6文 採用
-[ 23.2分] https://www.youtube.com/watch?v=AwmZCbpPWLk  見送り: 顔の位置が一覧と合わない (0/6)
-[ 23.5分] https://www.youtube.com/watch?v=9vfESGYzvvM  6文 採用
-[ 23.5分] https://www.youtube.com/watch?v=p38ZV0KeAAQ  見送り: o manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-[ 24.5分] https://www.youtube.com/watch?v=QUBDaX5vtU0  13文 採用
-[ 24.8分] https://www.youtube.com/watch?v=DdmV0OFGUQk  5文 採用
-[ 25.6分] https://www.youtube.com/watch?v=mz5I_ZPUsUc  13文 採用
-[ 26.1分] https://www.youtube.com/watch?v=XGEyLWHoHV4  6文 採用
-ERROR: [youtube] 0j0ufmGGrzY: This video is unavailable
-[ 26.4分] https://www.youtube.com/watch?v=I8RFNo4dW_c  3文 採用
-[ 26.4分] https://www.youtube.com/watch?v=zw7qDhAZ3mY  見送り: 顔の位置が一覧と合わない (1/6)
-[ 26.4分] https://www.youtube.com/watch?v=0j0ufmGGrzY  見送り: ERROR: [youtube] 0j0ufmGGrzY: This video is unavailable
-ERROR: [youtube] w3ZSO7Hgcog: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-YouTubeがこの環境からの取得を断っています。
-  w-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-終了: 合計 26.4分 -> /tmp/kuchi/data/videos
-学習は飛ばします
-読む動画はありません
-{"target": 60, "minutes": 26.4, "clips": 386, "finished": false, "mode": "\u53ce\u96c6\u3060\u3051", "before": null, "after": null}
+準備OK Tesla T4 2 枚 / CPU 4 / 386 文
+  15/90本（1分）
+  30/90本（1分）
+  45/90本（2分）
+  60/90本（2分）
+  75/90本（4分）
+  90/90本（5分）
+落とした動画 90 本 / 確認用と同じなので外した 0 本
+CPU 4 → 3 並列
+  3分経過: 見た動画 2本 / 使えた 1本・15文・1.1分
+  5分経過: 見た動画 5本 / 使えた 1本・15文・1.1分
+  7分経過: 見た動画 7本 / 使えた 3本・58文・4.2分
+  9分経過: 見た動画 9本 / 使えた 3本・58文・4.2分
+  11分経過: 見た動画 10本 / 使えた 3本・58文・4.2分
+  13分経過: 見た動画 11本 / 使えた 3本・58文・4.2分
+  15分経過: 見た動画 14本 / 使えた 6本・124文・9.7分
+  17分経過: 見た動画 17本 / 使えた 7本・150文・11.9分
+  19分経過: 見た動画 19本 / 使えた 8本・162文・12.6分
+  21分経過: 見た動画 23本 / 使えた 11本・172文・13.4分
+  23分経過: 見た動画 24本 / 使えた 12本・173文・13.5分
+  25分経過: 見た動画 27本 / 使えた 13本・175文・13.6分
+  27分経過: 見た動画 30本 / 使えた 14本・176文・13.6分
+  29分経過: 見た動画 32本 / 使えた 15本・185文・14.3分
+  31分経過: 見た動画 34本 / 使えた 16本・188文・14.5分
+  33分経過: 見た動画 36本 / 使えた 18本・195文・14.9分
+  35分経過: 見た動画 39本 / 使えた 21本・218文・16.4分
+  37分経過: 見た動画 39本 / 使えた 21本・218文・16.4分
+  39分経過: 見た動画 41本 / 使えた 22本・245文・18.3分
+  41分経過: 見た動画 43本 / 使えた 24本・305文・23.0分
+  43分経過: 見た動画 45本 / 使えた 26本・329文・24.9分
+  45分経過: 見た動画 46本 / 使えた 27本・347文・26.1分
+  47分経過: 見た動画 49本 / 使えた 30本・377文・28.5分
+  49分経過: 見た動画 49本 / 使えた 30本・377文・28.5分
+  51分経過: 見た動画 52本 / 使えた 33本・401文・30.3分
+  53分経過: 見た動画 54本 / 使えた 35本・424文・32.1分
+  55分経過: 見た動画 55本 / 使えた 36本・443文・33.5分
+  57分経過: 見た動画 60本 / 使えた 39本・461文・34.7分
+  59分経過: 見た動画 63本 / 使えた 42本・491文・37.1分
+  61分経過: 見た動画 64本 / 使えた 43本・495文・37.3分
+  63分経過: 見た動画 66本 / 使えた 44本・496文・37.4分
+  65分経過: 見た動画 71本 / 使えた 47本・513文・38.5分
+  67分経過: 見た動画 72本 / 使えた 48本・524文・39.4分
+  69分経過: 見た動画 76本 / 使えた 50本・548文・41.1分
+  71分経過: 見た動画 79本 / 使えた 51本・553文・41.5分
+  73分経過: 見た動画 80本 / 使えた 52本・558文・41.9分
+  75分経過: 見た動画 83本 / 使えた 53本・582文・43.7分
+  77分経過: 見た動画 85本 / 使えた 55本・602文・45.2分
+  79分経過: 見た動画 85本 / 使えた 55本・602文・45.2分
+  81分経過: 見た動画 88本 / 使えた 58本・633文・47.5分
+  83分経過: 見た動画 90本 / 使えた 58本・633文・47.5分
+  50/1019本
+  100/1019本
+  150/1019本
+  200/1019本
+  250/1019本
+  300/1019本
+  350/1019本
+  400/1019本
+  450/1019本
+  500/1019本
+  550/1019本
+  600/1019本
+  650/1019本
+  700/1019本
+  750/1019本
+  800/1019本
+  850/1019本
+  900/1019本
+  950/1019本
+  1000/1019本
+1019文 73.9分 / 動画107本
+口と文が合っている文: 573/633
+動画が変わったので、前回のモデルに足して学習します
+学習 844文 / 確認用 115文　学習前の文字誤り率 学習に使っていない動画 59.9%
+  1周目  学習 3.476  確認 1.018  1周0.5分（最大あと14分）
+  2周目  学習 2.771  確認 0.968  1周0.5分（最大あと14分）
+  3周目  学習 2.579  確認 0.972  1周0.5分（最大あと13分）
+  4周目  学習 2.462  確認 0.981  1周0.5分（最大あと13分）
+これ以上よくならないので終了
+使ったGPUメモリの最大: 6.3GB
+文字誤り率  学習に使っていない動画: 59.9% → 56.3%
+保存先: /tmp/kuchi/data/model.pt
+正解: ですかごめんなさい失礼しますごめんなさい
+読み: 最後受け取らせますですから皆さん受け取らせ
+正解: こに行くのここどこに行くのここどこに行くの
+読み: ありがとうございますありがとうございます
+正解: やって解いていって分からなくなったら基本書
+読み: をやって取り付けて分からなければなって日本
+正解: 何かを頼むするとき何かを頼むするとき何かを
+読み: さて過去の文章を作るとき受け取らせます
+正解: 見づらくなる点pだけを見るのpは直線c上に
+読み: 矢印矢印矢印矢印矢印矢印矢印矢印矢印矢印
+正解: くといいんじゃないかなっていう参考書ですね
+読み: なるといいんじゃないかなっていう参考書です
+正解: った方がいいかなという形ですねなるほど
+読み: やった方がいいかなっていう形ですねはい
+正解: ねこのような積分をうまく計算するためには
+読み: すねこのような積分をうまく計算するためには
+文字誤り率  学習に使っていない動画: 59.9% → 56.3%
+保存先: /tmp/kuchi/data/model.pt
+正解: ですかごめんなさい失礼しますごめんなさい
+読み: 最後受け取らせますですから皆さん受け取らせ
+正解: こに行くのここどこに行くのここどこに行くの
+読み: ありがとうございますありがとうございます
+正解: やって解いていって分からなくなったら基本書
+読み: をやって取り付けて分からなければなって日本
+正解: 何かを頼むするとき何かを頼むするとき何かを
+読み: さて過去の文章を作るとき受け取らせます
+正解: 見づらくなる点pだけを見るのpは直線c上に
+読み: 矢印矢印矢印矢印矢印矢印矢印矢印矢印矢印
+正解: くといいんじゃないかなっていう参考書ですね
+読み: なるといいんじゃないかなっていう参考書です
+正解: った方がいいかなという形ですねなるほど
+読み: やった方がいいかなっていう形ですねはい
+正解: ねこのような積分をうまく計算するためには
+読み: すねこのような積分をうまく計算するためには
+{"target": 60, "minutes": 73.9, "clips": 1019, "finished": true, "mode": "\u5b66\u7fd2\u3060\u3051", "blocked": false, "before": 59.940357852882705, "after": 56.312127236580515}
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text
