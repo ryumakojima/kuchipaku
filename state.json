@@ -1,0 +1,10 @@
+{
+ "good": null,
+ "running": "a",
+ "level": 0,
+ "runs": 0,
+ "fails": 0,
+ "stopped": false,
+ "done": false,
+ "history": []
+}
