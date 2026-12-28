@@ -89,7 +89,7 @@ def push(s):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    code = (C / "kaggle.py").read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in ("collect.py", "kuchipaku.py", "titles.json")}), 1)
+    code = (C / "kaggle.py").read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}), 1)
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({

@@ -88,6 +88,58 @@ def clean(t):
 
 def spell(t): return " ".join(t)           # 元モデルは「そ れ は」のように1文字ずつ空白で区切った文で学習されている
 
+VER = 2           # 文の切り方や学習のしかたを変えたら増やす。増やすと、前回の重みを使わず元モデルから学習し直す
+LIMIT = 20        # 元モデルが一度に書けるのは20文字くらいまで。これより長い文は、ここまでに切って使う
+
+def spread(words):
+    """単語の時刻（始まり, 終わり, 文字）を、1文字ごとの時刻に割りふる"""
+    out = []
+    for a, b, w in words:
+        t = clean(w); d = (b - a) / max(1, len(t)); out += [(c, a + i*d, a + (i+1)*d, i == 0) for i, c in enumerate(t)]
+    return out
+
+def timing(v, text):
+    """文の1文字ごとの時刻を音声から出して、動画の横に .json で残す"""
+    global _asr
+    if _asr is None:
+        import whisper; _asr = whisper.load_model("turbo", device=DEV)
+    r = _asr.transcribe(v, language="ja", word_timestamps=True, condition_on_previous_text=False, fp16=DEV == "cuda")
+    ch = spread([(w["start"], w["end"], w["word"]) for q in r["segments"] for w in q["words"]])
+    if cer(text, "".join(c[0] for c in ch)) > .25 * len(text): ch = []
+    with open(os.path.splitext(v)[0] + ".json", "w", encoding="utf-8") as f: json.dump(ch, f, ensure_ascii=False)
+    return ch
+
+def chars_of(v, text):
+    p = os.path.splitext(v)[0] + ".json"
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f: return [(x, a, b, h) for c, a, b, h in json.load(f) for x in clean(c)]
+    return timing(v, text) if len(text) > LIMIT + 1 else None
+
+def crop(c, i, j):
+    """文の i〜j 文字目だけを、映像ごと切り出す"""
+    ch = c["chars"]; a, b = max(0, int(ch[i][1]*FPS) - 3), math.ceil(ch[j-1][2]*FPS) + 3
+    return {**c, "feats": [x[a:b] for x in c["feats"]], "text": "".join(q[0] for q in ch[i:j]), "chars": None}
+
+def pieces(c):
+    """20文字以内に、単語の切れ目で分ける（確認用。いつも同じ切り方）"""
+    ch, out, i = c.get("chars"), [], 0
+    if ch is None: return [c] if len(c["text"]) <= LIMIT + 4 else []
+    while i < len(ch):
+        j = min(len(ch), i + LIMIT)
+        while i + 8 < j < len(ch) and not ch[j][3]: j -= 1
+        if j - i >= 4: out.append(crop(c, i, j))
+        i = j
+    return [p for p in out if len(p["feats"][0]) >= 10]
+
+def moving(c):
+    """毎回ちがう場所から、20文字以内を切り出す（学習用）"""
+    ch, out = c.get("chars"), []
+    if ch is None: return [c] if len(c["text"]) <= LIMIT + 4 else []
+    for _ in range(max(1, round(len(ch) / LIMIT))):
+        n = min(len(ch), random.choice([6, 9, 12, 15, 18, LIMIT, LIMIT, LIMIT])); i = random.randint(0, len(ch) - n)
+        if n >= 2: out.append(crop(c, i, i + n))
+    return [p for p in out if len(p["feats"][0]) >= 10]
+
 def split_words(words, max_s=6.0, pause=0.35):
     """単語の時刻から、間の切れ目または6秒ごとに区切る"""
     out, cur = [], []
@@ -224,8 +276,11 @@ def prepare(video_dir, work, vis, model, others=None, copies=4 if DEV == "cuda" 
             except Exception as e:
                 bad += 1; print(f"読めないので飛ばします: {name} ({str(e)[-120:]})"); continue
             if time.time()-last > 300: save(); last = time.time()
-        got = cache["clips"][k]; src = others.get(name)
-        clips += [{**c, "src": src or name} for c in got]
+        got = cache["clips"][k]; src = others.get(name); ch = None
+        if len(got) == 1 and k[2]:
+            try: ch = chars_of(v, got[0]["text"])
+            except Exception as e: print(f"時刻を出せないので飛ばします: {name} ({str(e)[-120:]})"); continue
+        clips += [{**c, "src": src or name, "chars": ch, **({"text": "".join(q[0] for q in ch)} if ch else {})} for c in got if ch != []]
         if (n+1) % 50 == 0: print(f"  {n+1}/{len(vids)}本", flush=True)
     save(); _asr = None
     if DEV == "cuda": torch.cuda.empty_cache()
@@ -234,15 +289,16 @@ def prepare(video_dir, work, vis, model, others=None, copies=4 if DEV == "cuda" 
 
 def matching(model, clips, is_new):
     """記者の質問中など、口の動きと文が合っていない文を捨てる。別の動画の口で読んだときより、ちゃんと合っている文だけ残す"""
-    model.eval(); new = [c for c in clips if is_new(c)]; keep, rnd = [], random.Random(0)
-    n = lambda c: len(c["feats"][0])
-    for c in new:
-        other = rnd.choice([d for d in rnd.sample(new, min(40, len(new))) if d["src"] != c["src"]] or [c]); x = other["feats"][0].float()
-        x = F.interpolate(x.T[None], size=n(c), mode="linear", align_corners=False)[0].T.contiguous()
+    model.eval(); new = [c for c in clips if is_new(c)]; rnd = random.Random(0); good = []
+    P = [(i, p) for i, c in enumerate(new) for p in pieces(c)]; ok, al = [0]*len(new), [0]*len(new)
+    for i, c in P:
+        x = rnd.choice([d for _, d in rnd.sample(P, min(40, len(P))) if d["src"] != c["src"]] or [c])["feats"][0].float()
+        x = F.interpolate(x.T[None], size=len(c["feats"][0]), mode="linear", align_corners=False)[0].T.contiguous()
         with torch.no_grad(): a, b = loss_of(model, [c], False).item(), loss_of(model, [{"feats": [x], "text": c["text"]}], False).item()
-        keep.append(a < b - 0.15)
-    print(f"口と文が合っている文: {sum(keep)}/{len(new)}")
-    return [c for c in clips if not is_new(c)] + [c for c, k in zip(new, keep) if k]
+        al[i] += 1; ok[i] += a < b - 0.15
+    good = [c for c, a, b in zip(new, ok, al) if b and a * 2 >= b]
+    print(f"口と文が合っている文: {len(good)}/{len(new)}")
+    return [c for c in clips if not is_new(c)] + good
 
 # ---------- 学習 ----------
 def batchify(items, train):
@@ -261,7 +317,7 @@ def batchify(items, train):
     for i, (x, y) in enumerate(zip(xs, ys)): X[i, :len(x)] = x; M[i, 0, :len(x)] = 1; Y[i, :len(y)] = y
     return X.to(DEV), M.to(DEV), Y.to(DEV)
 
-SMOOTH = 0.1      # 正解以外の文字にも少し確率を配る量
+SMOOTH = 0.0      # 正解以外の文字にも少し確率を配る量（0.1と比べて、誤り率はほぼ同じ）
 def loss_of(model, items, train):
     X, M, Y = batchify(items, train)
     inp = Y[:, :-1].clamp(min=0); out = Y[:, 1:].clone(); out[:, :len(PROMPT)-1] = -100
@@ -331,16 +387,23 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
     save は学習が終わったときだけ書きかえるので、途中で切れても前の完成品は残る"""
     if len(clips) < 10: raise SystemExit(f"使える文が{len(clips)}文しかありません。動画を足してください。")
     global FRAMING
-    fp, rfile = fingerprint(clips), save + ".progress"
+    fp, rfile = f"{VER}|" + fingerprint(clips), save + ".progress"
     r = torch.load(rfile, map_location="cpu", weights_only=False) if os.path.exists(rfile) else None
     warm = None
+    if r and r.get("ver") != VER: print("学習のしかたを変えたので、元モデルから学習し直します"); r = None
     if r and r["fp"] != fp:              # 動画が増えたら、ゼロからではなく前回の重みから足していく
         warm = r["state"] or (load_file(save)["state_dict"] if os.path.exists(save) else None); r = None
     tr, val = split(clips)
-    groups, pick = {"学習に使っていない動画": val}, val      # 学習に使っていない動画で一番よく読めた回を選ぶ
+    small = lambda cs: [p for c in cs for p in pieces(c)]; h = lambda t: int(hashlib.md5(t.encode()).hexdigest(), 16)
+    groups = {"学習に使っていない動画": small(val)}
+    far = {x for x in {c["src"] for c in tr if not c["src"].startswith("http")} if h(x) % 8 == 0}      # YouTube以外の動画も、一部の人は確認用に回す
+    if len(far) >= 4:
+        groups["会見など"] = sorted(small([c for c in tr if c["src"] in far]), key=lambda c: h(c["src"] + c["text"]))[:120]; tr = [c for c in tr if c["src"] not in far]
+    pick = [c for g in groups.values() for c in g]      # 学習に使っていない人で一番よく読めた回を選ぶ
+    fresh = lambda: [p for c in tr for p in moving(c)]
     def report(before, after):
         t = "文字誤り率  " + "、".join(f"{a}: {before[a]:.1f}% → {after[a]:.1f}%" for a in groups) + f"\n保存先: {save}\n"
-        for c in pick[:8]: t += f"\n正解: {c['text']}\n読み: {(read(model, c['feats'][0], n=1) or ['(なし)'])[0]}\n"
+        for c in [c for g in groups.values() for c in g[:6]]: t += f"\n正解: {c['text']}\n読み: {(read(model, c['feats'][0], n=1) or ['(なし)'])[0]}\n"
         print("\n" + t)
         with open(save + ".txt", "w", encoding="utf-8") as f: f.write(t)       # 画面が消えても結果を見られるように
         return before, after
@@ -358,7 +421,7 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
                             weight_decay=0.01)
     ps = [p for g in opt.param_groups for p in g["params"]]
     scaler = torch.amp.GradScaler("cuda", enabled=DEV == "cuda")
-    per = len(pack(tr, shuffle=False)); steps, rise = epochs*per, min(200, epochs*per//10+1)
+    per = len(pack(fresh(), shuffle=False)); steps, rise = epochs*per, min(200, epochs*per//10+1)
     budget = 1000
 
     def vloss():
@@ -370,7 +433,7 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
         os.makedirs(os.path.dirname(save) or ".", exist_ok=True)
         torch.save(x, f"{TMP}/_put.pt"); shutil.copyfile(f"{TMP}/_put.pt", path); os.remove(f"{TMP}/_put.pt")
     def checkpoint(after=None):
-        put({"fp": fp, "ep": ep, "best": best, "bad": bad, "before": before, "after": after,
+        put({"fp": fp, "ver": VER, "ep": ep, "best": best, "bad": bad, "before": before, "after": after,
              "last": None if after else mine(), "state": None if after else state}, rfile)
     def restore(sd):
         with torch.no_grad():
@@ -387,13 +450,13 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
         best, state = vloss(), mine()
     r = warm = None
     last = time.time()
-    print(f"学習 {len(tr)}文 / 確認用 {len(val)}文　学習前の文字誤り率 " + "、".join(f"{a} {x:.1f}%" for a, x in before.items()))
+    print(f"学習 {len(tr)}文 / 確認用 {len(pick)}文　学習前の文字誤り率 " + "、".join(f"{a} {x:.1f}%" for a, x in before.items()))
 
     it0 = it = ep*per
     begin, cut = time.time(), False
     while ep < epochs and bad < patience and not cut:
-        t0 = time.time(); model.train(); tot = 0
-        for b in pack(tr):
+        t0 = time.time(); model.train(); tot = 0; now = fresh()
+        for b in pack(now):
             # 学習率: 最初と再開直後はゆっくり上げ、その後は下げていく
             f = min((it+1)/rise, (it-it0+1)/min(50, rise), 1.0) * (0.5*(1+math.cos(math.pi*min(1, it/steps))) + 0.02); it += 1
             for g, base in zip(opt.param_groups, (lr, lr*0.4)): g["lr"] = base*f
@@ -412,7 +475,7 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
         v = vloss(); ep += 1; good = v < best; mins = (time.time()-t0)/60
         if good: best, bad, state = v, 0, mine()
         else: bad += 1
-        print(f"{ep:3d}周目  学習 {tot/len(tr):.3f}  確認 {v:.3f}  1周{mins:.1f}分（最大あと{mins*(epochs-ep):.0f}分）{'  ← 最良' if good else ''}", flush=True)
+        print(f"{ep:3d}周目  学習 {tot/len(now):.3f}  確認 {v:.3f}  1周{mins:.1f}分（最大あと{mins*(epochs-ep):.0f}分）{'  ← 最良' if good else ''}", flush=True)
         if time.time()-last > save_every: checkpoint(); last = time.time()
         cut = bool(max_hours) and time.time()-begin + mins*60 > max_hours*3600      # 次の1周が時間内に終わらないなら切り上げる
     more = cut and ep < epochs and bad < patience

@@ -205,7 +205,12 @@ def make_sentences(words, min_s=0.9, max_s=7.0, gap=0.35):
                 continue
             if not (1.5 <= len(text) / dur <= 13) or np.mean([w[3] for w in s]) < 0.6:
                 continue
-            res.append((t0, t1, text))
+            ch = []                          # 1文字ごとの時刻（あとで20文字以内に切り分けるため）
+            for w in s:
+                q = clean_text(w[2])
+                d = (w[1] - w[0]) / max(1, len(q))
+                ch += [(c, w[0] + i * d, w[0] + (i + 1) * d, i == 0) for i, c in enumerate(q)]
+            res.append((t0, t1, text, ch))
     return res
 
 def clean_text(t):
@@ -317,7 +322,7 @@ def process(item, cfg, faces, asr, work, budget_sec):
         return [], {"status": "skip", "why": "日本語の文を取れない"}
 
     cap, pos, picked, why, curves, got = cv2.VideoCapture(str(video)), 0, [], {}, [], 0.0
-    for t0, t1, text in sents:
+    for t0, t1, text, ch in sents:
         if got >= budget_sec:
             break
         a, b = max(0, int((t0 - 0.12) * FPS)), int(np.ceil((t1 + 0.12) * FPS))
@@ -344,7 +349,7 @@ def process(item, cfg, faces, asr, work, budget_sec):
         curves.append((len(frames), sync_curve(tr["mouth"], envelope(w, len(frames)))))
         base = work / f"{item['key']}_{len(picked):03d}"
         picked.append({"file": write_clip(frames, tr, w, base), "text": text, "sec": len(frames) / FPS,
-                       "start": a / FPS})
+                       "start": a / FPS, "chars": [(c, round(x - a / FPS, 3), round(y - a / FPS, 3), h) for c, x, y, h in ch]})
         got += len(frames) / FPS
     cap.release()
     rec = {"rejected": why}
@@ -404,6 +409,8 @@ def main(cfg):
         for c in clips:
             shutil.move(str(c["file"]), out / c["file"].name)
             (out / c["file"].name).with_suffix(".txt").write_text(c["text"], encoding="utf-8")
+            if c.get("chars"):
+                (out / c["file"].name).with_suffix(".json").write_text(json.dumps(c["chars"], ensure_ascii=False), encoding="utf-8")
             with open(clips_file, "a", newline="", encoding="utf-8") as f:
                 csv.writer(f).writerow([c["file"].name, c["text"], round(c["sec"], 2), name, round(c["start"], 2)])
             have += c["sec"]

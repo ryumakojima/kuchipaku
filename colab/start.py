@@ -8,7 +8,7 @@ JOB = globals().get("JOB", {})                     # 例: JOB = {"TITLES": "titl
 if not busy():                                     # もう動いているときは、様子を見るだけ
     subprocess.run(f"cd {W} && rm -rf data in inbox shard* work* config*.json; [ -f log.txt ] && mv log.txt log_$(date +%H%M).txt", shell=True)      # 前の仕事の残りを片付ける（自分の動画 mine_* は残す）
     subprocess.run(f"rm -rf {W}/repo && git clone -q --depth 1 {G} {W}/repo", shell=True, check=True)
-    F = {n: open(f"{W}/repo/colab/{JOB.get('TITLES', n) if n == 'titles.json' else n}", encoding="utf-8").read() for n in ("collect.py", "kuchipaku.py", "titles.json")}
+    F = {n: open(f"{W}/repo/colab/{JOB.get('TITLES', n) if n == 'titles.json' else n}", encoding="utf-8").read() for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}
     open(f"{W}/go.py", "w", encoding="utf-8").write(open(f"{W}/repo/colab/kaggle.py", encoding="utf-8").read().replace("__FILES__", repr(F), 1))
     env = {**os.environ, "KAGGLE_API_TOKEN": userdata.get("KAGGLE_API_TOKEN"), "CUT_HOURS": "3.5", "TRAIN_HOURS": "2.5", "PYTHONUNBUFFERED": "1", **JOB}
     subprocess.Popen(["python3", f"{W}/go.py"], env=env, stdout=open(LOG, "a"), stderr=subprocess.STDOUT, start_new_session=True)

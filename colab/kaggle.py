@@ -1,9 +1,9 @@
 """Kaggleで会見の動画（Wikimedia Commons・CC BY）を落とし、顔と文を切り出して、前回の続きから学習する。
 pipeline.py が FILES に colab/ の中身を入れて送る。Colabでも同じものが動く（colab/start.py から）"""
-import csv, glob, json, os, re, shutil, subprocess, sys, tarfile, time
+import csv, glob, json, os, re, shutil, subprocess, sys, tarfile, threading, time
 FILES = __FILES__
 W = "/tmp/kuchi"; BASE = f"{W}/data"; VIDEOS = f"{BASE}/videos"; MODEL = f"{BASE}/model.pt"; HOME = f"{W}/home"; OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else f"{W}/out"
-COLAB = not OUT.startswith("/kaggle"); CUT = float(os.environ.get("CUT_HOURS", 4.5)); TRAIN = float(os.environ.get("TRAIN_HOURS", 4))
+COLAB = not OUT.startswith("/kaggle"); CUT = float(os.environ.get("CUT_HOURS", 6)); TRAIN = float(os.environ.get("TRAIN_HOURS", 3))
 os.environ["MULTIVSR"] = f"{W}/multivsr"
 for d in (f"{W}/ckpt", HOME, OUT): os.makedirs(d, exist_ok=True)
 for n, c in FILES.items():
@@ -36,35 +36,38 @@ get("https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth", f"{W}/ckpt/r
 print("準備OK", torch.cuda.get_device_name(0), torch.cuda.device_count(), "枚 / CPU", os.cpu_count(), "/", len(glob.glob(VIDEOS + "/*.mp4")), "文", flush=True)
 IN = f"{W}/inbox"; os.makedirs(IN, exist_ok=True)
 
-#@title 2. 会見の動画を落とす（Wikimedia Commons・CC BY）
+#@title 2. 使う動画を決める（Wikimedia Commons・CC BY）
 import requests
+C = f"{BASE}/collect"; H = {"User-Agent": "kuchipaku/1.0 (https://github.com/ryumakojima/kuchipaku) python-requests"}; API = "https://commons.wikimedia.org/w/api.php"
+if "more.py" in FILES: sh(f"cd {W} && {sys.executable} more.py > more.txt 2>&1; tail -n 2 more.txt; {sys.executable} pick.py && cp titles2.json {HOME}/titles.json")      # 一覧をその場で作る
 TITLES = json.load(open(f"{HOME}/titles.json", encoding="utf-8"))
-IN = f"{W}/inbox"; os.makedirs(IN, exist_ok=True)
-H = {"User-Agent": "kuchipaku/1.0 (https://github.com/ryumakojima/kuchipaku) python-requests"}; API = "https://commons.wikimedia.org/w/api.php"
-held = set(re.findall(r"v=([\w-]{11})", open(f"{BASE}/collect/heldout.txt").read()))
-used = {json.loads(l)["source"] for l in open(f"{BASE}/collect/done.jsonl", encoding="utf-8")}
+held = set(re.findall(r"v=([\w-]{11})", open(f"{C}/heldout.txt").read()))
+used = {json.loads(l)["source"] for l in open(f"{C}/done.jsonl", encoding="utf-8")}
 rows, skip = [], 0
 for i in range(0, len(TITLES), 20):
     q = {"action": "query", "format": "json", "titles": "|".join("File:" + t for t in TITLES[i:i+20]), "prop": "videoinfo|extlinks", "viprop": "url|extmetadata", "ellimit": "max"}
-    for p in requests.get(API, params=q, headers=H, timeout=60).json()["query"]["pages"].values():
+    for p in requests.post(API, data=q, headers=H, timeout=60).json()["query"]["pages"].values():
         if "videoinfo" not in p: print("見つからない:", p.get("title")); continue
         if held & set(re.findall(r"(?:v=|youtu\.be/)([\w-]{11})", json.dumps(p.get("extlinks", [])))): skip += 1; continue      # 実力を測る動画と同じものは使わない
         v = p["videoinfo"][0]; m = v["extmetadata"]; name = re.sub(r"[^\w\-]+", "_", p["title"][5:].rsplit(".", 1)[0])[:70] + "." + v["url"].split("?")[0].rsplit(".", 1)[1]
         rows.append([name, p["title"], re.sub("<[^>]+>", "", m.get("Artist", {}).get("value", "")).strip(), m.get("LicenseShortName", {}).get("value", ""), v["descriptionurl"], v["url"].split("?")[0]])
-csv.writer(open(f"{BASE}/collect/credits.csv", "w", newline="", encoding="utf-8")).writerows([["file", "title", "author", "license", "page", "url"]] + rows)
-t0 = time.time()
-for n, r in enumerate(rows, 1):
-    f = f"{IN}/{r[0]}"
-    if r[0] in used or os.path.exists(f): continue
-    for k in range(4):
-        with requests.get(r[5], headers=H, stream=True, timeout=120) as g:
-            if g.status_code == 429: time.sleep(int(g.headers.get("Retry-After", 30)) + 5); continue
-            g.raise_for_status()
-            with open(f + ".part", "wb") as o: shutil.copyfileobj(g.raw, o, 1 << 20)
-        os.rename(f + ".part", f); break
-    time.sleep(1)
-    if n % 15 == 0: print(f"  {n}/{len(rows)}本（{(time.time()-t0)/60:.0f}分）", flush=True)
-print("落とした動画", len(glob.glob(IN + "/*.*")), "本 / 確認用と同じなので外した", skip, "本")
+order = {"File:" + t: n for n, t in enumerate(TITLES)}; rows.sort(key=lambda r: order.get(r[1], 9999))
+c0 = list(csv.reader(open(f"{C}/credits.csv", encoding="utf-8"))) if os.path.exists(f"{C}/credits.csv") else [["file", "title", "author", "license", "page", "url"]]; had = {r[0] for r in c0}
+csv.writer(open(f"{C}/credits.csv", "w", newline="", encoding="utf-8")).writerows(c0 + [r for r in rows if r[0] not in had])
+rows = [r for r in rows if r[0] not in used]; print("使う動画", len(rows), "本 / 確認用と同じなので外した", skip, "本", flush=True)
+NEXT = f"{W}/next"; os.makedirs(NEXT, exist_ok=True)
+def fetch(part):
+    for r in part:
+        f = f"{NEXT}/{r[0]}"
+        for _ in range(4):
+            try:
+                with requests.get(r[5], headers=H, stream=True, timeout=120) as g:
+                    if g.status_code == 429: time.sleep(int(g.headers.get("Retry-After", 30)) + 5); continue
+                    g.raise_for_status()
+                    with open(f + ".part", "wb") as o: shutil.copyfileobj(g.raw, o, 1 << 20)
+                os.rename(f + ".part", f); break
+            except Exception as e: print("落とせない:", r[0], str(e)[:100]); time.sleep(10)
+        time.sleep(1)
 
 #@title 3. 顔と文を切り出す
 VENV = "/tmp/kuchi/kvenv"
@@ -76,36 +79,46 @@ nv = f"{VENV}/lib/python3.12/site-packages/nvidia"
 env = {**os.environ, "MPLBACKEND": "Agg", "GLOG_minloglevel": "2", "TF_CPP_MIN_LOG_LEVEL": "2", "PATH": f"{VENV}/bin:" + os.environ["PATH"],
        "LD_LIBRARY_PATH": f"{nv}/cublas/lib:{nv}/cudnn/lib:" + os.environ.get("LD_LIBRARY_PATH", "")}
 env.pop("PYTHONPATH", None)
-N = 2 if COLAB else min(3, max(1, os.cpu_count() - 1)); C = f"{BASE}/collect"; ps = []; base = len(open(f"{C}/done.jsonl").readlines()); print("CPU", os.cpu_count(), "→", N, "並列"); t0 = time.time()
+N = 2 if COLAB else min(3, max(1, os.cpu_count() - 1)); BATCH = int(os.environ.get("BATCH", 45)); t0 = time.time(); print("CPU", os.cpu_count(), "→", N, "並列")
 for i in range(N):
     d = f"{W}/shard{i}"; os.makedirs(d, exist_ok=True)
     if not os.path.exists(f"{d}/done.jsonl"): shutil.copy(f"{C}/done.jsonl", d)
-    json.dump({"use_multivsr": False, "target_minutes": 100000, "max_minutes_per_video": 3, "scan_minutes": 7, "min_face_px": 56, "turn": 0.22, "shard": [i, N], "out_dir": VIDEOS,
+    json.dump({"use_multivsr": False, "target_minutes": 100000, "max_minutes_per_video": float(os.environ.get("PER", 4)), "scan_minutes": float(os.environ.get("SCAN", 9)), "min_face_px": 56, "turn": 0.22, "shard": [i, N], "out_dir": VIDEOS,
                "state_dir": d, "inbox_dir": IN, "work_dir": f"{W}/work{i}"}, open(f"{W}/config{i}.json", "w"), ensure_ascii=False)
-    ps.append(subprocess.Popen(["nice", "-n", "10", f"{VENV}/bin/python", "-u", f"{W}/collect.py", f"{W}/config{i}.json"], env={**env, "CUDA_VISIBLE_DEVICES": str(i % torch.cuda.device_count())}, stdout=open(f"{d}/log.txt", "a"), stderr=subprocess.STDOUT))
-    if i == 0: time.sleep(60)                 # 文字起こしのモデルを1回だけ落とすため、少し待つ
+def tally():
+    R = [r for i in range(N) if os.path.exists(f"{W}/shard{i}/clips.csv") for r in csv.DictReader(open(f"{W}/shard{i}/clips.csv", encoding="utf-8"))]
+    return len({r["source"] for r in R}), len(R), sum(float(r["sec"]) for r in R) / 60
+late = lambda: time.time() - t0 > CUT * 3600                       # 時間を区切って、集まったぶんで学習に進む
+for b in range(0, len(rows), BATCH):                                # 少しずつ落として、切り出したら消す
+    if late(): break
+    if b == 0: fetch(rows[:BATCH])
+    else: ahead.join()
+    for f in glob.glob(f"{NEXT}/*"): (os.remove if f.endswith(".part") else lambda x: shutil.move(x, IN))(f)
+    ahead = threading.Thread(target=fetch, args=(rows[b+BATCH:b+2*BATCH],), daemon=True); ahead.start(); ps = []      # 次のぶんは、切り出しながら落としておく
+    for i in range(N):
+        d = f"{W}/shard{i}"
+        ps.append(subprocess.Popen(["nice", "-n", "10", f"{VENV}/bin/python", "-u", f"{W}/collect.py", f"{W}/config{i}.json"], env={**env, "CUDA_VISIBLE_DEVICES": str(i % torch.cuda.device_count())}, stdout=open(f"{d}/log.txt", "a"), stderr=subprocess.STDOUT))
+        if i == 0 and b == 0: time.sleep(60)                        # 文字起こしのモデルを1回だけ落とすため、少し待つ
+    while any(p.poll() is None for p in ps):
+        time.sleep(20)
+        if late():
+            for p in ps: p.terminate()
+            for p in ps: p.wait()
+            print("時間なので切り出しはここまで")
+    x, y, z = tally(); print(f"  {(time.time()-t0)/60:.0f}分経過: 見た動画 {min(b+BATCH, len(rows))}/{len(rows)}本 / 使えた {x}本・{y}文・{z:.1f}分", flush=True)
+    for i, p in enumerate(ps):
+        if p.returncode and p.returncode > 0: print(open(f"{W}/shard{i}/log.txt").read()[-1500:])
+    assert not all((p.returncode or 0) > 0 for p in ps), "切り出しが止まりました"
+    for f in glob.glob(f"{IN}/*"): os.remove(f)
 def merge():
     """分担した記録を1つに戻す"""
-    for i in range(N):                            # 分担した記録を1つに戻す
+    for i in range(N):
         d = f"{W}/shard{i}"; main = set(open(f"{C}/done.jsonl", encoding="utf-8"))
         open(f"{C}/done.jsonl", "a", encoding="utf-8").writelines(l for l in open(f"{d}/done.jsonl", encoding="utf-8") if l not in main)
         have = {r["file"] for r in csv.DictReader(open(f"{C}/clips.csv", encoding="utf-8"))}
         with open(f"{C}/clips.csv", "a", newline="", encoding="utf-8") as o:
-            csv.writer(o).writerows([r["file"], r["text"], r["sec"], r["source"], r["start_sec"]] for r in csv.DictReader(open(f"{d}/clips.csv", encoding="utf-8")) if r["file"] not in have)
-def tally():
-    R = [r for i in range(N) if os.path.exists(f"{W}/shard{i}/clips.csv") for r in csv.DictReader(open(f"{W}/shard{i}/clips.csv", encoding="utf-8"))]
-    return len({r["source"] for r in R}), len(R), sum(float(r["sec"]) for r in R) / 60
-while any(p.poll() is None for p in ps):
-    time.sleep(120); a, b, c = tally(); seen = sum(len(open(f"{W}/shard{i}/done.jsonl").readlines()) for i in range(N)) - N * base
-    print(f"  {(time.time()-t0)/60:.0f}分経過: 見た動画 {seen}本 / 使えた {a}本・{b}文・{c:.1f}分", flush=True)
-    if time.time() - t0 > CUT * 3600:                # 時間を区切って、集まったぶんで学習に進む
-        for p in ps: p.terminate()
-        for p in ps: p.wait()
-        print("時間なので切り出しはここまで")
-for i, p in enumerate(ps):
-    if p.returncode and p.returncode > 0: print(open(f"{W}/shard{i}/log.txt").read()[-1500:])
-assert not all((p.returncode or 0) > 0 for p in ps), "切り出しが止まりました"
-merge()
+            if os.path.exists(f"{d}/clips.csv"): csv.writer(o).writerows([r["file"], r["text"], r["sec"], r["source"], r["start_sec"]] for r in csv.DictReader(open(f"{d}/clips.csv", encoding="utf-8")) if r["file"] not in have)
+if rows: merge()
 def join(ref):
     """同時に動いていたKaggleの結果（文・モデル）が出るのを待って、こちらの文を足す"""
     print("Kaggleの結果を待っています", flush=True); t1 = time.time()
@@ -123,7 +136,7 @@ def join(ref):
         with open(f"{A}/collect/{f}", "a", newline="", encoding="utf-8") as o: csv.DictWriter(o, old[0].keys(), extrasaction="ignore").writerows(add)
         if f == "clips.csv":
             for r in add:
-                for x in (r["file"], os.path.splitext(r["file"])[0] + ".txt"):
+                for x in (r["file"], os.path.splitext(r["file"])[0] + ".txt", os.path.splitext(r["file"])[0] + ".json"):
                     if os.path.exists(f"{B}/videos/{x}"): shutil.copy2(f"{B}/videos/{x}", f"{A}/videos/{x}"); n += x == r["file"]
     main = set(open(f"{A}/collect/done.jsonl", encoding="utf-8"))
     open(f"{A}/collect/done.jsonl", "a", encoding="utf-8").writelines(l for l in open(f"{B}/collect/done.jsonl", encoding="utf-8") if l not in main)
@@ -136,9 +149,9 @@ import sys; sys.path.insert(0, "/tmp/kuchi")
 import kuchipaku as k
 vis = k.load_visual(f"{W}/ckpt/visual.pth")
 model = k.load_reader(f"{W}/ckpt/reader.pth")
-clips = k.prepare(VIDEOS, f"{BASE}/cache", vis, model, others=k.load_others(f"{BASE}/collect/clips.csv"), copies=2)
+clips = k.prepare(VIDEOS, f"{BASE}/cache", vis, model, others=k.load_others(f"{BASE}/collect/clips.csv"), copies=3)
 clips = k.matching(model, clips, lambda c: not c["src"].startswith("http"))
-b, a = k.train(model, clips, MODEL, epochs=30, lr=5e-5, patience=4, max_hours=TRAIN)
+b, a = k.train(model, clips, MODEL, epochs=14, lr=5e-5, patience=4, max_hours=TRAIN)
 
 #@title 5. 結果を残す
 print(open(MODEL + ".txt", encoding="utf-8").read()[:3000])
