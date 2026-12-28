@@ -43,7 +43,7 @@ async function load() {
   if (!S.visual) S.visual = await make(v, ["wasm"]);
   S.encoder = await make(await read("encoder"), ["wasm"]);
   S.decoder = await make(await read("decoder"), ["wasm"]);
-  post("ready", { gpu, threads: ort.env.wasm.numThreads });
+  post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing });
 }
 const testFrames = () => Float32Array.from({ length: BATCH * 5 * SIZE }, (_, i) => (i * 37 % 256) / 255);
 async function see(x, n) {

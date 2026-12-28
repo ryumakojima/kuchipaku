@@ -1,16 +1,19 @@
 {
  "good": null,
- "running": "a",
+ "running": null,
+ "phase": "collect",
  "level": 0,
  "runs": 0,
+ "trained": 0,
  "fails": 0,
+ "dry": false,
  "stopped": false,
  "done": false,
  "history": [],
  "web": {
-  "run": 0,
+  "run": -1,
   "running": false,
   "fails": 0,
-  "live": 0
+  "live": -1
  }
 }

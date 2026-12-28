@@ -60,10 +60,10 @@ if (navigator.serviceWorker && !crossOriginIsolated) {              // 初回だ
 }
 
 // ---- AI ----
-const ai = new Worker("worker.js", { type: "module" }); let ready = false, noModel = false;
+const ai = new Worker("worker.js", { type: "module" }); let ready = false, noModel = false, half0 = 1.05, down0 = 0;       // 切り抜く範囲。学習時の構図に合わせる
 ai.onmessage = ({ data: m }) => ({
   load() { $("ai").textContent = `AIを読み込み中 ${Math.floor(100 * m.got / m.total)}%`; },
-  ready() { ready = true; $("ai").textContent = ""; idle(); },
+  ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } $("ai").textContent = ""; idle(); },
   nomodel() { noModel = true; $("ai").textContent = "AIは学習中"; idle(); },
   progress() { bar(m.done / m.total); },
   result() { window.last = m; show(m.texts); },
@@ -176,7 +176,7 @@ function flush(end) {
   if (send.length) { if (DEBUG) (window.crops ||= []).push(...send); ai.postMessage({ type: "frames", frames: send }); }
 }
 function cut(f, x, y, s) {
-  const o = new Float32Array(96 * 96 * 3), k = CROP / (2 * f.r), half = 1.05 * s, st = 2 * half / 96, X0 = (x - half - f.x + f.r) * k, Y0 = (y - half - f.y + f.r) * k, d = st * k, p = f.px;
+  const o = new Float32Array(96 * 96 * 3), k = CROP / (2 * f.r), half = half0 * s, st = 2 * half / 96, X0 = (x - half - f.x + f.r) * k, Y0 = (y + down0 * s - half - f.y + f.r) * k, d = st * k, p = f.px;
   for (let j = 0, q = 0; j < 96; j++) for (let i = 0; i < 96; i++, q += 3) for (let u = 0; u < 4; u++) {
     const a = Math.min(CROP - 1.001, Math.max(0, X0 + (i + .25 + .5 * (u & 1)) * d - .5)), b = Math.min(CROP - 1.001, Math.max(0, Y0 + (j + .25 + .5 * (u >> 1)) * d - .5));
     const ia = a | 0, ib = b | 0, fa = a - ia, fb = b - ib, z = (ib * CROP + ia) * 4;
