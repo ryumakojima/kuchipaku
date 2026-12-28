@@ -144,6 +144,11 @@ def fail(s, why, log):
         notify("口パク学習が止まりました", f"{why}\n\n```\n{log[-1500:]}\n```\n直したら state.json の stopped を false、fails を 0 に戻すと再開します。")
 
 
+def keep_log(slot):
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / "last_log.txt").write_text(tidy(kaggle("logs", f"{USER}/kuchipaku-{slot}")[1])[-20000:] + "\n", encoding="utf-8")
+
+
 def finish(s):
     """成功した実行の結果を受け取り、次にやることを決める"""
     slot = s["running"]
@@ -160,8 +165,7 @@ def finish(s):
         if Path(d, "result.txt").exists() and r["mode"] != "収集だけ":
             (RESULTS / f"{s['runs']:02d}_{r['target']}min.txt").write_text(Path(d, "result.txt").read_text(encoding="utf-8"), encoding="utf-8")
     s.update(good=slot, running=None, fails=0)
-    log = kaggle("logs", f"{USER}/kuchipaku-{slot}")[1]
-    (RESULTS / "last_log.txt").write_text(tidy(log)[-20000:] + "\n", encoding="utf-8")
+    keep_log(slot)
     s["history"].append(r)
     print("結果:", r)
     if r["mode"] == "収集だけ":
@@ -188,6 +192,7 @@ def main():
     if s["done"] or s["stopped"]:
         print("終了済み" if s["done"] else "停止中（results/last_error.txt）")
         web(s); return save(s)
+    if s["good"] and not (RESULTS / "last_log.txt").exists(): keep_log(s["good"])
     if s["running"]:
         code, out = kaggle("status", f"{USER}/kuchipaku-{s['running']}")
         print(out)
