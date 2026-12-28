@@ -19,6 +19,18 @@ def kaggle(*a):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def peek(name, seconds=60):
+    """実行中のログを少しだけ読み、終わりのほうを results/now.txt に残す"""
+    try:
+        out = subprocess.run(["kaggle", "kernels", "logs", name, "--follow"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             timeout=seconds, env={**os.environ, "PYTHONUNBUFFERED": "1"}).stdout
+    except subprocess.TimeoutExpired as e: out = e.stdout or b""
+    lines = [l.rstrip() for l in re.split(r"[\r\n]+", out.decode("utf-8", "replace"))]
+    lines = [l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen modules|PYDEVD_|SyntaxWarning", l)][-60:]
+    RESULTS.mkdir(exist_ok=True); (RESULTS / "now.txt").write_text("\n".join(l[:300] for l in lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 def notify(title, body):
     print(f"★ {title}\n{body}")
     if os.environ.get("GH_TOKEN"):
@@ -161,7 +173,8 @@ def main():
             log = kaggle("logs", f"{USER}/kuchipaku-{s['running']}")[1]
             s["running"] = None
             fail(s, f"Kaggleの実行が止まりました（{st}）", out + "\n" + log)
-        else: print("実行中か、状態を確認できません。次の回を待ちます")
+        elif st == "RUNNING": peek(f"{USER}/kuchipaku-{s['running']}")
+        else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"]): push(s)
     save(s)
