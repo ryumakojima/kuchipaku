@@ -1,0 +1,22 @@
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+最初から始めます
+/tmp/kuchi
+準備OK
+Writing /tmp/kuchi/collect.py
+Writing /tmp/kuchi/kuchipaku.py
+いま 0.0分 / 目標 60分
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  一覧 train_major.csv: ここまで 4477本 356388文
+  一覧 train_minor.csv: ここまで 4477本 356388文
+  一覧 val_major.csv: ここまで 4547本 362215文
+  一覧 val_minor.csv: ここまで 4547本 362215文
+  一覧 test.csv: ここまで 4608本 369643文
+  顔の位置の記録 66048件を取り出し中
+    3.4GB目 / 取れた記録 5445件（1分）
+    6.7GB目 / 取れた記録 10822件（2分）
+    10.1GB目 / 取れた記録 16738件（3分）
+    13.5GB目 / 取れた記録 23198件（4分）
+    16.8GB目 / 取れた記録 28896件（4分）
+    20.1GB目 / 取れた記録 35211件（5分）
+    23.4GB目 / 取れた記録 40043件（6分）

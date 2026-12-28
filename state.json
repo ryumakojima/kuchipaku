@@ -12,8 +12,8 @@
  "history": [],
  "web": {
   "run": 0,
-  "running": true,
+  "running": false,
   "fails": 0,
-  "live": -1
+  "live": 0
  }
 }
