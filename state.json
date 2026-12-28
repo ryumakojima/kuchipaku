@@ -1,15 +1,25 @@
 {
- "good": null,
- "running": "c",
+ "good": "c",
+ "running": "d",
  "phase": "collect",
  "level": 0,
- "runs": 0,
+ "runs": 1,
  "trained": 0,
  "fails": 0,
  "dry": false,
  "stopped": false,
  "done": false,
- "history": [],
+ "history": [
+  {
+   "target": 60,
+   "minutes": 0.0,
+   "clips": 0,
+   "finished": false,
+   "mode": "収集だけ",
+   "before": null,
+   "after": null
+  }
+ ],
  "web": {
   "run": 0,
   "running": false,
