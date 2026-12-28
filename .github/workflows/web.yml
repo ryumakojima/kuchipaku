@@ -1,0 +1,37 @@
+name: 口パク入力のページを公開
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 最新のモデルを入れる（まだ無ければページだけ公開）
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ "$(python3 -c 'import json;print(json.load(open("state.json")).get("web",{}).get("live",0))')" != "0" ]; then
+            pip install -q kaggle==2.2.6
+            kaggle kernels output "${{ github.repository_owner }}/kuchipaku-web" -p web --file-pattern '(^|/)m/.*'
+            test -f web/m/meta.json
+          fi
+          du -sh web
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: d
+        uses: actions/deploy-pages@v4

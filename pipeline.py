@@ -2,6 +2,7 @@
 
 Kaggleで実行中 → 何もしない ／ 終わった → 結果を保存して、続きか次の量を実行 ／ 止まった → 3回までやり直す
 2つのノート a と b を交互に使い、つねに「最後に成功したほう」の出力から続ける。
+学習が1回終わるたびに、kuchipaku-web がモデルをブラウザ用に変換し、web.yml がページに載せる。
 """
 import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -53,6 +54,58 @@ def push(s):
         fail(s, "Kaggleに送れませんでした", out)
 
 
+WEB = r'''# 学習済みモデルをブラウザ用に変換する（GPUは使わない）
+import glob, os, subprocess, sys, tarfile
+W = "/tmp/kuchi"; os.makedirs(f"{W}/ckpt", exist_ok=True); os.chdir(W)
+sh = lambda c: subprocess.run(c, shell=True, check=True)
+sh("[ -d multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr")
+sh(f"{sys.executable} -m pip install -q einops linear-attention-transformer==0.19.1 onnx onnxruntime")
+if not os.path.exists("ckpt/visual.pth"):
+    sh("wget -q -O v.part https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth && mv v.part ckpt/visual.pth")
+state = max(glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True), key=os.path.getmtime)
+with tarfile.open(state) as t: t.extract("data/model.pt", W, filter="data")
+FILES = __FILES__
+for n, c in FILES.items(): open(n, "w", encoding="utf-8").write(c)
+sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m")
+'''
+
+
+def web_script():
+    cells = ["".join(c["source"]) for c in json.loads((ROOT / "notebook.ipynb").read_text(encoding="utf-8"))["cells"]]
+    code = next(c for c in cells if c.startswith("%%writefile /tmp/kuchi/kuchipaku.py")).split("\n", 1)[1]
+    return WEB.replace("__FILES__", repr({"kuchipaku.py": code, "export.py": (ROOT / "export.py").read_text(encoding="utf-8")}))
+
+
+def web(s):
+    """新しいモデルができたら変換を送り、終わったらページの更新を頼む"""
+    w = s.setdefault("web", {"run": 0, "running": False, "fails": 0, "live": 0})
+    name = f"{USER}/kuchipaku-web"
+    if w["running"]:
+        code, out = kaggle("status", name)
+        print(out)
+        if code == 0 and "COMPLETE" in out.upper():
+            w.update(running=False, fails=0, live=w["run"])
+            if os.environ.get("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("web=1\n")
+            print("ブラウザ用のモデルができました")
+        elif code == 0 and re.search("ERROR|CANCEL_ACK", out.upper()):
+            w.update(running=False, fails=w["fails"] + 1)
+            log = kaggle("logs", name)[1]
+            RESULTS.mkdir(exist_ok=True); (RESULTS / "last_web_error.txt").write_text(log[-6000:] + "\n", encoding="utf-8")
+            if w["fails"] == 3: notify("ブラウザ用の変換が止まりました", f"```\n{log[-1500:]}\n```")
+    if s["good"] and not w["running"] and w["live"] != s["runs"] and w["fails"] < 3:
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "web.py").write_text(web_script(), encoding="utf-8")
+            Path(d, "kernel-metadata.json").write_text(json.dumps({
+                "id": name, "title": "kuchipaku-web", "code_file": "web.py", "language": "python", "kernel_type": "script",
+                "is_private": True, "enable_gpu": False, "enable_internet": True, "dataset_sources": [], "competition_sources": [],
+                "model_sources": [], "kernel_sources": [f"{USER}/kuchipaku-{s['good']}"]}))
+            code, out = kaggle("push", "-p", d)
+        print(out)
+        if code == 0 and "successfully pushed" in out: w.update(running=True, run=s["runs"])
+        elif not WAIT.search(out): w["fails"] += 1
+
+
 def fail(s, why, log):
     s["fails"] += 1
     RESULTS.mkdir(exist_ok=True)
@@ -95,7 +148,9 @@ def main():
     if not os.environ.get("KAGGLE_API_TOKEN"): return print("KAGGLE_API_TOKEN がまだ登録されていません。登録されるまで待ちます")
     s = {"good": None, "running": None, "level": 0, "runs": 0, "fails": 0, "stopped": False, "done": False, "history": []}
     if STATE.exists(): s.update(json.loads(STATE.read_text(encoding="utf-8")))
-    if s["done"] or s["stopped"]: return print("終了済み" if s["done"] else "停止中（results/last_error.txt）")
+    if s["done"] or s["stopped"]:
+        print("終了済み" if s["done"] else "停止中（results/last_error.txt）")
+        web(s); return save(s)
     if s["running"]:
         code, out = kaggle("status", f"{USER}/kuchipaku-{s['running']}")
         print(out)
@@ -107,6 +162,7 @@ def main():
             s["running"] = None
             fail(s, f"Kaggleの実行が止まりました（{st}）", out + "\n" + log)
         else: print("実行中か、状態を確認できません。次の回を待ちます")
+    web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"]): push(s)
     save(s)
 

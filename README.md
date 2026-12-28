@@ -7,3 +7,10 @@
 - `state.json`：いまどこまで進んだか
 - `results/`：文字誤り率と読み取り例、止まったときのエラー
 - 節目と停止はIssueで通知
+
+## 口パク入力のページ（web/）
+
+声を出さずに口を動かすと文字になる。計算は全部スマホのブラウザの中で行い、映像は外に送らない。
+
+- 学習が1回終わるたびに `export.py` がモデルをブラウザ用に変換し、`web.yml` がGitHub Pagesに載せる
+- `web/lib/` は onnxruntime-web 1.31.1 と、顔の位置を取る BlazeFace（MediaPipe）
