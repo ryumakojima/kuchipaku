@@ -5,7 +5,7 @@ Kaggleで実行中 → 何もしない ／ 終わった → 結果を保存し�
 2つのノート c と d を交互に使い、つねに「最後に成功したほう」の出力から続ける。
 最初に元モデルを、その後は学習が1回終わるたびに、kuchipaku-web がモデルをブラウザ用に変換し、web.yml がページに載せる。
 """
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, tempfile, time
 from pathlib import Path
 
 USER = os.environ.get("KAGGLE_USER", "ryumakojima")
@@ -54,6 +54,7 @@ def save(s):
 
 def push(s):
     """つぎの実行をKaggleに送る。画面もスマホもいらない"""
+    if time.time() < s.get("wait", 0): return print("休止中。次に集めるのは", time.strftime("%m/%d %H:%M UTC", time.gmtime(s["wait"])))
     slot = "d" if s["good"] == "c" else "c"
     target, gpu = TARGETS[s["level"]], s["phase"] == "train"
     with tempfile.TemporaryDirectory() as d:
@@ -171,6 +172,9 @@ def finish(s):
     if r["mode"] == "収集だけ":
         same = [h for h in s["history"] if h["target"] == r["target"] and h["mode"] == r["mode"]]
         if r["minutes"] >= r["target"] * 0.95: s["phase"] = "train"
+        elif r.get("blocked"):                    # YouTubeに断られた。すぐ繰り返さず、集まったぶんで学習するか1日空ける
+            if r["minutes"] >= 30: s["phase"] = "train"
+            else: s["wait"] = time.time() + 86400; print("YouTubeに断られたので、1日空けてから続きを集めます")
         elif len(same) >= 2 and same[-1]["minutes"] - same[-2]["minutes"] < 1:      # これ以上は集まらない
             if r["minutes"] < 10: return fail(s, f"動画が{r['minutes']}分しか集まりません", "")
             s.update(phase="train", dry=True)
