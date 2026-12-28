@@ -9,8 +9,11 @@ vis = k.load_visual(f"{W}/ckpt/visual.pth"); model = k.load_reader(f"{BASE}/mode
 for d in sorted(glob.glob(f"{W}/mine_*")):
     if not os.path.exists(f"{d}/own.json"): continue
     g = json.load(open(f"{d}/seg.json")); o = json.load(open(f"{d}/own.json")); F = np.load(f"{d}/faces.npy")
-    for i, ((a, b), j) in enumerate(zip(g["audio" if g["voice"] else "mouth"], o)):
-        if i + 1 < len(o) and o[i + 1] == j: continue                             # 言い直しは最後のものだけ
+    P = []
+    for (a, b), j in zip(g["audio" if g["voice"] else "mouth"], o):
+        if P and P[-1][2] == j: P[-1] = [P[-1][0] if a - P[-1][1] < 32 else a, b, j]      # 短い間なら1つの文の途中、長い間なら言い直し
+        else: P.append([a, b, j])
+    for i, (a, b, j) in enumerate(P):
         f = F[max(0, a - 4):b + 5]; r = random.Random(i)
         x = [k.features(vis, f)] + [k.features(vis, f, flip=q % 2 == 1, dx=r.randint(-6, 6), dy=r.randint(-6, 6), gain=r.uniform(.75, 1.25)) for q in range(1, 8)]
         own.append({"feats": [y.half() for y in x], "text": S[j], "src": "声あり" if g["voice"] else "口パク", "j": j})
@@ -25,7 +28,7 @@ def show(t):
         if not cs: continue
         print(f"[{t}] {s}: 誤り率 {k.score(model, cs):.1f}%（{len(cs)}文）")
         for c in cs: print("   正解:", c["text"], "→", (k.read(model, c["feats"][0], n=1) or ["(なし)"])[0], flush=True)
-print(f"自分の文 学習 {len(mine)} / 確認 {len(val)} / ほかの人 {len(rest)}"); show("学習前")
+print(f"自分の文 学習 {len(mine)} / 確認 {len(val)} / ほかの人 {len(rest)}"); print(f"自分の全部の文（学習前）: 誤り率 {k.score(model, own):.1f}%（{len(own)}文）", flush=True); show("学習前")
 k.split = lambda _: (mine * 3 + rest, val)
 k.train(model, mine + val, f"{W}/own.pt", epochs=25, lr=5e-5, patience=6, max_hours=1)
 show("学習後"); shutil.copy(f"{W}/own.pt", f"{HOME}/自分用モデル.pt")
