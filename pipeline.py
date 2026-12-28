@@ -54,7 +54,7 @@ def save(s):
 
 def push(s):
     """つぎの実行をKaggleに送る。画面もスマホもいらない"""
-    if time.time() < s.get("wait", 0): return print("休止中。次に集めるのは", time.strftime("%m/%d %H:%M UTC", time.gmtime(s["wait"])))
+    if s["phase"] == "collect" and time.time() < s.get("wait", 0): return print("休止中。次に集めるのは", time.strftime("%m/%d %H:%M UTC", time.gmtime(s["wait"])))
     slot = "d" if s["good"] == "c" else "c"
     target, gpu = TARGETS[s["level"]], s["phase"] == "train"
     with tempfile.TemporaryDirectory() as d:
@@ -173,8 +173,9 @@ def finish(s):
         same = [h for h in s["history"] if h["target"] == r["target"] and h["mode"] == r["mode"]]
         if r["minutes"] >= r["target"] * 0.95: s["phase"] = "train"
         elif r.get("blocked"):                    # YouTubeに断られた。すぐ繰り返さず、集まったぶんで学習するか1日空ける
-            if r["minutes"] >= 30: s["phase"] = "train"
-            else: s["wait"] = time.time() + 86400; print("YouTubeに断られたので、1日空けてから続きを集めます")
+            s["wait"] = time.time() + 86400
+            if r["minutes"] >= 20: s["phase"] = "train"
+            print("YouTubeに断られたので、次に集めるのは1日空けてから")
         elif len(same) >= 2 and same[-1]["minutes"] - same[-2]["minutes"] < 1:      # これ以上は集まらない
             if r["minutes"] < 10: return fail(s, f"動画が{r['minutes']}分しか集まりません", "")
             s.update(phase="train", dry=True)

@@ -1,7 +1,7 @@
 {
  "good": "d",
- "running": "c",
- "phase": "collect",
+ "running": null,
+ "phase": "train",
  "level": 0,
  "runs": 2,
  "trained": 0,
@@ -34,5 +34,6 @@
   "running": false,
   "fails": 0,
   "live": 0
- }
+ },
+ "wait": 1798545600
 }
