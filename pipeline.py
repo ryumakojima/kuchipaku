@@ -221,11 +221,13 @@ def done(s, slot, r):
             if r["minutes"] < 10: return fail(s, f"動画が{r['minutes']}分しか集まりません", "")
             s.update(phase="train", dry=True)
         return
+    side = bool(s.get("extra")) or slot == "colab"      # YouTubeの収集とは別に走らせたぶん。段階は進めない
     s["trained"] += 1; s["extra"] = None
     if not r["finished"]: return                 # 時間切れ。次も学習の続き
     msg = (f"動画 {r['minutes']}分・{r['clips']}文で学習完了\n文字誤り率（学習に使っていない動画）: {r['before']:.1f}% → {r['after']:.1f}%\n"
            "モデルの場所: https://www.kaggle.com/" + (f"datasets/{USER}/kuchipaku-colab" if slot == "colab" else f"code/{USER}/kuchipaku-{slot}/output"))
-    if s["level"] + 1 < len(TARGETS) and not s["dry"]: s.update(level=s["level"] + 1, phase="collect")
+    if side: pass
+    elif s["level"] + 1 < len(TARGETS) and not s["dry"]: s.update(level=s["level"] + 1, phase="collect")
     else: s["done"] = True
     notify("口パク学習が全部終わりました" if s["done"] else f"口パク学習 {r['target']}分ぶん完了", msg)
 

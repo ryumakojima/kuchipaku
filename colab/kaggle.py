@@ -151,7 +151,7 @@ vis = k.load_visual(f"{W}/ckpt/visual.pth")
 model = k.load_reader(f"{W}/ckpt/reader.pth")
 clips = k.prepare(VIDEOS, f"{BASE}/cache", vis, model, others=k.load_others(f"{BASE}/collect/clips.csv"), copies=3)
 clips = k.matching(model, clips, lambda c: not c["src"].startswith("http"))
-b, a = k.train(model, clips, MODEL, epochs=14, lr=5e-5, patience=4, max_hours=TRAIN)
+b, a = k.train(model, clips, MODEL, epochs=14, lr=2e-5, patience=4, max_hours=TRAIN)
 
 #@title 5. 結果を残す
 print(open(MODEL + ".txt", encoding="utf-8").read()[:3000])
