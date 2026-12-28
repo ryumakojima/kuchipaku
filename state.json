@@ -1,10 +1,10 @@
 {
- "good": "d",
+ "good": "colab",
  "running": null,
- "phase": "train",
- "level": 0,
- "runs": 2,
- "trained": 0,
+ "phase": "collect",
+ "level": 1,
+ "runs": 3,
+ "trained": 1,
  "fails": 0,
  "dry": false,
  "stopped": false,
@@ -27,14 +27,25 @@
    "mode": "収集だけ",
    "before": null,
    "after": null
+  },
+  {
+   "target": 60,
+   "minutes": 26.4,
+   "clips": 386,
+   "finished": true,
+   "mode": "学習だけ",
+   "blocked": false,
+   "before": 59.940357852882705,
+   "after": 56.461232604373755
   }
  ],
  "web": {
-  "run": 0,
-  "running": false,
+  "run": 1,
+  "running": true,
   "fails": 0,
   "live": 0
  },
  "wait": 1798545600,
- "colab": 1798484394
+ "colab": 0,
+ "colab_at": 1
 }
