@@ -1,0 +1,12 @@
+[1分] {'YouTubeの人': 115, '会見の人': 120} 文字の種類 1231
+[1分] {'YouTubeの人': (115, '前の文あり', 94), '会見の人': (60, '前の文あり', 60)} [('せん失礼。ですかごめんなさい失礼しますごめんなさい', '何かを頼むするとき何かを頼むするとき何かを'), ('', '見づらくなる点pだけを見るのpは直線c上に'), ('いのを。い例えば勇気だけここ難しいぞみたいな時にち', 'くといいんじゃないかなっていう参考書ですね')]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1621.88it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: ku-nlp/gpt2-small-japanese-char
+Key                                     | Status     |  |
+----------------------------------------+------------+--+-
+transformer.h.{0...11}.attn.masked_bias | UNEXPECTED |  |
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
