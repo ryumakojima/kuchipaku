@@ -164,7 +164,7 @@
  ],
  "lab": {
   "name": "phrase5",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
@@ -176,11 +176,5 @@
    "ryumakojima/kuchipaku-n"
   ]
  },
- "lab3": {
-  "name": "phrase4",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-n"
-  ]
- }
+ "lab3": null
 }
