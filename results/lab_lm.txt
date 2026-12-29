@@ -1,6 +1,3 @@
-[1分] {'YouTubeの人': 115, '会見の人': 120}
-[1分] 文字の種類 1213
-[1分] 候補 YouTubeの人 0
 [4分] 候補 YouTubeの人 40
 [7分] 候補 YouTubeの人 80
 [9分] YouTubeの人: そのまま 59.0% / 候補の中の最良 45.7%
@@ -49,3 +46,15 @@ Loading weights:  59%|█████▉    | 88/148 [00:00<00:00, 470.24it/s]
 Loading weights:  93%|█████████▎| 138/148 [00:00<00:00, 479.82it/s]
 Loading weights: 100%|██████████| 148/148 [00:00<00:00, 435.56it/s]
 [transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[46分] == LiquidAI/LFM2-350M 354M 1文2.92秒
+[46分]   文脈なし YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[46分]   文脈なし 会見の人: 78.4%  強さ (0.2, -1) (0.1, -0.5)
+[46分]   文脈あり YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[46分]   文脈あり 会見の人: 78.6%  強さ (0.2, -1) (0, -1)
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/219 [00:00<02:24,  1.51it/s]
+Loading weights:  52%|█████▏    | 113/219 [00:00<00:00, 183.05it/s]
+Loading weights:  72%|███████▏  | 157/219 [00:01<00:00, 145.10it/s]
+Loading weights:  85%|████████▍ | 186/219 [00:01<00:00, 129.11it/s]
+Loading weights:  95%|█████████▍| 207/219 [00:01<00:00, 124.08it/s]
+Loading weights: 100%|██████████| 219/219 [00:01<00:00, 120.52it/s]

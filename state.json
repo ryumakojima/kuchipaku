@@ -171,7 +171,7 @@
  },
  "lab2": {
   "name": "phrase",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
