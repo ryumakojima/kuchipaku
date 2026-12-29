@@ -170,6 +170,12 @@
    "ryumakojima/kuchipaku-lab3"
   ]
  },
- "lab2": null,
+ "lab2": {
+  "name": "fuse",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-n"
+  ]
+ },
  "lab3": null
 }
