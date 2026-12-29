@@ -15,6 +15,7 @@ if not os.path.exists(f"{W}/try_clips2.pt"):
     m = k.load_reader(LIVE); clips = L.matched(m, clips); m0 = k.load_reader(f"{W}/ckpt/reader.pth")
     yt = [c for c in k.prepare(f"{B}/videos", f"{B}/cache", None, m0, others=k.load_others(f"{B}/collect/clips.csv")) if c["src"].startswith("http")]
     torch.save([yt, clips], f"{W}/try_clips2.pt"); del m, m0; torch.cuda.empty_cache()
+k.load_others(f"{B}/collect/clips.csv")      # 確認用の動画の一覧（HELD）を読む
 yt, clips = torch.load(f"{W}/try_clips2.pt", weights_only=False); mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 25 / 60
 tr, G = k.groups_of(yt + clips); say(time.strftime("%H:%M"), f"学習 {len(tr)}個 {mins(tr):.0f}分 / 確認", {g: len(x) for g, x in G.items()})
 S0 = k.load_file(f"{W}/ckpt/reader.pth")["state_dict"]; k.FR, k.MOST = 2400, 24
