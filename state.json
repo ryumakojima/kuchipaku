@@ -1,10 +1,10 @@
 {
- "good": "colab",
- "running": "m",
+ "good": "m",
+ "running": null,
  "phase": "collect",
  "level": 2,
- "runs": 5,
- "trained": 3,
+ "runs": 6,
+ "trained": 4,
  "fails": 0,
  "dry": false,
  "stopped": false,
@@ -68,18 +68,29 @@
      78.28823159219635
     ]
    }
+  },
+  {
+   "at": 1798511167,
+   "target": 60,
+   "minutes": 162.0,
+   "clips": 2186,
+   "finished": true,
+   "mode": "学習だけ",
+   "blocked": false,
+   "before": 59.940357852882705,
+   "after": 57.85288270377733
   }
  ],
  "web": {
-  "run": 3,
-  "running": false,
+  "run": 4,
+  "running": true,
   "fails": 0,
   "live": 3
  },
  "wait": 1798545600,
  "colab": 1798527600,
  "colab_at": 1798494729,
- "extra": "m",
+ "extra": null,
  "takes": {
   "todo": [],
   "run": [
