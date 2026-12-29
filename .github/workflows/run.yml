@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: git fetch -q origin main && git reset -q --hard origin/main      # 待っている間に進んだ記録を使う（同じ学習を二重に送らないため）
       - run: pip install -q kaggle==2.2.6
       - id: step
         run: python pipeline.py
