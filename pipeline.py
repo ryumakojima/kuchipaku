@@ -117,12 +117,16 @@ def takes(s):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    code = (C / "kaggle.py").read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}), 1)
+    long = s["extra"] == "n"                                 # n = 切り出し（takes）の結果を使う学習。それ以外は kaggle.py
+    use = ("kuchipaku.py",) if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
+    code = (C / ("long.py" if long else "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1)
+    src = source(s)
+    if long: src["kernel_sources"] = src["kernel_sources"] + [f"{USER}/kuchipaku-t{i}" for i in s["sources"]]
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({
             "id": f"{USER}/kuchipaku-{s['extra']}", "title": f"kuchipaku-{s['extra']}", "code_file": "run.py", "language": "python", "kernel_type": "script",
-            "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4", "competition_sources": [], "model_sources": [], **source(s)}))
+            "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4", "competition_sources": [], "model_sources": [], **src}))
         c, out = kaggle("push", "-p", d)
     print(out)
     if c == 0 and "successfully pushed" in out: s["running"] = s["extra"]

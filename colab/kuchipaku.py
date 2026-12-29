@@ -120,16 +120,21 @@ def crop(c, i, j):
     ch = c["chars"]; a, b = max(0, int(ch[i][1]*FPS) - 3), math.ceil(ch[j-1][2]*FPS) + 3
     return {**c, "feats": [x[a:b] for x in c["feats"]], "text": "".join(q[0] for q in ch[i:j]), "chars": None}
 
-def pieces(c):
-    """20文字以内に、単語の切れ目で分ける（確認用。いつも同じ切り方）"""
-    ch, out, i = c.get("chars"), [], 0
-    if ch is None: return [c] if len(c["text"]) <= LIMIT + 4 else []
+def cuts(ch):
+    """20文字以内に、単語の切れ目で分ける → [(何文字目から, 何文字目まで)]"""
+    out, i = [], 0
     while i < len(ch):
         j = min(len(ch), i + LIMIT)
         while i + 8 < j < len(ch) and not ch[j][3]: j -= 1
-        if j - i >= 4: out.append(crop(c, i, j))
+        if j - i >= 4: out.append((i, j))
         i = j
-    return [p for p in out if len(p["feats"][0]) >= 10]
+    return out
+
+def pieces(c):
+    """20文字以内に分けた文（確認用。いつも同じ切り方）"""
+    ch = c.get("chars")
+    if ch is None: return [c] if len(c["text"]) <= LIMIT + 4 else []
+    return [p for p in (crop(c, i, j) for i, j in cuts(ch)) if len(p["feats"][0]) >= 10]
 
 def moving(c):
     """毎回ちがう場所から、20文字以内を切り出す（学習用）"""
@@ -365,9 +370,19 @@ def split(clips):
     val.sort(key=lambda c: h(c["src"] + c["text"]))      # いろいろな人が混ざる順にする
     return [c for x in names if x not in held for c in by[x]], val
 
-def pack(clips, frames=1000, most=8, shuffle=True):
+def groups_of(clips):
+    """学習用の文と、確認用の文（YouTubeの人・会見の人）に分ける"""
+    tr, val = split(clips); small = lambda cs: [p for c in cs for p in pieces(c)]; h = lambda t: int(hashlib.md5(t.encode()).hexdigest(), 16)
+    groups = {"学習に使っていない動画": small(val)}
+    far = {x for x in {c["src"] for c in tr if not c["src"].startswith("http")} if h(x) % 8 == 0}      # YouTube以外の動画も、一部の人は確認用に回す
+    if len(far) >= 4:
+        groups["会見など"] = sorted(small([c for c in tr if c["src"] in far]), key=lambda c: h(c["src"] + c["text"]))[:120]; tr = [c for c in tr if c["src"] not in far]
+    return tr, groups
+
+FR, MOST = 1000, 8      # 1回に載せる量（文の長さの合計と文の数）。データが多いときは増やす
+def pack(clips, frames=None, most=None, shuffle=True):
     """長さの近い文をまとめる。1回に載せる量（文数×最長フレーム）を抑え、必要なメモリに上限をかける"""
-    n = lambda c: len(c["feats"][0])
+    n = lambda c: len(c["feats"][0]); frames, most = frames or FR, most or MOST
     order = sorted(clips, key=lambda c: n(c) * (random.uniform(0.85, 1.15) if shuffle else 1))
     out, cur = [], []
     for c in order:
@@ -393,12 +408,7 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
     if r and r.get("ver") != VER: print("学習のしかたを変えたので、元モデルから学習し直します"); r = None
     if r and r["fp"] != fp:              # 動画が増えたら、ゼロからではなく前回の重みから足していく
         warm = r["state"] or (load_file(save)["state_dict"] if os.path.exists(save) else None); r = None
-    tr, val = split(clips)
-    small = lambda cs: [p for c in cs for p in pieces(c)]; h = lambda t: int(hashlib.md5(t.encode()).hexdigest(), 16)
-    groups = {"学習に使っていない動画": small(val)}
-    far = {x for x in {c["src"] for c in tr if not c["src"].startswith("http")} if h(x) % 8 == 0}      # YouTube以外の動画も、一部の人は確認用に回す
-    if len(far) >= 4:
-        groups["会見など"] = sorted(small([c for c in tr if c["src"] in far]), key=lambda c: h(c["src"] + c["text"]))[:120]; tr = [c for c in tr if c["src"] not in far]
+    tr, groups = groups_of(clips)
     pick = [c for g in groups.values() for c in g]      # 学習に使っていない人で一番よく読めた回を選ぶ
     fresh = lambda: [p for c in tr for p in moving(c)]
     def report(before, after):
@@ -422,7 +432,7 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
     ps = [p for g in opt.param_groups for p in g["params"]]
     scaler = torch.amp.GradScaler("cuda", enabled=DEV == "cuda")
     per = len(pack(fresh(), shuffle=False)); steps, rise = epochs*per, min(200, epochs*per//10+1)
-    budget = 1000
+    budget = FR
 
     def vloss():
         model.eval()
