@@ -31,3 +31,7 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 顔の切り出し 1 1000 54分
 顔の切り出し 2 1000 56分
 顔の切り出し 0 1000 56分
+顔の切り出し 3 1500 79分
+顔の切り出し 1 1500 80分
+顔の切り出し 2 1500 83分
+顔の切り出し 0 1500 84分
