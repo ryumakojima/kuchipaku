@@ -29,9 +29,13 @@ def err(m, beam=4):
     out = []
     for x in G.values(): out.append(round(100 * sum(k.cer(c["text"], (k.read(m, c["feats"][0], beam=beam, n=1) or [""])[0]) for c in x) / sum(len(c["text"]) for c in x), 1))
     return out
-C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}, "gain5": {"ema": .999, "gain": .5}, "gain8": {"ema": .999, "gain": .8}, "gain5yt3": {"ema": .999, "gain": .5, "yt": 3}, "face130": {"ema": .999, "face": 130}, "none": {"ema": .999, "gain": 99}, "two": {"ema": .99, "gain": 99, "from": 2, "lr": 5e-5}, "two2": {"ema": .99, "gain": 99, "from": 2, "lr": 2e-5}, "live2": {"ema": .99, "gain": 99, "from": 1, "lr": 2e-5}, "yt1": {"ema": .99, "gain": 99, "lr": 2e-5}, "warm": {"ema": .999, "gain": .5, "yt": 3, "from": 1, "lr": 2e-5}}
+C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}, "gain5": {"ema": .999, "gain": .5}, "gain8": {"ema": .999, "gain": .8}, "gain5yt3": {"ema": .999, "gain": .5, "yt": 3}, "face130": {"ema": .999, "face": 130}, "none": {"ema": .999, "gain": 99}, "two": {"ema": .99, "gain": 99, "from": 2, "lr": 5e-5}, "two2": {"ema": .99, "gain": 99, "from": 2, "lr": 2e-5}, "live2": {"ema": .99, "gain": 99, "from": 1, "lr": 2e-5}, "yt1": {"ema": .99, "gain": 99, "lr": 2e-5}, "cap": {"ema": .999, "gain": .5, "yt": 3, "cap": 60}, "cap30": {"ema": .999, "gain": .5, "yt": 3, "cap": 30}, "capdrop": {"ema": .999, "gain": .5, "yt": 3, "cap": 60, "drop": .2}, "warm": {"ema": .999, "gain": .5, "yt": 3, "from": 1, "lr": 2e-5}}
 for name in names:
     if name.endswith(".pt"): m = k.load_reader(name); say(name, "損失", vl(m), "誤り", err(m)); del m; torch.cuda.empty_cache(); continue
+    if name.startswith("mix:"):                   # mix:A:B:0.5 = 保存した2つの重みを混ぜる
+        _, a, b, w = name.split(":"); A, Z = (torch.load(f"{W}/try_{x}.pt", weights_only=False) for x in (a, b)); m = k.load_reader(f"{W}/ckpt/reader.pth"); D = dict(m.named_parameters())
+        with torch.no_grad(): [D[n].copy_(A[n].float() * (1 - float(w)) + Z[n].float() * float(w)) for n in A]
+        say(name, "損失", vl(m), "誤り", err(m)); del m, D; torch.cuda.empty_cache(); continue
     c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader({1: LIVE, 2: f"{B}/model.pt"}.get(c.get("from"), f"{W}/ckpt/reader.pth")); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
     if name == names[0] and not os.path.exists(f"{W}/try0"): say("元モデル 損失", vl(m), "誤り", err(m)); open(f"{W}/try0", "w").close()
     for q in m.modules():
@@ -47,7 +51,15 @@ for name in names:
             for i, p in enumerate(ps): p.data, avg[i] = avg[i], p.data
     while done() < 1:
         m.train(); tot = n = 0
-        for b in k.pack([p for x in data for p in k.moving(x)]):
+        now = data
+        if c.get("cap"):                          # 1周ごとに、会見1本から使う長さをそろえる（毎回ちがう場面を選ぶ）
+            use = {}; now = []
+            for x in random.sample(data, len(data)):
+                if not x["src"].startswith("http"):
+                    if use.get(x["src"], 0) > c["cap"]: continue
+                    use[x["src"]] = use.get(x["src"], 0) + len(x["feats"][0]) / 25
+                now.append(x)
+        for b in k.pack([p for x in now for p in k.moving(x)]):
             f = min(1, (it + 1) / (200 if MIN > 3 else 20)) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02); it += 1
             for g, q in zip(opt.param_groups, (1, .4)): g["lr"] = lr * f * q
             l = k.loss_of(m, b, True); opt.zero_grad(set_to_none=True); sc.scale(l).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); tot += l.item() * len(b); n += len(b)
@@ -58,4 +70,5 @@ for name in names:
         say(f"  {name} {ep}周目 {(time.time() - t0) / 60:.0f}分 学習 {tot / n:.3f} 確認 {v}"); swap()
     with torch.no_grad():
         for p, x in zip(ps, best[1]): p.copy_(x)
+    torch.save({n: p.detach().half().cpu() for n, p in m.named_parameters()}, f"{W}/try_{name}.pt")
     say(f"★ {name} 損失 {vl(m)} 誤り {err(m)}"); del m, opt, avg, ps, best; torch.cuda.empty_cache()
