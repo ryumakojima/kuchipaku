@@ -1,0 +1,21 @@
+/kaggle/input/datasets/ryumakojima/kuchipaku-colab/credits.csv 0MB
+/kaggle/input/datasets/ryumakojima/kuchipaku-colab/kuchipaku_state.bin 1050MB
+/kaggle/input/datasets/ryumakojima/kuchipaku-colab/result.txt 0MB
+/kaggle/input/datasets/ryumakojima/kuchipaku-colab/summary.json 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/__huggingface_repos__.json 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/__output__.json 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/__results__.html 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/__script__.ipynb 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/__script__.py 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/credits.csv 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/custom.css 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/kuchipaku_state.bin 1050MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/long.pt 1916MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/result.txt 0MB
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/summary.json 0MB
+/kaggle/input/datasets/ryumakojima/kuchipaku-colab/kuchipaku_state.bin 785 動画 772 ['yt_3MjPunIBz5A_000.mp4', 'yt_3MjPunIBz5A_000.txt', 'yt_3MjPunIBz5A_001.mp4']
+文 386 動画あり 386 / 386 時刻あり 0 1動画の文の数 [(1, 386)]
+/kaggle/input/notebooks/ryumakojima/kuchipaku-n/kuchipaku_state.bin 785 動画 772 ['yt_3MjPunIBz5A_000.mp4', 'yt_3MjPunIBz5A_000.txt', 'yt_3MjPunIBz5A_001.mp4']
+文 386 動画あり 386 / 386 時刻あり 0 1動画の文の数 [(1, 386)]
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
