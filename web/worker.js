@@ -1,6 +1,6 @@
 // 口の映像（96×96、25fps）→ 日本語。すべてこの端末の中で計算する
 const LAYERS = 12, HEADS = 12, DIM = 64, SIZE = 96 * 96 * 3, BATCH = 8;
-let ort, S = {}, meta, tokens, ban, gpu = false;
+let ort, S = {}, meta, tokens, ban, gpu = false, keepUsual = null;
 const post = (type, x = {}) => postMessage({ type, ...x });
 
 async function load() {
@@ -43,6 +43,7 @@ async function load() {
   if (!S.visual) S.visual = await make(v, ["wasm"]);
   S.encoder = await make(await read("encoder"), ["wasm"]);
   S.decoder = await make(await read("decoder"), ["wasm"]);
+  if (keepUsual && keepUsual.version === meta.version) { usual = new Map(keepUsual.map); tree = list.length ? grow(list) : null; } setTimeout(weigh, 500);
   post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing });
 }
 const testFrames = () => Float32Array.from({ length: BATCH * 5 * SIZE }, (_, i) => (i * 37 % 256) / 255);
@@ -71,6 +72,7 @@ function motion(a, b) {                       // 口のあたりの動きの大�
   for (let y = 30; y < 74; y += 2) for (let x = 24; x < 72; x += 2) s += Math.abs(a[(y * 96 + x) * 3 + 1] - b[(y * 96 + x) * 3 + 1]);
   return s;
 }
+const RULE = { a: .85, b: 0, min: 10 };          // よく使う文の選び方。a = 出やすさを引く強さ、b = 1文字ごとのおまけ、min = これより合えば先頭に出す
 const LONG = 85, MIN = 30;                     // モデルが一度に読めるのは20文字くらいまで。長いときは口が止まったところで区切る
 function pieces(move) {
   const n = move.length, v = move.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += move[Math.min(n - 1, Math.max(0, i + k))]; return s; });
@@ -90,16 +92,28 @@ async function finish(j) {
   for (const [a, b] of cuts) {
     const u = Math.max(0, a - 2), w = Math.min(j.done, b + 2);
     const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f.slice(u * 512, w * 512), [1, w - u, 512]) })).cross;
-    got.push(await beam(cross, j.beam || 5, j.max || 20 + Math.ceil((w - u) / 25 * 20)));
+    const g = await beam(cross, j.beam || 5, j.max || 20 + Math.ceil((w - u) / 25 * 20)); got.push(g);
     if (j.dead) return;
+    const near = await match(cross); if (j.dead) return;
+    if (near.length) {                         // 口の動きに十分合う文があれば先頭に、そうでなければほかの候補の中に入れる
+      const p = near.slice(0, 3).map(x => x.text), sure = near[0].fit > RULE.min; g.near = near;
+      g.texts = [...new Set(sure ? [p[0], ...g.texts.slice(0, 1), ...p.slice(1), ...g.texts.slice(1)] : [...g.texts.slice(0, 1), ...p, ...g.texts.slice(1)])];
+    }
     if (cuts.length > 1) post("part", { text: got.map(g => g.texts[0] || "").join("") });
   }
   const top = got.map(g => g.texts[0] || ""), texts = [top.join("")];      // ほかの候補は、1か所だけ入れかえたもの
-  for (let k = 1; k < 4 && texts.length < 4; k++) for (let i = got.length - 1; i >= 0 && texts.length < 4; i--) if (got[i].texts[k]) { const t = top.map((x, q) => q === i ? got[i].texts[k] : x).join(""); if (!texts.includes(t)) texts.push(t); }
-  post("result", { texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, ms: performance.now() - j.t0 });
+  for (let k = 1; k < 7 && texts.length < 7; k++) for (let i = got.length - 1; i >= 0 && texts.length < 7; i--) if (got[i].texts[k]) { const t = top.map((x, q) => q === i ? got[i].texts[k] : x).join(""); if (!texts.includes(t)) texts.push(t); }
+  j.over = true; setTimeout(weigh, 500);
+  post("result", { texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, near: j.debug ? got.map(g => ({ raw: g.raw, near: g.near })) : null, ms: performance.now() - j.t0 });
+}
+const empty = () => new ort.Tensor("float32", new Float32Array(0), [LAYERS, 2, 1, HEADS, 0, DIM]);
+function follow(present, live) {               // 残した候補のぶんだけ、途中の計算を引きつぐ
+  const d = present.dims, P = d[4], n = HEADS * P * DIM, src = present.data, dst = new Float32Array(LAYERS * 2 * live.length * n);
+  for (let l = 0; l < LAYERS * 2; l++) live.forEach((t, j) => { const a = (l * d[2] + t.b) * n; dst.set(src.subarray(a, a + n), (l * live.length + j) * n); });
+  return new ort.Tensor("float32", dst, [LAYERS, 2, live.length, HEADS, P, DIM]);
 }
 async function beam(cross, B, max) {
-  let past = new ort.Tensor("float32", new Float32Array(0), [LAYERS, 2, 1, HEADS, 0, DIM]);
+  let past = empty();
   let ids = new ort.Tensor("int64", BigInt64Array.from(meta.prompt, BigInt), [1, meta.prompt.length]);
   let live = [{ s: 0, q: [] }], done = [];
   for (let step = 0; step < max; step++) {
@@ -111,17 +125,70 @@ async function beam(cross, B, max) {
     }
     const pen = (step + 6) / 6, last = step === max - 1;
     live = top.map(t => ({ s: t.s, b: t.b, i: t.i, q: [...live[t.b].q, t.i] }));
-    for (const t of live) if (t.i === meta.eot || last) done.push({ s: t.s / pen, q: t.q });
+    for (const t of live) if (t.i === meta.eot || last) done.push({ s: t.s / pen, raw: t.s, q: t.q });
     if (live[0].i === meta.eot || last) break;
-    const d = o.present.dims, P = d[4], n = HEADS * P * DIM, src = o.present.data, dst = new Float32Array(LAYERS * 2 * live.length * n);
-    for (let l = 0; l < LAYERS * 2; l++) live.forEach((t, j) => { const a = (l * d[2] + t.b) * n; dst.set(src.subarray(a, a + n), (l * live.length + j) * n); });
-    past = new ort.Tensor("float32", dst, [LAYERS, 2, live.length, HEADS, P, DIM]);
+    past = follow(o.present, live);
     ids = new ort.Tensor("int64", BigInt64Array.from(live, t => BigInt(t.i)), [live.length, 1]);
   }
   done.sort((a, b) => b.s - a.s);
   const texts = [];
   for (const d of done) { const t = text(d.q); if (t && !texts.includes(t)) texts.push(t); }
-  return { texts: texts.slice(0, 4), ids: done[0] ? done[0].q : [] };
+  return { texts: texts.slice(0, 4), ids: done[0] ? done[0].q : [], raw: Math.max(...done.map(d => d.raw)) };
+}
+
+// ---- よく使う文: 一覧の中の文だけを読んで、口の動きに合う順に並べる ----
+const WIDE = 16;                               // 同時に調べる数
+let chars, tree, list = [], usual = new Map(), base = [], each = 0;      // usual = 口の動きと関係ない、文そのものの出やすさ。これを引かないと、短い文やありがちな文ばかり選ばれる
+const plain = t => t.normalize("NFKC").toLowerCase().replace(/[^\u3041-\u3096\u30a1-\u30fc\u4e00-\u9fff々〆a-z0-9]/g, "");
+async function plant(texts) {
+  chars ||= await (await fetch("lib/chars.json")).json(); const seen = new Set(); list = [];
+  for (const text of texts) {
+    const c = [...plain(text)], key = c.join(""); if (!c.length || c.length > 24 || c.some(x => !chars.one[x]) || seen.has(key)) continue;
+    seen.add(key); list.push({ text, key, size: c.length, ids: c.flatMap((x, k) => k ? chars.sp[x] || [220, ...chars.one[x]] : chars.one[x]) });
+  }
+  tree = list.length ? grow(list) : null; if (S.decoder) weigh();
+}
+function grow(items) {                         // 文の一覧 → 同じ書き出しをまとめた木。u = そこまでの出やすさ
+  const root = { kids: new Map(), u: 0, at: 0 };
+  for (const p of items) {
+    let n = root; const c = p.ids.length / p.size, w = usual.get(p.key);
+    p.ids.forEach((i, k) => { if (!n.kids.has(i)) n.kids.set(i, { kids: new Map(), at: (k + 1) / c, u: null }); n = n.kids.get(i); if (w) n.u = w[k]; }); n.p = p;
+  }
+  return root;
+}
+async function choose(cross, tree, B, gap) {   // → [{ p: 文, s: 合い具合（対数）, path: 1文字ずつの途中経過 }]。見込みのない書き出しは途中でやめる
+  let past = empty(), ids = new ort.Tensor("int64", BigInt64Array.from(meta.prompt, BigInt), [1, meta.prompt.length]), live = [{ s: 0, n: tree, path: [] }]; const done = [];
+  for (;;) {
+    const o = await S.decoder.run({ ids, past, cross }), V = o.logp.dims[1], L = o.logp.data, next = [];
+    live.forEach((t, b) => {
+      if (t.n.p) { const s = t.s + L[b * V + meta.eot]; done.push({ p: t.n.p, s, path: [...t.path, s] }); }
+      for (const [i, n] of t.n.kids) { const s = t.s + L[b * V + i]; next.push({ s, v: s - RULE.a * (n.u ?? each * n.at) + RULE.b * n.at, n, i, b, path: [...t.path, s] }); }
+    });
+    if (!next.length) break;
+    live = next.sort((a, b) => b.v - a.v).slice(0, B).filter((t, i, a) => t.v > a[0].v - gap); past = follow(o.present, live);
+    ids = new ort.Tensor("int64", BigInt64Array.from(live, t => BigInt(t.i)), [live.length, 1]);
+  }
+  return done;
+}
+let todo = null;
+function weigh() {                             // 空いているときに、文の出やすさを少しずつ計算しておく（関係ない口の動きで読んだときの平均）
+  if (!meta.base || !meta.base.length) return;
+  chain = chain.then(async () => {
+    if (job && !job.over) return;                                                     // 撮っているあいだは休む。終わったらまた始める
+    if (!todo) { const p = list.filter(p => !usual.has(p.key)).slice(0, 10); if (!p.length) return; todo = { items: p, tree: grow(p), sum: new Map(), n: 0 }; }
+    const t = todo, b = meta.base[t.n]; base[t.n] ||= (await S.encoder.run({ feats: new ort.Tensor("float32", Float32Array.from(new Int16Array(Uint8Array.from(atob(b.f), c => c.charCodeAt(0)).buffer), x => x * b.k), [1, atob(b.f).length / 1024, 512]) })).cross;
+    for (const d of await choose(base[t.n], t.tree, 99, 1e9)) t.sum.set(d.p.key, d.path.map((x, i) => (t.sum.get(d.p.key)?.[i] || 0) + x / meta.base.length));
+    if (++t.n === meta.base.length) {
+      for (const [k, v] of t.sum) usual.set(k, v.map(x => +x.toFixed(2)));
+      const known = list.filter(p => usual.has(p.key)); if (known.length) each = known.reduce((a, p) => a + usual.get(p.key).at(-1), 0) / known.reduce((a, p) => a + p.size, 0);
+      if (list.length) tree = grow(list); todo = null; post("usual", { version: meta.version, map: known.map(p => [p.key, usual.get(p.key)]) });
+    }
+    setTimeout(weigh, 30);
+  }).catch(e => console.warn(e));
+}
+async function match(cross) {                  // 一覧の文を、口の動きに合う順に。fit = 合い具合
+  if (!tree) return [];
+  return (await choose(cross, tree, WIDE, 12)).map(d => ({ text: d.p.text, size: d.p.size, s: d.s, fit: d.s - RULE.a * (usual.get(d.p.key)?.at(-1) ?? each * d.p.size) + RULE.b * d.p.size })).sort((a, b) => b.fit - a.fit);
 }
 function text(q) {
   const bytes = q.filter(i => i < tokens.length).flatMap(i => [...tokens[i]]);
@@ -131,8 +198,9 @@ function text(q) {
 onmessage = ({ data: m }) => {
   const run = f => chain = chain.then(f).catch(e => { console.error(e); post("error", { message: String(e && e.message || e) }); });
   if (m.type === "load") run(load);
+  if (m.type === "list") { if (m.usual) keepUsual = m.usual; run(() => plant(m.texts).catch(e => console.warn(e))); }
   if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], move: [], done: 0, t0: 0, ...m.opt }; }
   if (m.type === "frames" && job) { const j = job; for (const f of m.frames) j.frames.push(f); if (S.decoder) run(() => pump(j)); }
   if (m.type === "stop" && job) { const j = job; j.t0 = performance.now(); run(() => finish(j)); }
-  if (m.type === "cancel" && job) { job.dead = true; job = null; }
+  if (m.type === "cancel" && job) { job.dead = true; job = null; setTimeout(weigh, 500); }
 };

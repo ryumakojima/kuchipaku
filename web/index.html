@@ -12,9 +12,16 @@
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--ink);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Noto Sans JP",sans-serif;overscroll-behavior:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 0}
+header{display:flex;align-items:baseline;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 0}
 h1{font-size:17px;margin:0}
-#ai{font-size:13px;color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+#ai{flex:1;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+#open{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px;cursor:pointer}
+dialog{width:min(100%,520px);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:max(14px,env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));background:var(--paper);color:inherit}
+dialog[open]{display:flex;flex-direction:column;gap:10px}
+dialog h2{font-size:21px;margin:0}
+dialog p{margin:0;font-size:15px;color:var(--soft)}
+dialog textarea{background:var(--key);border:1px solid #b4bdce;border-radius:6px;font-size:18px;line-height:1.9;padding:8px 14px}
+#shut{min-height:50px;border:0;border-radius:6px;background:var(--ink);color:#fff;font:inherit}
 textarea{flex:1;min-height:90px;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;font-size:26px;line-height:1.55;padding:14px 20px}
 textarea::placeholder{color:#7d86a6}
 #cands{display:flex;gap:0;min-height:48px;overflow-x:auto;background:var(--tray);border-bottom:1px solid #b4bdce;scrollbar-width:none}
@@ -41,7 +48,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #4f7cff;outline-of
 </head>
 <body>
 <main>
-  <header><h1>口パク入力</h1><span id="ai" role="status"></span></header>
+  <header><h1>口パク入力</h1><span id="ai" role="status"></span><button id="open">よく使う文</button></header>
   <textarea id="out" aria-label="入力した文" placeholder="声を出さずに口を動かすと、ここに文字が出ます"></textarea>
   <div id="cands" aria-label="ほかの候補"></div>
   <div id="tray">
@@ -49,6 +56,12 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #4f7cff;outline-of
     <div class="keys"><button id="del">消す</button><button data-k="、">、</button><button data-k="。">。</button><button data-k="？">？</button><button id="copy">コピー</button></div>
   </div>
 </main>
+<dialog id="words" aria-labelledby="wt">
+  <h2 id="wt">よく使う文</h2>
+  <p>ここにある文は、当たりやすくなります。1行に1つ。コピーした文は自動で入ります。</p>
+  <textarea id="list" aria-label="よく使う文" spellcheck="false"></textarea>
+  <button id="shut" autofocus>閉じる</button>
+</dialog>
 <video id="cam" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 <script type="module">
 const $ = id => document.getElementById(id), FPS = 25, MAX = 8, CROP = 224;
@@ -69,6 +82,7 @@ ai.onmessage = ({ data: m }) => ({
   progress() { bar(m.done / m.total); },
   part() { state("read", m.text); },
   result() { window.last = m; show(m.texts); },
+  usual() { try { localStorage.usual = JSON.stringify(m); } catch {} },
   error() { $("ai").textContent = "AIが止まりました。ページを開き直してください"; console.error(m.message); state("on", "読み取れませんでした"); },
 })[m.type]();
 
@@ -104,8 +118,18 @@ $("del").onclick = () => {                                         // 直前の�
 out.oninput = clear;
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(out.value); } catch { out.select(); document.execCommand("copy"); }
-  $("copy").textContent = "コピーした"; setTimeout(() => $("copy").textContent = "コピー", 1200);
+  learn(); $("copy").textContent = "コピーした"; setTimeout(() => $("copy").textContent = "コピー", 1200);
 };
+
+// ---- よく使う文。この端末の中だけに保存する ----
+const FIRST = "了解です 了解 ありがとう ありがとうございます おつかれさま お疲れさまです おはよう おはようございます おやすみ こんにちは ごめん すみません 今から帰る 今から行く もうすぐ着く 今着いた 今向かってる ちょっと待って ちょっと遅れる 今どこにいる 何してるの 何時に集まる あとで連絡する あとで電話する 今電車の中 今話せない 今授業中 大丈夫です 大丈夫だよ いいよ いいね わかった わからない もう一回言って お願いします よろしくお願いします お腹すいた ご飯食べた 明日空いてる また明日 楽しみにしてる 助けてください トイレはどこですか 水をください";
+let words = FIRST.split(" "); try { words = JSON.parse(localStorage.words); } catch {}
+function keep(list) { words = [...new Set(list.map(t => t.trim()).filter(Boolean))].slice(0, 150); try { localStorage.words = JSON.stringify(words); } catch {} ai.postMessage({ type: "list", texts: words }); }
+{ let usual = null; try { usual = JSON.parse(localStorage.usual); } catch {} ai.postMessage({ type: "list", texts: words, usual }); }
+$("open").onclick = () => { $("list").value = words.join("\n"); $("words").showModal(); $("list").scrollTop = 0; };
+$("shut").onclick = () => $("words").close();
+$("words").onclose = () => keep($("list").value.split("\n"));
+const learn = () => { const t = out.value.split(/[。？！?!\n]/).map(t => t.trim()).filter(t => t.length > 1 && t.length <= 20 && !words.includes(t)); if (t.length) keep([...t, ...words]); };
 
 // ---- 顔を追う ----
 const ort = await import("./lib/ort.wasm.min.mjs");
