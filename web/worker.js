@@ -43,7 +43,9 @@ async function load() {
   if (!S.visual) S.visual = await make(v, ["wasm"]);
   S.encoder = await make(await read("encoder"), ["wasm"]);
   S.decoder = await make(await read("decoder"), ["wasm"]);
-  if (keepUsual && keepUsual.version === meta.version) { usual = new Map(keepUsual.map); tree = list.length ? grow(list) : null; } setTimeout(weigh, 500);
+  await store(read).catch(e => console.warn(e));
+  if (keepUsual && keepUsual.version === meta.version) for (const [k, v] of keepUsual.map) usual.has(k) || usual.set(k, v);
+  if (chars) gather();
   post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing });
 }
 const testFrames = () => Float32Array.from({ length: BATCH * 5 * SIZE }, (_, i) => (i * 37 % 256) / 255);
@@ -72,7 +74,7 @@ function motion(a, b) {                       // 口のあたりの動きの大�
   for (let y = 30; y < 74; y += 2) for (let x = 24; x < 72; x += 2) s += Math.abs(a[(y * 96 + x) * 3 + 1] - b[(y * 96 + x) * 3 + 1]);
   return s;
 }
-const RULE = { a: .85, b: 0, min: 10 };          // よく使う文の選び方。a = 出やすさを引く強さ、b = 1文字ごとのおまけ、min = これより合えば先頭に出す
+const RULE = { a: .85, min: 10 };              // よく使う文の選び方。a = 出やすさを引く強さ、min = これより合えば先頭に出す
 const LONG = 85, MIN = 30;                     // モデルが一度に読めるのは20文字くらいまで。長いときは口が止まったところで区切る
 function pieces(move) {
   const n = move.length, v = move.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += move[Math.min(n - 1, Math.max(0, i + k))]; return s; });
@@ -94,6 +96,7 @@ async function finish(j) {
     const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f.slice(u * 512, w * 512), [1, w - u, 512]) })).cross;
     const g = await beam(cross, j.beam || 5, j.max || 20 + Math.ceil((w - u) / 25 * 20)); got.push(g);
     if (j.dead) return;
+    post("part", { text: got.map(g => g.texts[0] || "").join("") });                    // 先に自由に読んだ文を出しておき、そのあと一覧と比べる
     const near = await match(cross); if (j.dead) return;
     if (near.length) {                         // 口の動きに十分合う文があれば先頭に、そうでなければほかの候補の中に入れる
       const p = near.slice(0, 3).map(x => x.text), sure = near[0].fit > RULE.min; g.near = near;
@@ -137,35 +140,45 @@ async function beam(cross, B, max) {
 }
 
 // ---- よく使う文: 一覧の中の文だけを読んで、口の動きに合う順に並べる ----
-const WIDE = 16;                               // 同時に調べる数
-let chars, tree, list = [], usual = new Map(), base = [], each = 0;      // usual = 口の動きと関係ない、文そのものの出やすさ。これを引かないと、短い文やありがちな文ばかり選ばれる
+// 一覧は3段: 自分の文（足した文・コピーした文）、だれでもよく使う文、組み合わせで作った文。上の段ほど選ばれやすくする
+const WIDE = [96, 96, 64, 64, 48, 48, 32, 32, 24], GAP = 18, TIER = [0, -2.7, -5.5];      // 1歩ごとに残す数 / 1番との差の上限 / 段ごとの点
+let chars, tree, list = [], mine = [], stock = [], usual = new Map(), base = [], each = 0;      // usual = 口の動きと関係ない、文そのものの出やすさ。これを引かないと、短い文やありがちな文ばかり選ばれる
 const plain = t => t.normalize("NFKC").toLowerCase().replace(/[^\u3041-\u3096\u30a1-\u30fc\u4e00-\u9fff々〆a-z0-9]/g, "");
-async function plant(texts) {
-  chars ||= await (await fetch("lib/chars.json")).json(); const seen = new Set(); list = [];
-  for (const text of texts) {
-    const c = [...plain(text)], key = c.join(""); if (!c.length || c.length > 24 || c.some(x => !chars.one[x]) || seen.has(key)) continue;
-    seen.add(key); list.push({ text, key, size: c.length, ids: c.flatMap((x, k) => k ? chars.sp[x] || [220, ...chars.one[x]] : chars.one[x]) });
-  }
+function phrase(text, tier) {
+  const c = [...plain(text)]; if (!c.length || c.length > 24 || c.some(x => !chars.one[x])) return null;
+  return { text, tier, key: c.join(""), size: c.length, ids: c.flatMap((x, k) => k ? chars.sp[x] || [220, ...chars.one[x]] : chars.one[x]) };
+}
+const table = async () => { chars ||= await (await fetch("lib/chars.json")).json(); };
+async function plant(texts) { await table(); mine = texts.map(t => phrase(t, 0)).filter(Boolean); gather(); }
+async function store(read) {                   // はじめから入っている文と、その出やすさ（モデルを作るときに計算ずみ）
+  if (!meta.files.phrases) return; await table();
+  const u = new Int16Array((await read("usual")).slice().buffer), rows = new TextDecoder().decode(await read("phrases")).trim().split("\n\n"); let at = 0;
+  rows.forEach((g, tier) => { for (const t of g.split("\n")) { const p = phrase(t, tier + 1); usual.set(p.key, Array.from(u.subarray(at, at += p.ids.length + 1), x => x / 50)); stock.push(p); } });
+  if (at !== u.length) { console.warn("phrases", at, u.length); stock = []; usual.clear(); }
+}
+function gather() {
+  const seen = new Set(); list = [...mine, ...stock].filter(p => !seen.has(p.key) && seen.add(p.key));
+  const known = list.filter(p => usual.has(p.key)); each = known.length ? known.reduce((a, p) => a + usual.get(p.key).at(-1), 0) / known.reduce((a, p) => a + p.size, 0) : 0;
   tree = list.length ? grow(list) : null; if (S.decoder) weigh();
 }
-function grow(items) {                         // 文の一覧 → 同じ書き出しをまとめた木。u = そこまでの出やすさ
-  const root = { kids: new Map(), u: 0, at: 0 };
+function grow(items) {                         // 文の一覧 → 同じ書き出しをまとめた木。u = そこまでの出やすさ、g = その先にある文の段の点
+  const root = { kids: new Map() };
   for (const p of items) {
-    let n = root; const c = p.ids.length / p.size, w = usual.get(p.key);
-    p.ids.forEach((i, k) => { if (!n.kids.has(i)) n.kids.set(i, { kids: new Map(), at: (k + 1) / c, u: null }); n = n.kids.get(i); if (w) n.u = w[k]; }); n.p = p;
+    let n = root; const c = p.ids.length / p.size, w = usual.get(p.key), g = TIER[p.tier];
+    p.ids.forEach((i, k) => { if (!n.kids.has(i)) n.kids.set(i, { kids: new Map(), at: (k + 1) / c, u: null, g }); n = n.kids.get(i); if (w) n.u = w[k]; if (g > n.g) n.g = g; }); n.p = p;
   }
   return root;
 }
-async function choose(cross, tree, B, gap) {   // → [{ p: 文, s: 合い具合（対数）, path: 1文字ずつの途中経過 }]。見込みのない書き出しは途中でやめる
+async function choose(cross, tree, wide, gap) {   // → [{ p: 文, s: 合い具合（対数）, path: 1文字ずつの途中経過 }]。見込みのない書き出しは途中でやめる
   let past = empty(), ids = new ort.Tensor("int64", BigInt64Array.from(meta.prompt, BigInt), [1, meta.prompt.length]), live = [{ s: 0, n: tree, path: [] }]; const done = [];
-  for (;;) {
+  for (let step = 0; ; step++) {
     const o = await S.decoder.run({ ids, past, cross }), V = o.logp.dims[1], L = o.logp.data, next = [];
     live.forEach((t, b) => {
       if (t.n.p) { const s = t.s + L[b * V + meta.eot]; done.push({ p: t.n.p, s, path: [...t.path, s] }); }
-      for (const [i, n] of t.n.kids) { const s = t.s + L[b * V + i]; next.push({ s, v: s - RULE.a * (n.u ?? each * n.at) + RULE.b * n.at, n, i, b, path: [...t.path, s] }); }
+      for (const [i, n] of t.n.kids) { const s = t.s + L[b * V + i]; next.push({ s, v: s - RULE.a * (n.u ?? each * n.at) + n.g, n, i, b, path: [...t.path, s] }); }
     });
     if (!next.length) break;
-    live = next.sort((a, b) => b.v - a.v).slice(0, B).filter((t, i, a) => t.v > a[0].v - gap); past = follow(o.present, live);
+    live = next.sort((a, b) => b.v - a.v).slice(0, wide ? wide[Math.min(step, wide.length - 1)] : next.length).filter((t, i, a) => t.v > a[0].v - gap); past = follow(o.present, live);
     ids = new ort.Tensor("int64", BigInt64Array.from(live, t => BigInt(t.i)), [live.length, 1]);
   }
   return done;
@@ -177,18 +190,17 @@ function weigh() {                             // 空いているときに、文
     if (job && !job.over) return;                                                     // 撮っているあいだは休む。終わったらまた始める
     if (!todo) { const p = list.filter(p => !usual.has(p.key)).slice(0, 10); if (!p.length) return; todo = { items: p, tree: grow(p), sum: new Map(), n: 0 }; }
     const t = todo, b = meta.base[t.n]; base[t.n] ||= (await S.encoder.run({ feats: new ort.Tensor("float32", Float32Array.from(new Int16Array(Uint8Array.from(atob(b.f), c => c.charCodeAt(0)).buffer), x => x * b.k), [1, atob(b.f).length / 1024, 512]) })).cross;
-    for (const d of await choose(base[t.n], t.tree, 99, 1e9)) t.sum.set(d.p.key, d.path.map((x, i) => (t.sum.get(d.p.key)?.[i] || 0) + x / meta.base.length));
+    for (const d of await choose(base[t.n], t.tree, null, 1e9)) t.sum.set(d.p.key, d.path.map((x, i) => (t.sum.get(d.p.key)?.[i] || 0) + x / meta.base.length));
     if (++t.n === meta.base.length) {
       for (const [k, v] of t.sum) usual.set(k, v.map(x => +x.toFixed(2)));
-      const known = list.filter(p => usual.has(p.key)); if (known.length) each = known.reduce((a, p) => a + usual.get(p.key).at(-1), 0) / known.reduce((a, p) => a + p.size, 0);
-      if (list.length) tree = grow(list); todo = null; post("usual", { version: meta.version, map: known.map(p => [p.key, usual.get(p.key)]) });
+      todo = null; gather(); post("usual", { version: meta.version, map: mine.filter(p => usual.has(p.key)).map(p => [p.key, usual.get(p.key)]) }); return;
     }
     setTimeout(weigh, 30);
   }).catch(e => console.warn(e));
 }
 async function match(cross) {                  // 一覧の文を、口の動きに合う順に。fit = 合い具合
   if (!tree) return [];
-  return (await choose(cross, tree, WIDE, 12)).map(d => ({ text: d.p.text, size: d.p.size, s: d.s, fit: d.s - RULE.a * (usual.get(d.p.key)?.at(-1) ?? each * d.p.size) + RULE.b * d.p.size })).sort((a, b) => b.fit - a.fit);
+  return (await choose(cross, tree, WIDE, GAP)).map(d => ({ text: d.p.text, tier: d.p.tier, s: d.s, fit: d.s - RULE.a * (usual.get(d.p.key)?.at(-1) ?? each * d.p.size) + TIER[d.p.tier] })).sort((a, b) => b.fit - a.fit);
 }
 function text(q) {
   const bytes = q.filter(i => i < tokens.length).flatMap(i => [...tokens[i]]);
