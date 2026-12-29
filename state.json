@@ -147,7 +147,7 @@
  ],
  "web": {
   "run": 5,
-  "running": false,
+  "running": true,
   "fails": 0,
   "live": 0
  },
