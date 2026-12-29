@@ -11,6 +11,7 @@ elif not busy():                                   # もう動いているとき
     subprocess.run(f"cd {W} && rm -rf data in inbox shard* work* config*.json; [ -f log.txt ] && mv log.txt log_$(date +%H%M).txt", shell=True)      # 前の仕事の残りを片付ける（自分の動画 mine_* は残す）
     subprocess.run(f"rm -rf {W}/repo && git clone -q --depth 1 {G} {W}/repo", shell=True, check=True)
     if JOB.get("LONG"): subprocess.run(f"cp {W}/repo/colab/now.py {W}/go.py", shell=True, check=True)      # 長い場面で学習する
+    elif JOB.get("GO"): subprocess.run(f"cp {W}/repo/colab/{JOB['GO']} {W}/go.py", shell=True, check=True)      # 決まった仕事を動かす（例: four.py）
     else:
         F = {n: open(f"{W}/repo/colab/{JOB.get('TITLES', n) if n == 'titles.json' else n}", encoding="utf-8").read() for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}
         open(f"{W}/go.py", "w", encoding="utf-8").write(open(f"{W}/repo/colab/kaggle.py", encoding="utf-8").read().replace("__FILES__", repr(F), 1))
