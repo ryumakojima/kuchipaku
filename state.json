@@ -172,7 +172,7 @@
  },
  "lab2": {
   "name": "fuse",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
