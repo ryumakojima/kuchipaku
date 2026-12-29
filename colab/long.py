@@ -55,7 +55,8 @@ def segments(words):
         if bad or p < .2 or re.search(r"[0-9]|[a-z]{4}", t) or b - a > 2 or (cur and a - cur[-1][2] > 1): out.append(cur); cur = []
         if not (bad or p < .2 or re.search(r"[0-9]|[a-z]{4}", t) or b - a > 2): cur += k.spread([(a, b, w)])
     out.append(cur)
-    return [c for c in out if len(c) >= 6 and 2.5 < len(c) / max(.1, c[-1][2] - c[0][1]) < 14]
+    ja = lambda c: len(re.findall("[ぁ-んァ-ヶー一-龠々]", "".join(x[0] for x in c))) >= .8 * len(c)      # 英語の演説などは使わない
+    return [c for c in out if len(c) >= 6 and ja(c) and 2.5 < len(c) / max(.1, c[-1][2] - c[0][1]) < 14]
 
 def sub(feats, ch, src):
     """場面の一部を、文と映像の時刻をそろえて取り出す"""
