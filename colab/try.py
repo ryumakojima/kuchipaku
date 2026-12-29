@@ -28,10 +28,10 @@ def err(m, beam=4):
     out = []
     for x in G.values(): out.append(round(100 * sum(k.cer(c["text"], (k.read(m, c["feats"][0], beam=beam, n=1) or [""])[0]) for c in x) / sum(len(c["text"]) for c in x), 1))
     return out
-C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}, "gain5": {"ema": .999, "gain": .5}, "gain8": {"ema": .999, "gain": .8}, "gain5yt3": {"ema": .999, "gain": .5, "yt": 3}, "face130": {"ema": .999, "face": 130}, "none": {"ema": .999, "gain": 99}, "warm": {"ema": .999, "gain": .5, "yt": 3, "from": 1, "lr": 2e-5}}
+C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}, "gain5": {"ema": .999, "gain": .5}, "gain8": {"ema": .999, "gain": .8}, "gain5yt3": {"ema": .999, "gain": .5, "yt": 3}, "face130": {"ema": .999, "face": 130}, "none": {"ema": .999, "gain": 99}, "two": {"ema": .99, "gain": 99, "from": 2, "lr": 5e-5}, "two2": {"ema": .99, "gain": 99, "from": 2, "lr": 2e-5}, "live2": {"ema": .99, "gain": 99, "from": 1, "lr": 2e-5}, "yt1": {"ema": .99, "gain": 99, "lr": 2e-5}, "warm": {"ema": .999, "gain": .5, "yt": 3, "from": 1, "lr": 2e-5}}
 for name in names:
     if name.endswith(".pt"): m = k.load_reader(name); say(name, "損失", vl(m), "誤り", err(m)); del m; torch.cuda.empty_cache(); continue
-    c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader(LIVE if c.get("from") else f"{W}/ckpt/reader.pth"); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
+    c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader({1: LIVE, 2: f"{B}/model.pt"}.get(c.get("from"), f"{W}/ckpt/reader.pth")); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
     if name == names[0] and not os.path.exists(f"{W}/try0"): say("元モデル 損失", vl(m), "誤り", err(m)); open(f"{W}/try0", "w").close()
     for q in m.modules():
         if isinstance(q, torch.nn.Dropout) and "drop" in c: q.p = c["drop"]
@@ -47,7 +47,7 @@ for name in names:
     while done() < 1:
         m.train(); tot = n = 0
         for b in k.pack([p for x in data for p in k.moving(x)]):
-            f = min(1, (it + 1) / 200) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02); it += 1
+            f = min(1, (it + 1) / (200 if MIN > 3 else 20)) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02); it += 1
             for g, q in zip(opt.param_groups, (1, .4)): g["lr"] = lr * f * q
             l = k.loss_of(m, b, True); opt.zero_grad(set_to_none=True); sc.scale(l).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); tot += l.item() * len(b); n += len(b)
             if avg: torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(c["ema"], (it + 1) / (it + 10)))
