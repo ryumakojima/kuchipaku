@@ -31,14 +31,14 @@ def tidy(out):
     return "\n".join(l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen[ _]modules|PYDEVD_|SyntaxWarning|^W0000|^I0000|NbConvertApp", l))
 
 
-def peek(name, seconds=60):
-    """実行中のログを少しだけ読み、終わりのほうを results/now.txt に残す"""
+def peek(name, seconds=60, to="now.txt"):
+    """実行中のログを少しだけ読み、終わりのほうを results/ に残す"""
     try:
         out = subprocess.run(["kaggle", "kernels", "logs", name, "--follow"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              timeout=seconds, env={**os.environ, "PYTHONUNBUFFERED": "1"}).stdout
     except subprocess.TimeoutExpired as e: out = e.stdout or b""
     lines = tidy(out.decode("utf-8", "replace")).splitlines()[-60:]
-    RESULTS.mkdir(exist_ok=True); (RESULTS / "now.txt").write_text("\n".join(l[:300] for l in lines) + "\n", encoding="utf-8")
+    RESULTS.mkdir(exist_ok=True); (RESULTS / to).write_text("\n".join(l[:300] for l in lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
@@ -130,8 +130,9 @@ def lab(s):
         elif not WAIT.search(out): s["lab"] = None
         return
     c, out = kaggle("status", name); print(out)
-    if c == 0 and re.search("COMPLETE|ERROR|CANCEL", out.upper()): s["lab"] = None
-    RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-9000:] + "\n", encoding="utf-8")
+    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{t['name']}.txt")
+    if c or not re.search("COMPLETE|ERROR|CANCEL", out.upper()): return
+    s["lab"] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-9000:] + "\n", encoding="utf-8")
 
 
 def push_extra(s):
