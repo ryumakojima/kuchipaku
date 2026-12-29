@@ -167,13 +167,14 @@ state = glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True)
 if state:
     with tarfile.open(max(state, key=os.path.getmtime)) as t:
         t.extract("data/model.pt", W, filter="data")
+        if "data/cache/clips.pt" in t.getnames(): t.extract("data/cache/clips.pt", W, filter="data")
         if "data/visual.pth" in t.getnames(): t.extract("data/visual.pth", W, filter="data"); os.replace("data/visual.pth", "ckpt/visual.pth")      # 日本語の口で学習し直した目
 else:                                      # まだ学習していないので、元モデルをそのまま使う
     os.makedirs("data", exist_ok=True)
     if not os.path.exists("data/model.pt"): sh("wget -q -O m.part https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth && mv m.part data/model.pt")
 FILES = __FILES__
 for n, c in FILES.items(): open(n, "w", encoding="utf-8").write(c)
-sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m")
+sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m data/cache/clips.pt")
 '''
 
 

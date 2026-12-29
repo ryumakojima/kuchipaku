@@ -61,7 +61,20 @@ class Decoder(nn.Module):
         x = s.m.decoder.norm(x[:, -1:])
         return F.log_softmax(s.m.generator.proj(x)[:, 0], -1), torch.stack(new)
 
-def main(vis, mod, out):
+def base_of(cache, n=8):
+    """よく使う文の「出やすさ」を引くための、関係ない口の動き（特徴量だけ）。いろいろな人から1つずつ選ぶ"""
+    import base64, hashlib, numpy as np
+    by = {}
+    for key, cs in torch.load(cache, weights_only=False)["clips"].items():
+        for c in cs:
+            for p in k.pieces(c):
+                if 45 <= len(p["feats"][0]) <= 90: by.setdefault(c.get("src", key[0]), []).append(p)
+    h = lambda t: hashlib.md5(t.encode()).hexdigest(); out = []
+    for s in sorted(by, key=h)[:n]:
+        f = min(by[s], key=lambda p: h(p["text"]))["feats"][0].float().numpy(); q = float(abs(f).max() / 32767); out.append({"f": base64.b64encode((f / q).round().astype("<i2").tobytes()).decode(), "k": q})
+    return out
+
+def main(vis, mod, out, cache=None):
     os.makedirs(out, exist_ok=True); k.DEV = "cpu"
     v = Visual(k.load_visual(vis)).eval(); m = k.load_reader(mod).float().eval()
     T = 20; x = torch.rand(T, 15, 96, 96); f = torch.randn(1, T, 512)
@@ -91,7 +104,7 @@ def main(vis, mod, out):
         for i in range(0, len(b), 48 * 2**20):
             parts.append(f"{name}.{i // (48 * 2**20)}.bin"); open(f"{out}/{parts[-1]}", "wb").write(b[i:i + 48 * 2**20])
         files[name] = {"bytes": len(b), "parts": parts}; os.remove(src)
-    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test}, open(f"{out}/meta.json", "w"))
+    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test, "base": base_of(cache) if cache and os.path.exists(cache) else None}, open(f"{out}/meta.json", "w"))
     print("合計", sum(f["bytes"] for f in files.values()) // 2**20, "MB")
 
-if __name__ == "__main__": main(*sys.argv[1:4])
+if __name__ == "__main__": main(*sys.argv[1:5])
