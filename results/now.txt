@@ -41,3 +41,5 @@
 {"stream_name":"stdout","time":8518.482765525,"data":"[142分 40/66本 計202分] 岸田�
 {"stream_name":"stdout","time":8617.730400947,"data":"[144分 41/66本 計214分] 岸田�
 {"stream_name":"stdout","time":8621.696736273,"data":"[144分 42/66本 計214分] 平井大臣記�
+{"stream_name":"stdout","time":8811.969066007,"data":"[147分 43/66本 計215分] 野田�
+{"stream_name":"stdout","time":8827.037366391,"data":"[147分 44/66本 計215分] 野田改造�
