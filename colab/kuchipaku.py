@@ -397,9 +397,10 @@ def fingerprint(clips):
     for c in clips: h.update(f"{c['src']}|{c['text']}|{len(c['feats'][0])}\n".encode())
     return h.hexdigest()
 
-def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, max_hours=None):
+def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, max_hours=None, ema=0.0):
     """追加学習。途中経過を save + ".progress" に残し、同じ動画なら次回は続きから始める。
-    save は学習が終わったときだけ書きかえるので、途中で切れても前の完成品は残る"""
+    save は学習が終わったときだけ書きかえるので、途中で切れても前の完成品は残る
+    ema = 重みの平均をとる強さ（0.999なら、だいたい直近1000回ぶんの平均）。0なら平均しない"""
     if len(clips) < 10: raise SystemExit(f"使える文が{len(clips)}文しかありません。動画を足してください。")
     global FRAMING
     fp, rfile = f"{VER}|" + fingerprint(clips), save + ".progress"
@@ -462,7 +463,10 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
     last = time.time()
     print(f"学習 {len(tr)}文 / 確認用 {len(pick)}文　学習前の文字誤り率 " + "、".join(f"{a} {x:.1f}%" for a, x in before.items()))
 
-    it0 = it = ep*per
+    it0 = it = ep*per; avg = [p.detach().clone() for p in ps] if ema else None
+    def swap():                          # 学習中の重みと、平均した重みを入れかえる
+        if avg:
+            for i, p in enumerate(ps): p.data, avg[i] = avg[i], p.data
     begin, cut = time.time(), False
     while ep < epochs and bad < patience and not cut:
         t0 = time.time(); model.train(); tot = 0; now = fresh()
@@ -482,9 +486,12 @@ def train(model, clips, save, epochs=40, lr=5e-5, patience=5, save_every=600, ma
                 budget //= 2; opt.zero_grad(set_to_none=True); torch.cuda.empty_cache()
                 print(f"  GPUメモリに合わせて、1回に載せる量を{budget}フレームに減らします")
             scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.0); scaler.step(opt); scaler.update(); tot += got*len(b)
-        v = vloss(); ep += 1; good = v < best; mins = (time.time()-t0)/60
+            if avg:
+                with torch.no_grad(): torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(ema, (it-it0+1)/(it-it0+10)))
+        swap(); v = vloss(); ep += 1; good = v < best; mins = (time.time()-t0)/60
         if good: best, bad, state = v, 0, mine()
         else: bad += 1
+        swap()
         print(f"{ep:3d}周目  学習 {tot/len(now):.3f}  確認 {v:.3f}  1周{mins:.1f}分（最大あと{mins*(epochs-ep):.0f}分）{'  ← 最良' if good else ''}", flush=True)
         if time.time()-last > save_every: checkpoint(); last = time.time()
         cut = bool(max_hours) and time.time()-begin + mins*60 > max_hours*3600      # 次の1周が時間内に終わらないなら切り上げる

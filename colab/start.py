@@ -18,7 +18,9 @@ if not busy():                                     # もう動いているとき
     if glob.glob(f"{W}/mine_*/own.json"):          # 自分の動画があれば、そのあと自分の口の学習もする
         subprocess.run(f"cp {W}/repo/colab/own_train.py {W}/repo/colab/after.sh {W}/", shell=True); subprocess.Popen(["bash", f"{W}/after.sh", f"{W}/go.py"], start_new_session=True)
 at = os.path.getsize(LOG) if os.path.exists(LOG) else 0
-while busy():
+stop = lambda: JOB.get("KEEP") and not os.path.exists(f"{W}/stop") and time.time() - T0 < 4 * 3600      # KEEP = 終わっても、GPUを返さず待つ（/tmp/kuchi/stop を作ると返す）
+T0 = time.time()
+while busy() or stop():
     time.sleep(30)
     with open(LOG, "rb") as f: f.seek(at); t = f.read()
     at += len(t); print(t.decode("utf-8", "replace"), end="", flush=True)

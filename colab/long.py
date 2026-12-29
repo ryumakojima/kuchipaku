@@ -122,7 +122,12 @@ def main():
     pair(ASR, "asr", f"{V}/bin/python", env, TK); say("文字起こしが終わりました")
     cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); names = {r["file"] for r in R if r["source"].startswith("http")}; cache["clips"] = {a: b for a, b in cache["clips"].items() if a[0] in names}; torch.save(cache, f"{BASE}/cache/clips.pt")
     pair(FEAT, "feat", sys.executable, dict(os.environ), TK, cache["framing"], each=2); say("口の特徴が終わりました")
-    train(src, sum(float(r["sec"]) for r in R if r["source"].startswith("http")) / 60)
+    json.dump([src, sum(float(r["sec"]) for r in R if r["source"].startswith("http")) / 60], open(f"{W}/src.json", "w", encoding="utf-8"), ensure_ascii=False)
+    try:                                                    # 学習のしかたは、始める時点でいちばん新しいもの（GitHub）を使う
+        sh(f"rm -rf {W}/latest && git clone -q --depth 1 https://github.com/ryumakojima/kuchipaku {W}/latest")
+        rd = lambda n: open(f"{W}/latest/colab/{n}", encoding="utf-8").read()
+        open(f"{W}/train_run.py", "w", encoding="utf-8").write(rd("long.py").replace("__FILES__", repr({"kuchipaku.py": rd("kuchipaku.py")}), 1)); sh(f"{sys.executable} -u {W}/train_run.py train")
+    except Exception as e: say("新しい学習のしかたでは失敗。元のもので学習します:", str(e)[:200]); train(*json.load(open(f"{W}/src.json", encoding="utf-8")))
 
 def train(src, base_min):
     import torch
@@ -142,4 +147,4 @@ def train(src, base_min):
     with tarfile.open(f"{W}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")
     shutil.move(f"{W}/kuchipaku_state.bin", f"{OUT}/kuchipaku_state.bin"); say("全部おわり", R)
 
-if __name__ == "__main__": main()
+if __name__ == "__main__": train(*json.load(open(f"{W}/src.json", encoding="utf-8"))) if sys.argv[1:] == ["train"] else main()
