@@ -164,7 +164,7 @@
  ],
  "lab": {
   "name": "look",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
