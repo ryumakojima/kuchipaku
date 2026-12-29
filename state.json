@@ -1,5 +1,5 @@
 {
- "good": "m",
+ "good": "colab",
  "running": null,
  "phase": "collect",
  "level": 2,
@@ -83,9 +83,9 @@
  ],
  "web": {
   "run": 4,
-  "running": true,
+  "running": false,
   "fails": 0,
-  "live": 3
+  "live": 4
  },
  "wait": 1798545600,
  "colab": 1798527600,

@@ -239,6 +239,7 @@ def colab(s):
 
 
 def done(s, slot, r):
+    was = s["good"]
     s.update(good=slot, running=None, fails=0)
     if slot != "colab": keep_log(slot)
     s["history"].append(r)
@@ -255,7 +256,12 @@ def done(s, slot, r):
             s.update(phase="train", dry=True)
         return
     side = bool(s.get("extra")) or slot == "colab"      # YouTubeの収集とは別に走らせたぶん。段階は進めない
-    s["trained"] += 1; s["extra"] = None
+    s["extra"] = None
+    best = min((h["after"] for h in s["history"][:-1] if h.get("after") and h["finished"]), default=999)
+    old = r.get("old", {}).get("学習に使っていない動画", best)       # いまのモデルを同じ文で測った値。なければ、これまでの一番いい値
+    if r["finished"] and side and r["after"] > max(old, best) + .3:      # いまのモデルより悪いなら、ページも続きの元も変えない
+        s["good"] = was; return print(f"いまのモデルのほうがよいので、使いません（{r['after']:.1f}% / いま {max(old, best):.1f}%）")
+    s["trained"] += 1
     if not r["finished"]: return                 # 時間切れ。次も学習の続き
     msg = (f"動画 {r['minutes']}分・{r['clips']}文で学習完了\n文字誤り率（学習に使っていない動画）: {r['before']:.1f}% → {r['after']:.1f}%\n"
            "モデルの場所: https://www.kaggle.com/" + (f"datasets/{USER}/kuchipaku-colab" if slot == "colab" else f"code/{USER}/kuchipaku-{slot}/output"))
