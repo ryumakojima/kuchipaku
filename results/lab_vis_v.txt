@@ -1,3 +1,91 @@
+[3分] 顔 9290 個
+[4分] YouTube 26分 / 会見など 1094分 / 学習 996分 / 確認 {'学習に使っていない動画': 115, '会見など': 109}
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py:134: UserWarning: gemm_and_bias error: CUBLAS_STATUS_EXECUTION_FAILED when calling cublasLtMatmul with transpose_mat1 1 transpose_mat2 0 m 256 n 17280 k 128 mat1_ld 128 mat2_ld 128 result_ld 256 abType 2 cType 2 computeType 68 scaleT
+  return F.linear(input, self.weight, self.bias)
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/tmp/kuchi/vis_run.py", line 257, in <module>
+[rank0]:     if sys.argv[1:2] == ["loop"]: loop(int(sys.argv[2]), int(sys.argv[3]), int(os.environ.get("PORT", 29511)))
+[rank0]:                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/tmp/kuchi/vis_run.py", line 125, in loop
+[rank0]:     hold = torch.empty(int(3.6 * 2**30), dtype=torch.uint8, device=dev); t = size // 5; mode(); l = net(torch.zeros(5, t, 96, 96, 3, dtype=torch.uint8, device=dev), torch.full((5,), t, device=dev), labels(["あ" * 20] * 5, dev)); l.backward(); break
+[rank0]:                                                                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/tmp/kuchi/vis_run.py", line 74, in forward
+[rank0]:     with k.amp(): f = s.vis(x, M)
+[rank0]:                       ~~~~~^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/tmp/kuchi/multivsr/models.py", line 496, in forward
+[rank0]:     face_embeddings = self.encoder(face_tokens) # (B, hw, C)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/tmp/kuchi/multivsr/models.py", line 556, in forward
+[rank0]:     x = patch_maker(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/container.py", line 253, in forward
+[rank0]:     input = module(input)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/tmp/kuchi/multivsr/models.py", line 462, in forward
+[rank0]:     x = self.fc1(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
+[rank0]:     return F.linear(input, self.weight, self.bias)
+[rank0]:            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: RuntimeError: CUDA error: CUBLAS_STATUS_EXECUTION_FAILED when calling `cublasGemmEx( handle, opa, opb, m, n, k, alpha_ptr, a, CUDA_R_16F, lda, b, CUDA_R_16F, ldb, beta_ptr, c, std::is_same_v<C_Dtype, float> ? CUDA_R_32F : CUDA_R_16F, ldc, compute_type, CUBLAS_GEMM_DEFAULT_TENSOR_OP)`
+[rank0]:[W1229 20:28:58.929985194 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/tmp/kuchi/vis_run.py", line 257, in <module>
+[rank1]:     if sys.argv[1:2] == ["loop"]: loop(int(sys.argv[2]), int(sys.argv[3]), int(os.environ.get("PORT", 29511)))
+[rank1]:                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/tmp/kuchi/vis_run.py", line 125, in loop
+[rank1]:     hold = torch.empty(int(3.6 * 2**30), dtype=torch.uint8, device=dev); t = size // 5; mode(); l = net(torch.zeros(5, t, 96, 96, 3, dtype=torch.uint8, device=dev), torch.full((5,), t, device=dev), labels(["あ" * 20] * 5, dev)); l.backward(); break
+[rank1]:                                                                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:   File "/tmp/kuchi/vis_run.py", line 74, in forward
+[rank1]:     with k.amp(): f = s.vis(x, M)
+[rank1]:                       ~~~~~^^^^^^
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/tmp/kuchi/multivsr/models.py", line 482, in forward
+[rank1]:     faces = self.feat_extrator(faces)
+[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
 [rank1]:     return forward_call(*args, **kwargs)
 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
@@ -58,3 +146,48 @@ frame #6: __clone + 0x44 (0x7f2cbd2facc4 in /lib/x86_64-linux-gnu/libc.so.6)
 [31分] 1810回 2周目 学習 1.159 確認 [0.9159, 1.3474]  14.4GB
 [57分] 3610回 4周目 学習 1.053 確認 [0.9906, 1.329]  14.4GB
 [82分] 5420回 5周目 学習 0.966 確認 [1.0273, 1.3094]  14.4GB
+[108分] 7220回 7周目 学習 0.936 確認 [1.0504, 1.2876]  14.4GB
+[134分] 9030回 8周目 学習 0.892 確認 [1.0716, 1.2818]  14.4GB
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[137分] いまのモデル [0.8448, 1.3839] {'学習に使っていない動画': 56.3, '会見など': 83.7}
+[138分] 新しい重み 0.50 [0.8448, 1.3839]
+[138分] 新しい重み 0.75 [0.8448, 1.3839]
+[138分] 新しい重み 1.00 [0.8449, 1.3839]
+[141分] 結果 (1.25997, 0) {'学習に使っていない動画': 56.262425447316105, '会見など': 83.69905956112852}
+文字誤り率  学習に使っていない動画: 56.3% → 56.3%、会見など: 83.7% → 83.7%（目から学習し直し。混ぜ方 0）
+正解: ですかごめんなさい失礼しますごめんなさい
+読み: けど受け取らせますですからみんな受け取らせ
+正解: こに行くのここどこに行くのここどこに行くの
+読み: こんにちはこんにちはこんにちはこんにちはこ
+正解: やって解いていって分からなくなったら基本書
+読み: やって取り付けて分からなければならない基本
+正解: 何かを頼むするとき何かを頼むするとき何かを
+読み: 何かをないとむるっていう時に受け取らせま
+正解: 見づらくなる点pだけを見るのpは直線c上に
+読み: 見つけるけど完璧な人々pは直接地域において
+正解: くといいんじゃないかなっていう参考書ですね
+読み: なるといじゃないかなという作業をちょっとで
+正解: った方がいいかなという形ですねなるほど
+読み: やった方がいいかなっていう形でぜひ
+正解: ねこのような積分をうまく計算するためには
+読み: でこのような積分をうまく計算するためには
+正解: 実現していきたいと考えております公務員制
+読み: に対してしっかりと考えておりますコミュニケ
+正解: と官房長官で
+読み: 地方南部長があって
+正解: ためにも成長する経済により企業収益の改善
+読み: 今でも現在上級の経済について学校教育委員会
+正解: し通常に近い経済社会活動を一日も早く
+読み: とし水素規制明確な社会活動を意識しても早
+正解: 決定をされましたけれども
+読み: ありがとうございますけれども
+正解: おいても厳しい
+読み: そういったものと厳しい
+正解: 率の上昇もよく
+読み: 現実を象徴を取り組ん
+正解: ばよいでしょうか国がどこまで負担してく
+読み: それでは今日の質問に答えていきたいと思い
+[145分] 全部おわり {'at': 1798584544, 'target': 60, 'minutes': 1120.3, 'clips': 11871, 'finished': True, 'mode': '学習だけ', 'blocked': False, 'before': 56.3, 'after': 56.262425447316105, 'groups': {'学習に使っていない動画': [56.3, 56.262425447316105], '会見など': [83.7, 83.69905956112852]}, 'old': {'学習に使っていない動画': 56.3, '会見
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

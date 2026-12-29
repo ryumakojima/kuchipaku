@@ -165,8 +165,5 @@
  "lab": null,
  "lab2": null,
  "lab3": null,
- "v": {
-  "name": "vis_v",
-  "run": true
- }
+ "v": null
 }
