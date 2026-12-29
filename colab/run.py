@@ -84,7 +84,7 @@ print("落とした動画", len(glob.glob(IN + "/*.*")), "本 / 確認用と同�
 VENV = "/tmp/kuchi/kvenv"
 if not os.path.exists(f"{VENV}/ready"):
     sh("pip install -q uv"); sh(f"uv venv -q --clear --python 3.12 {VENV}")
-    sh(f"uv pip install -q --python {VENV}/bin/python mediapipe==0.10.21 faster-whisper==1.2.1 'yt-dlp[default]' pandas scipy nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'")
+    sh(f"uv pip install -q --python {VENV}/bin/python mediapipe==0.10.21 faster-whisper==1.2.1 'av<17' 'yt-dlp[default]' pandas scipy nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'")
     open(f"{VENV}/ready", "w").close()
 nv = f"{VENV}/lib/python3.12/site-packages/nvidia"
 env = {**os.environ, "MPLBACKEND": "Agg", "GLOG_minloglevel": "2", "TF_CPP_MIN_LOG_LEVEL": "2", "PATH": f"{VENV}/bin:" + os.environ["PATH"],

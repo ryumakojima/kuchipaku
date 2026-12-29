@@ -7,17 +7,24 @@ for d in (f"{W}/ckpt", OUT, TK): os.makedirs(d, exist_ok=True)
 for n, c in FILES.items(): open(f"{W}/{n}", "w", encoding="utf-8").write(c)
 
 ASR = r'''
-import glob, hashlib, json, os, sys, time
+import glob, hashlib, json, os, subprocess, sys, time
+import numpy as np
 from faster_whisper import WhisperModel
+def sound(f):        # faster-whisperの読み込み（PyAV）は新しい版で動かないので、ffmpegで読む
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.int16).astype(np.float32) / 32768
+bad = 0
 r, n, d = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]; m = WhisperModel("large-v3-turbo", device="cuda", compute_type="float16"); t0 = time.time(); LIM = 1.7
 for i, f in enumerate(sorted(glob.glob(d + "/*.mp4"), key=lambda f: hashlib.md5(f.encode()).hexdigest())[r::n]):      # いろいろな動画が混ざる順。時間切れでも偏らない
     if time.time() - t0 > LIM * 3600: print("時間なので、ここまで", r, i, flush=True); break
     o = f[:-4] + ".asr"
     if os.path.exists(o): continue
     try:
-        S, _ = m.transcribe(f, language="ja", beam_size=3, word_timestamps=True, condition_on_previous_text=False)
+        S, _ = m.transcribe(sound(f), language="ja", beam_size=3, word_timestamps=True, condition_on_previous_text=False)
         W = [(round(w.start, 3), round(w.end, 3), w.word, round(w.probability, 2), s.no_speech_prob > .7 or s.compression_ratio > 2.2) for s in S for w in s.words or []]
-    except Exception as e: print(f, e); W = []
+    except Exception as e:
+        print(f, e, flush=True); W = []; bad += 1
+        if bad > 20 and bad > i / 5: sys.exit("文字起こしの失敗が多すぎます")
     json.dump(W, open(o, "w", encoding="utf-8"), ensure_ascii=False)
     if i % 500 == 0: print("文字起こし", r, i, f"{(time.time() - t0) / 60:.0f}分", flush=True)
 '''
@@ -108,7 +115,7 @@ def main():
     with open(f"{C}/credits.csv", "w", newline="", encoding="utf-8") as o: w = csv.DictWriter(o, list(next(iter(cred.values())).keys())); w.writeheader(); w.writerows(cred.values())
     for u, f in (("vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth", "visual"), ("multivsr/model.pth", "reader")): sh(f"[ -f {W}/ckpt/{f}.pth ] || (wget -q -O {W}/x.part https://www.robots.ox.ac.uk/~vgg/research/{u} && mv {W}/x.part {W}/ckpt/{f}.pth)")
     V = f"{W}/kvenv"
-    sh(f"{sys.executable} -m uv venv -q --clear --python 3.12 {V} && {sys.executable} -m uv pip install -q --python {V}/bin/python faster-whisper==1.2.1 nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'")
+    sh(f"{sys.executable} -m uv venv -q --clear --python 3.12 {V} && {sys.executable} -m uv pip install -q --python {V}/bin/python faster-whisper==1.2.1 'av<17' nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'")
     nv = f"{V}/lib/python3.12/site-packages/nvidia"; env = {**os.environ, "LD_LIBRARY_PATH": f"{nv}/cublas/lib:{nv}/cudnn/lib:" + os.environ.get("LD_LIBRARY_PATH", "")}; env.pop("PYTHONPATH", None)
     sh(f"{V}/bin/python -c \"from faster_whisper import WhisperModel as M; M('large-v3-turbo', device='cpu', compute_type='int8')\"")          # 2つ同時に落とさないよう、先に1回
     pair(ASR, "asr", f"{V}/bin/python", env, TK); say("文字起こしが終わりました")
