@@ -1,6 +1,6 @@
 {
  "good": "colab",
- "running": null,
+ "running": "n",
  "phase": "collect",
  "level": 2,
  "runs": 6,
@@ -90,17 +90,12 @@
  "wait": 1798545600,
  "colab": 0,
  "colab_at": 1798494729,
- "extra": null,
- "takes": {
-  "todo": [],
-  "run": [
-   1,
-   3
-  ],
-  "done": [
-   0,
-   2
-  ],
-  "bad": []
- }
+ "extra": "n",
+ "takes": null,
+ "sources": [
+  0,
+  2,
+  1,
+  3
+ ]
 }
