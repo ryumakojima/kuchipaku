@@ -34,13 +34,13 @@ import torch
 sys.path.insert(0, os.environ["KUCHI"]); import kuchipaku as k
 r, n, d, fr = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]; vis = k.load_visual(os.environ["KUCHI"] + "/ckpt/visual.pth"); out = {}
 import numpy as np
-t0 = time.time(); LIM = 3.2
+t0 = time.time(); LIM = 3.2; CP = 2 if len(glob.glob(d + "/*.mp4")) < 5000 else 1      # 場面が多いときは、左右反転などの水増しより、場面の数を優先する
 for i, f in enumerate(sorted(glob.glob(d + "/*.mp4"), key=lambda f: hashlib.md5(f.encode()).hexdigest())[r::n]):      # いろいろな動画が混ざる順。時間切れでも偏らない
     if time.time() - t0 > LIM * 3600: print("時間なので、ここまで", r, i, flush=True); break
     try:
         tr = k.face_track(f)
         if len(tr) < 25 or np.isnan(tr).any(): continue
-        out[os.path.basename(f)] = k.cut(f, tr, [(0, len(tr), "x")], vis, 2, fr)[0]["feats"]
+        out[os.path.basename(f)] = k.cut(f, tr, [(0, len(tr), "x")], vis, CP, fr)[0]["feats"]
     except Exception as e: print(f, str(e)[-200:])
     if i % 500 == 0: print("口の特徴", r, i, f"{(time.time() - t0) / 60:.0f}分", flush=True)
 torch.save(out, os.environ["KUCHI"] + f"/feat{r}.pt")
