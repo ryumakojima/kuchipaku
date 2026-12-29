@@ -86,6 +86,34 @@ def push(s):
         fail(s, "Kaggleに送れませんでした", out)
 
 
+PARTS = 4
+def takes(s):
+    """長い会見から話している場面を切り出す仕事を、CPUだけの4台で手分けする。全部そろったら、GPUの学習（colab/long.py）に進む"""
+    t, C = s["takes"], ROOT / "colab"
+    for i in list(t["todo"]):
+        code = (C / "takes.py").read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in ("titles.json", "more.py")}), 1).replace("__PARTS__", str(PARTS), 1).replace("__PART__", str(i), 1)
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "run.py").write_text(code, encoding="utf-8")
+            Path(d, "kernel-metadata.json").write_text(json.dumps({
+                "id": f"{USER}/kuchipaku-t{i}", "title": f"kuchipaku-t{i}", "code_file": "run.py", "language": "python", "kernel_type": "script",
+                "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [], **source(s)}))
+            c, out = kaggle("push", "-p", d)
+        print(out)
+        if c == 0 and "successfully pushed" in out: t["todo"].remove(i); t["run"].append(i)
+        elif WAIT.search(out): break
+        else: RESULTS.mkdir(exist_ok=True); (RESULTS / "takes_error.txt").write_text(out + "\n", encoding="utf-8"); break
+    else:
+        for i in list(t["run"]):
+            c, out = kaggle("status", f"{USER}/kuchipaku-t{i}"); print(out); u = out.upper()
+            if c: continue
+            if "COMPLETE" in u: t["run"].remove(i); t["done"].append(i)
+            elif re.search("ERROR|CANCEL_ACK|CANCELLED", u):
+                t["run"].remove(i); t["bad"].append(i); RESULTS.mkdir(exist_ok=True)
+                (RESULTS / "takes_error.txt").write_text(tidy(kaggle("logs", f"{USER}/kuchipaku-t{i}")[1])[-6000:] + "\n", encoding="utf-8")
+            else: peek(f"{USER}/kuchipaku-t{i}", 20)
+        if not t["run"] and t["done"] and not s["running"] and not s.get("extra"): s["extra"] = "n"; t["use"] = t["done"]; s["takes"] = None; s["sources"] = t["use"]
+
+
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
@@ -254,6 +282,7 @@ def main():
         elif st == "RUNNING": peek(f"{USER}/kuchipaku-{s['running']}")
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
+    if s.get("takes"): takes(s)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or s.get("colab")): push(s)
     save(s)
