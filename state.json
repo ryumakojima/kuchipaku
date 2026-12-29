@@ -1,10 +1,10 @@
 {
- "good": "colab",
- "running": "v",
+ "good": "v",
+ "running": null,
  "phase": "collect",
  "level": 2,
- "runs": 8,
- "trained": 5,
+ "runs": 9,
+ "trained": 6,
  "fails": 0,
  "dry": false,
  "stopped": false,
@@ -143,18 +143,48 @@
     "f": 0.5,
     "y": 0
    }
+  },
+  {
+   "at": 1798551696,
+   "target": 60,
+   "minutes": 821.5,
+   "clips": 8629,
+   "finished": true,
+   "mode": "学習だけ",
+   "blocked": false,
+   "before": 73.0,
+   "after": 73.0106100795756,
+   "groups": {
+    "学習に使っていない動画": [
+     73.0,
+     73.0106100795756
+    ],
+    "会見など": [
+     86.6,
+     86.6497139224412
+    ]
+   },
+   "old": {
+    "学習に使っていない動画": 73.0,
+    "会見など": 86.6
+   },
+   "mix": 0,
+   "loss": [
+    1.6372499999999999,
+    1.6372499999999999
+   ]
   }
  ],
  "web": {
-  "run": 5,
-  "running": false,
+  "run": 6,
+  "running": true,
   "fails": 0,
   "live": 5
  },
  "wait": 4102444800,
  "colab": 0,
  "colab_at": 1798537254,
- "extra": "v",
+ "extra": null,
  "takes": null,
  "sources": [
   0,
@@ -162,20 +192,8 @@
   1,
   3
  ],
- "lab": {
-  "name": "lm",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-n"
-  ]
- },
- "lab2": {
-  "name": "phrase",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-n"
-  ]
- },
+ "lab": null,
+ "lab2": null,
  "lab3": {
   "name": "phrase2",
   "run": true,
