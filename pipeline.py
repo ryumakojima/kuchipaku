@@ -138,11 +138,12 @@ def lab(s, key="lab"):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    long = s["extra"] in ("n", "e", "v", "w")                     # n = 切り出し（takes）の結果を使う学習、e = 顔の切り出し、v = e を使って目（VTP）から学習し直し。それ以外は kaggle.py
-    use = ("kuchipaku.py",) if s["extra"] == "n" else ("kuchipaku.py", "long.py", "vis.py") if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
-    code = (C / {"n": "long.py", "e": "vis.py", "v": "vis.py", "w": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1).replace("__STAGE__", s["extra"], 1)
+    # p = 一覧から選ぶのが当たるように、読み取り部分を学習し直す（choice.py）
+    long = s["extra"] in ("n", "e", "v", "w", "p")                     # n = 切り出し（takes）の結果を使う学習、e = 顔の切り出し、v = e を使って目（VTP）から学習し直し。それ以外は kaggle.py
+    use = ("kuchipaku.py",) if s["extra"] == "n" else ("kuchipaku.py", "choice.py", "phrases.txt") if s["extra"] == "p" else ("kuchipaku.py", "long.py", "vis.py") if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
+    code = (C / {"n": "long.py", "e": "vis.py", "v": "vis.py", "w": "vis.py", "p": "choice.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (ROOT / "web" / n if n == "phrases.txt" else C / n).read_text(encoding="utf-8") for n in use}), 1).replace("__STAGE__", s["extra"], 1)
     src = source(s)
-    if long: src["kernel_sources"] = src["kernel_sources"] + ([f"{USER}/kuchipaku-e", f"{USER}/kuchipaku-n"] if s["extra"] in ("v", "w") else [f"{USER}/kuchipaku-t{i}" for i in s["sources"]])
+    if long: src["kernel_sources"] = src["kernel_sources"] + ([f"{USER}/kuchipaku-n"] if s["extra"] == "p" else [f"{USER}/kuchipaku-e", f"{USER}/kuchipaku-n"] if s["extra"] in ("v", "w") else [f"{USER}/kuchipaku-t{i}" for i in s["sources"]])
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({
@@ -319,7 +320,7 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
-    for key in ("lab", "lab2", "lab3", "v"):
+    for key in ("lab", "lab2", "lab3", "v", "w"):
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
