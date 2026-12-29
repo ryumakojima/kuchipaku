@@ -2,3 +2,50 @@
 [1分] 文字の種類 1213
 [1分] 候補 YouTubeの人 0
 [4分] 候補 YouTubeの人 40
+[7分] 候補 YouTubeの人 80
+[9分] YouTubeの人: そのまま 59.0% / 候補の中の最良 45.7%
+[9分] 候補 会見の人 0
+[11分] 候補 会見の人 40
+[13分] 候補 会見の人 80
+[15分] 会見の人: そのまま 81.7% / 候補の中の最良 64.9%
+[15分]   口だけ YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[15分]   口だけ 会見の人: 78.3%  強さ (0, -0.5) (0, -1)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2625.43it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: ku-nlp/gpt2-small-japanese-char
+Key                                     | Status     |  |
+----------------------------------------+------------+--+-
+transformer.h.{0...11}.attn.masked_bias | UNEXPECTED |  |
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[20分] == ku-nlp/gpt2-small-japanese-char 90M 1文1.17秒
+[20分]   文脈なし YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[20分]   文脈なし 会見の人: 78.1%  強さ (0.3, -1) (0.1, -1)
+[20分]   文脈あり YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[20分]   文脈あり 会見の人: 78.7%  強さ (0.8, -1) (0.1, -1)
+Loading weights:   0%|          | 0/111 [00:00<?, ?it/s]
+Loading weights:   1%|          | 1/111 [00:00<00:18,  6.05it/s]
+Loading weights: 100%|██████████| 111/111 [00:00<00:00, 650.00it/s]
+[24分] == llm-jp/llm-jp-3-150m 152M 1文0.91秒
+[24分]   文脈なし YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[24分]   文脈なし 会見の人: 78.1%  強さ (0.2, -1) (0.1, -1)
+[24分]   文脈あり YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[24分]   文脈あり 会見の人: 78.3%  強さ (0.45, -1) (0.2, -1)
+Loading weights:   0%|          | 0/147 [00:00<?, ?it/s]
+Loading weights:   1%|          | 1/147 [00:00<00:47,  3.06it/s]
+Loading weights:  58%|█████▊    | 85/147 [00:00<00:00, 253.97it/s]
+Loading weights:  90%|█████████ | 133/147 [00:00<00:00, 204.71it/s]
+Loading weights: 100%|██████████| 147/147 [00:00<00:00, 184.72it/s]
+[34分] == llm-jp/llm-jp-3-440m 447M 1文2.45秒
+[34分]   文脈なし YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[34分]   文脈なし 会見の人: 78.2%  強さ (0.3, -1) (0.1, -1)
+[34分]   文脈あり YouTubeの人: 57.3%  強さ (0, 0) (0, -0.5)
+[34分]   文脈あり 会見の人: 77.2%  強さ (0.2, -1) (0.1, -1)
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights:   1%|          | 1/148 [00:00<00:17,  8.41it/s]
+Loading weights:  59%|█████▉    | 88/148 [00:00<00:00, 470.24it/s]
+Loading weights:  93%|█████████▎| 138/148 [00:00<00:00, 479.82it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 435.56it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
