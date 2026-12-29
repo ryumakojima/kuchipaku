@@ -161,5 +161,12 @@
   2,
   1,
   3
- ]
+ ],
+ "lab": {
+  "name": "lm",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-n"
+  ]
+ }
 }

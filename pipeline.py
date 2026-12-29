@@ -115,6 +115,25 @@ def takes(s):
             s.update(running=None, extra="n", takes=None, sources=t["done"])
 
 
+def lab(s):
+    """学習とは別の小さな試験（colab/lm.py など）を、CPUだけのKaggleで動かす。結果は results/lab_名前.txt"""
+    t, C, name = s["lab"], ROOT / "colab", f"{USER}/kuchipaku-lab"
+    if not t.get("run"):
+        code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8")}), 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "run.py").write_text(code, encoding="utf-8")
+            Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": "kuchipaku-lab", "code_file": "run.py", "language": "python", "kernel_type": "script",
+                "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [], **src}))
+            c, out = kaggle("push", "-p", d)
+        print(out)
+        if c == 0 and "successfully pushed" in out: t["run"] = True
+        elif not WAIT.search(out): s["lab"] = None
+        return
+    c, out = kaggle("status", name); print(out)
+    if c == 0 and re.search("COMPLETE|ERROR|CANCEL", out.upper()): s["lab"] = None
+    RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-9000:] + "\n", encoding="utf-8")
+
+
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
@@ -297,6 +316,7 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
+    if s.get("lab"): lab(s)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
     save(s)
