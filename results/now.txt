@@ -1,4 +1,3 @@
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
 [rank1]:     return forward_call(*args, **kwargs)
 [rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
@@ -58,3 +57,4 @@ frame #6: __clone + 0x44 (0x7f2cbd2facc4 in /lib/x86_64-linux-gnu/libc.so.6)
 [6分] はじめ [0.855, 1.3884]
 [31分] 1810回 2周目 学習 1.159 確認 [0.9159, 1.3474]  14.4GB
 [57分] 3610回 4周目 学習 1.053 確認 [0.9906, 1.329]  14.4GB
+[82分] 5420回 5周目 学習 0.966 確認 [1.0273, 1.3094]  14.4GB
