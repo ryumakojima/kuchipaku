@@ -1,0 +1,12 @@
+[1分] {'YouTubeの人': 115, '会見の人': 120} 文字の種類 1220
+[2分] 短い文（4〜8文字） 0 一覧 44
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 100, in <module>
+    if __name__ == "__main__": main()
+                               ~~~~^^
+  File "/kaggle/src/script.py", line 37, in main
+    S = torch.tensor(S); P["ほかの全部"] = (S * ~own).sum(0) / (~own).sum(0); size = torch.tensor([float(len(t)) for t in T]); ref = [idx[c["text"]] for c in x]; grid = [(a, b) for a in (0, .3, .5, .6, .7, .85, 1) for b in (0, .5, 1, 1.5, 2, 3)]; fs = torch.tensor([q for q, _ in free]); fl = torch.tensor
+                                                ^^^^
+TypeError: ~ (operator.invert) is only implemented on integer and Boolean-type tensors
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
