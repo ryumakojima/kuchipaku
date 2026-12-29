@@ -168,5 +168,12 @@
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
+ },
+ "lab2": {
+  "name": "phrase",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-n"
+  ]
  }
 }

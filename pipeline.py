@@ -115,24 +115,24 @@ def takes(s):
             s.update(running=None, extra="n", takes=None, sources=t["done"])
 
 
-def lab(s):
+def lab(s, key="lab"):
     """学習とは別の小さな試験（colab/lm.py など）を、CPUだけのKaggleで動かす。結果は results/lab_名前.txt"""
-    t, C, name = s["lab"], ROOT / "colab", f"{USER}/kuchipaku-lab"
+    t, C, name = s[key], ROOT / "colab", f"{USER}/kuchipaku-{key}"
     if not t.get("run"):
         code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8")}), 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
         with tempfile.TemporaryDirectory() as d:
             Path(d, "run.py").write_text(code, encoding="utf-8")
-            Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": "kuchipaku-lab", "code_file": "run.py", "language": "python", "kernel_type": "script",
+            Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": f"kuchipaku-{key}", "code_file": "run.py", "language": "python", "kernel_type": "script",
                 "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [], **src}))
             c, out = kaggle("push", "-p", d)
         print(out)
         if c == 0 and "successfully pushed" in out: t["run"] = True
-        elif not WAIT.search(out): s["lab"] = None
+        elif not WAIT.search(out): s[key] = None
         return
     c, out = kaggle("status", name); print(out)
     if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{t['name']}.txt")
     if c or not re.search("COMPLETE|ERROR|CANCEL", out.upper()): return
-    s["lab"] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-9000:] + "\n", encoding="utf-8")
+    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-9000:] + "\n", encoding="utf-8")
 
 
 def push_extra(s):
@@ -317,7 +317,8 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
-    if s.get("lab"): lab(s)
+    for key in ("lab", "lab2"):
+        if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
     save(s)
