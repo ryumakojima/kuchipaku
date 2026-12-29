@@ -74,7 +74,20 @@ def base_of(cache, n=8):
         f = min(by[s], key=lambda p: h(p["text"]))["feats"][0].float().numpy(); q = float(abs(f).max() / 32767); out.append({"f": base64.b64encode((f / q).round().astype("<i2").tobytes()).decode(), "k": q})
     return out
 
-def main(vis, mod, out, cache=None):
+def usual_of(m, base, texts):
+    """口の動きと関係ない「出やすさ」。文ごとに、1つ目の文字番号から順に足した対数の確率（最後は文の終わりまで）。int16、1/50きざみ"""
+    import base64, numpy as np
+    I = [k.tok.encode(k.spell(k.clean(t))) + [k.EOT] for t in texts]; S = [np.zeros(len(i)) for i in I]; order = sorted(range(len(I)), key=lambda i: len(I[i])); n0 = len(k.PROMPT)
+    with torch.no_grad():
+        for b in base:
+            f = torch.from_numpy(np.frombuffer(base64.b64decode(b["f"]), "<i2").astype(np.float32) * b["k"]).reshape(1, -1, 512); e, M = m.encode(f, torch.ones(1, 1, f.shape[1], dtype=torch.long))
+            for a in range(0, len(order), 64):
+                q = order[a:a + 64]; L = max(len(I[i]) for i in q); X = torch.tensor([k.PROMPT + I[i][:-1] + [k.EOT] * (L - len(I[i])) for i in q]); T = X.shape[1]; tm = torch.tril(torch.ones(1, T, T, dtype=torch.long)).expand(len(q), -1, -1)
+                h = m.decoder(m.tgt_embed(X), e.expand(len(q), -1, -1), M.expand(len(q), -1, -1), tm)[:, n0 - 1:]; Y = torch.tensor([I[i] + [0] * (L - len(I[i])) for i in q]); p = torch.cat([m.generator.proj(x).log_softmax(-1).gather(1, y[:, None])[:, 0][None] for x, y in zip(h, Y)]).numpy()
+                for j, i in enumerate(q): S[i] += np.cumsum(p[j, :len(I[i])]) / len(base)
+    return np.concatenate(S).clip(-650, 0).__mul__(50).round().astype("<i2").tobytes()
+
+def main(vis, mod, out, cache=None, phrases=None):
     os.makedirs(out, exist_ok=True); k.DEV = "cpu"
     v = Visual(k.load_visual(vis)).eval(); m = k.load_reader(mod).float().eval()
     T = 20; x = torch.rand(T, 15, 96, 96); f = torch.randn(1, T, 512)
@@ -98,13 +111,15 @@ def main(vis, mod, out, cache=None):
     open(f"{out}/tokens.json", "w").write(json.dumps(tk))
     x = ((np.arange(8*5*96*96*3) * 37 % 256) / 255).astype(np.float32).reshape(8, 15, 96, 96)
     test = ort.InferenceSession(f"{out}/visual.onnx").run(None, {"frames": x})[0].ravel().round(5).tolist()
-    files, h = {}, hashlib.sha256()
-    for name in ("tokens", "visual", "encoder", "decoder"):
-        src = f"{out}/{name}" + (".json" if name == "tokens" else ".onnx"); b = open(src, "rb").read(); h.update(b); parts = []
+    files, h = {}, hashlib.sha256(); base = base_of(cache) if cache and os.path.exists(cache) else None; names = ["tokens", "visual", "encoder", "decoder"]
+    if base and phrases and os.path.exists(phrases):                        # はじめから入れておく文と、その出やすさ
+        t = open(phrases, encoding="utf-8").read(); open(f"{out}/phrases.txt", "w", encoding="utf-8").write(t); open(f"{out}/usual.bin", "wb").write(usual_of(m, base, [x for x in t.split("\n") if x])); names += ["phrases", "usual"]
+    for name in names:
+        src = f"{out}/{name}" + {"tokens": ".json", "phrases": ".txt", "usual": ".bin"}.get(name, ".onnx"); b = open(src, "rb").read(); h.update(b); parts = []
         for i in range(0, len(b), 48 * 2**20):
             parts.append(f"{name}.{i // (48 * 2**20)}.bin"); open(f"{out}/{parts[-1]}", "wb").write(b[i:i + 48 * 2**20])
         files[name] = {"bytes": len(b), "parts": parts}; os.remove(src)
-    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test, "base": base_of(cache) if cache and os.path.exists(cache) else None}, open(f"{out}/meta.json", "w"))
+    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test, "base": base}, open(f"{out}/meta.json", "w"))
     print("合計", sum(f["bytes"] for f in files.values()) // 2**20, "MB")
 
-if __name__ == "__main__": main(*sys.argv[1:5])
+if __name__ == "__main__": main(*sys.argv[1:6])

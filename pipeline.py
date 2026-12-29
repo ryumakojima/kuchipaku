@@ -174,14 +174,14 @@ else:                                      # まだ学習していないので�
     if not os.path.exists("data/model.pt"): sh("wget -q -O m.part https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth && mv m.part data/model.pt")
 FILES = __FILES__
 for n, c in FILES.items(): open(n, "w", encoding="utf-8").write(c)
-sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m data/cache/clips.pt")
+sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m data/cache/clips.pt phrases.txt")
 '''
 
 
 def web_script():
     cells = ["".join(c["source"]) for c in json.loads((ROOT / "notebook.ipynb").read_text(encoding="utf-8"))["cells"]]
     code = next(c for c in cells if c.startswith("%%writefile /tmp/kuchi/kuchipaku.py")).split("\n", 1)[1]
-    return WEB.replace("__FILES__", repr({"kuchipaku.py": code, "export.py": (ROOT / "export.py").read_text(encoding="utf-8")}))
+    return WEB.replace("__FILES__", repr({"kuchipaku.py": code, "export.py": (ROOT / "export.py").read_text(encoding="utf-8"), "phrases.txt": (ROOT / "web/phrases.txt").read_text(encoding="utf-8")}))
 
 
 def web(s):
