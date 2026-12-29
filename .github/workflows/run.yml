@@ -29,7 +29,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A state.json results 2>/dev/null || git add -A
-          git diff --cached --quiet || { git commit -qm "記録を更新"; git push -q; }
+          git diff --cached --quiet || { git commit -qm "記録を更新"; git push -q || { git pull -q --rebase -X theirs; git push -q; }; }
       - name: ページを更新
         if: steps.step.outputs.web == '1' && !github.event.repository.private
         run: gh workflow run web.yml

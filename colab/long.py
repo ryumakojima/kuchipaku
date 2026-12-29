@@ -34,7 +34,7 @@ import torch
 sys.path.insert(0, os.environ["KUCHI"]); import kuchipaku as k
 r, n, d, fr = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]; vis = k.load_visual(os.environ["KUCHI"] + "/ckpt/visual.pth"); out = {}
 import numpy as np
-t0 = time.time(); LIM = 2.7
+t0 = time.time(); LIM = 3.2
 for i, f in enumerate(sorted(glob.glob(d + "/*.mp4"), key=lambda f: hashlib.md5(f.encode()).hexdigest())[r::n]):      # いろいろな動画が混ざる順。時間切れでも偏らない
     if time.time() - t0 > LIM * 3600: print("時間なので、ここまで", r, i, flush=True); break
     try:
@@ -91,10 +91,10 @@ def matched(model, clips, batch=48):
             elif run: out.append(sub(c["feats"], c["chars"][run[0]:run[1]], c["src"])); run = None
     say(f"口と文が合っている部分: {sum(ok.values())}/{len(ok)}"); return out
 
-def pair(code, name, exe, env, *a):
-    """2枚のGPUで手分けして動かす"""
+def pair(code, name, exe, env, *a, each=1):
+    """2枚のGPUで手分けして動かす。each = 1枚あたりの数"""
     import torch
-    c = max(1, torch.cuda.device_count()); n = c * (2 if torch.cuda.get_device_properties(0).total_memory > 20 * 2**30 else 1); open(f"{W}/{name}.py", "w", encoding="utf-8").write(code)
+    c = max(1, torch.cuda.device_count()); n = min(os.cpu_count(), c * each * (2 if torch.cuda.get_device_properties(0).total_memory > 20 * 2**30 else 1)); open(f"{W}/{name}.py", "w", encoding="utf-8").write(code)
     ps = [subprocess.Popen([exe, "-u", f"{W}/{name}.py", str(r), str(n), *a], env={**env, "KUCHI": W, "CUDA_VISIBLE_DEVICES": str(r % c)}) for r in range(n)]
     assert not any([p.wait() for p in ps]), name + " が止まりました"
 
@@ -121,7 +121,7 @@ def main():
     sh(f"{V}/bin/python -c \"from faster_whisper import WhisperModel as M; M('large-v3-turbo', device='cpu', compute_type='int8')\"")          # 2つ同時に落とさないよう、先に1回
     pair(ASR, "asr", f"{V}/bin/python", env, TK); say("文字起こしが終わりました")
     cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); names = {r["file"] for r in R if r["source"].startswith("http")}; cache["clips"] = {a: b for a, b in cache["clips"].items() if a[0] in names}; torch.save(cache, f"{BASE}/cache/clips.pt")
-    pair(FEAT, "feat", sys.executable, dict(os.environ), TK, cache["framing"]); say("口の特徴が終わりました")
+    pair(FEAT, "feat", sys.executable, dict(os.environ), TK, cache["framing"], each=2); say("口の特徴が終わりました")
     train(src, sum(float(r["sec"]) for r in R if r["source"].startswith("http")) / 60)
 
 def train(src, base_min):
