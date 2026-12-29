@@ -89,7 +89,7 @@ def titles():
             if "videoinfo" not in p or held & set(re.findall(r"(?:v=|youtu\.be/)([\w-]{11})", json.dumps(p.get("extlinks", [])))): continue      # 実力を測る動画と同じものは使わない
             v = p["videoinfo"][0]; m = v["extmetadata"]; name = re.sub(r"[^\w\-]+", "_", p["title"][5:].rsplit(".", 1)[0])[:70] + "." + v["url"].split("?")[0].rsplit(".", 1)[1]
             rows.append([name, p["title"], re.sub("<[^>]+>", "", m.get("Artist", {}).get("value", "")).strip(), m.get("LicenseShortName", {}).get("value", ""), v["descriptionurl"], v["url"].split("?")[0]])
-    return sorted(rows, key=lambda r: hashlib.md5(r[0].encode()).hexdigest())
+    return sorted(rows, key=lambda r: hashlib.md5(r[0].encode()).hexdigest(), reverse=bool(os.environ.get("REV")))      # REV = 後ろから。ほかの台と重なりにくくする
 
 def fetch(r):
     import requests
@@ -110,7 +110,7 @@ def main():
     t0 = time.time(); [os.makedirs(d, exist_ok=True) for d in (W, IN, TK, OUT)]
     for n, c in FILES.items(): open(f"{W}/{n}", "w", encoding="utf-8").write(c)
     held = b""
-    for f in glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True):            # 実力を測る動画の一覧
+    for f in glob.glob(os.environ.get("INPUT", "/kaggle/input") + "/**/kuchipaku_state.bin", recursive=True):            # 実力を測る動画の一覧
         with tarfile.open(f) as t:
             for m in t:
                 if m.name.endswith("collect/heldout.txt"): held = t.extractfile(m).read(); break

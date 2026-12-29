@@ -86,8 +86,8 @@ def matched(model, clips, batch=48):
 def pair(code, name, exe, env, *a):
     """2枚のGPUで手分けして動かす"""
     import torch
-    n = max(1, torch.cuda.device_count()); open(f"{W}/{name}.py", "w", encoding="utf-8").write(code)
-    ps = [subprocess.Popen([exe, "-u", f"{W}/{name}.py", str(r), str(n), *a], env={**env, "KUCHI": W, "CUDA_VISIBLE_DEVICES": str(r)}) for r in range(n)]
+    c = max(1, torch.cuda.device_count()); n = c * (2 if torch.cuda.get_device_properties(0).total_memory > 20 * 2**30 else 1); open(f"{W}/{name}.py", "w", encoding="utf-8").write(code)
+    ps = [subprocess.Popen([exe, "-u", f"{W}/{name}.py", str(r), str(n), *a], env={**env, "KUCHI": W, "CUDA_VISIBLE_DEVICES": str(r % c)}) for r in range(n)]
     assert not any([p.wait() for p in ps]), name + " が止まりました"
 
 def main():
@@ -128,7 +128,7 @@ def train(src, base_min):
     old = {g: round(k.score(now, x), 1) for g, x in k.groups_of(yt + clips)[1].items()}; say("いまページにあるモデル", old); del now, vis; torch.cuda.empty_cache()
     k.FR, k.MOST = int(os.environ.get("FR", 2400)), 24
     b, a = k.train(m, yt + clips, f"{BASE}/model.pt", epochs=int(os.environ.get("EPOCHS", 10)), lr=5e-5, patience=3, max_hours=float(os.environ.get("TRAIN_HOURS", 3.5)))
-    torch.save([{**c, "feats": [x.clone() for x in c["feats"][:1]]} for c in clips], f"{OUT}/long.pt")
+    torch.save([{**c, "feats": [x.clone() for x in c["feats"][:1]]} for c in clips], f"{os.environ.get('LONG', OUT)}/long.pt")
     R = {"at": int(time.time()), "target": 60, "minutes": round(mins(clips) + base_min, 1), "clips": len(clips) + len(yt), "finished": bool(a), "mode": "学習だけ", "blocked": False, "before": list(b.values())[0], "after": list(a.values())[0], "groups": {g: [b[g], a[g]] for g in b}, "old": old}
     json.dump(R, open(f"{OUT}/summary.json", "w")); shutil.copy(f"{BASE}/model.pt.txt", f"{OUT}/result.txt"); shutil.copy(f"{BASE}/collect/credits.csv", OUT)
     with tarfile.open(f"{W}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")

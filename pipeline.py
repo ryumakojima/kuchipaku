@@ -111,7 +111,8 @@ def takes(s):
                 t["run"].remove(i); t["bad"].append(i); RESULTS.mkdir(exist_ok=True)
                 (RESULTS / "takes_error.txt").write_text(tidy(kaggle("logs", f"{USER}/kuchipaku-t{i}")[1])[-6000:] + "\n", encoding="utf-8")
             else: peek(f"{USER}/kuchipaku-t{i}", 20)
-        if not t["run"] and t["done"] and not s["running"] and not s.get("extra"): s["extra"] = "n"; t["use"] = t["done"]; s["takes"] = None; s["sources"] = t["use"]
+        if not t["run"] and t["done"] and s["running"] in (None, "m") and s.get("extra") in (None, "m"):      # m（会見1本4分までの学習）は、こちらに含まれるので待たない
+            s.update(running=None, extra="n", takes=None, sources=t["done"])
 
 
 def push_extra(s):
@@ -232,7 +233,7 @@ def colab(s):
             r = json.loads(f.read_text())
             if r.get("at", 1) > s.get("colab_at", 0):       # 前に受け取ったものと同じなら、新しい結果を待つ
                 s.update(colab=0, colab_at=r.get("at", 1)); s["runs"] += 1
-                return done(s, "colab", r)
+                keep = {k: s.get(k) for k in ("running", "extra")}; done(s, "colab", r); s.update(keep); return      # Kaggleで動いているものは、そのまま続ける
     if time.time() > s["colab"]: s["colab"] = 0; print("Colabの結果が来ないので、Kaggleで学習します")
     else: print("Colabの学習を待っています")
 
@@ -288,7 +289,7 @@ def main():
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
-    if not (s["running"] or s["done"] or s["stopped"] or s.get("colab")): push(s)
+    if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
     save(s)
 
 

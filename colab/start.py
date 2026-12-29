@@ -8,8 +8,10 @@ JOB = globals().get("JOB", {})                     # 例: JOB = {"TITLES": "titl
 if not busy():                                     # もう動いているときは、様子を見るだけ
     subprocess.run(f"cd {W} && rm -rf data in inbox shard* work* config*.json; [ -f log.txt ] && mv log.txt log_$(date +%H%M).txt", shell=True)      # 前の仕事の残りを片付ける（自分の動画 mine_* は残す）
     subprocess.run(f"rm -rf {W}/repo && git clone -q --depth 1 {G} {W}/repo", shell=True, check=True)
-    F = {n: open(f"{W}/repo/colab/{JOB.get('TITLES', n) if n == 'titles.json' else n}", encoding="utf-8").read() for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}
-    open(f"{W}/go.py", "w", encoding="utf-8").write(open(f"{W}/repo/colab/kaggle.py", encoding="utf-8").read().replace("__FILES__", repr(F), 1))
+    if JOB.get("LONG"): subprocess.run(f"cp {W}/repo/colab/now.py {W}/go.py", shell=True, check=True)      # 長い場面で学習する
+    else:
+        F = {n: open(f"{W}/repo/colab/{JOB.get('TITLES', n) if n == 'titles.json' else n}", encoding="utf-8").read() for n in ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")}
+        open(f"{W}/go.py", "w", encoding="utf-8").write(open(f"{W}/repo/colab/kaggle.py", encoding="utf-8").read().replace("__FILES__", repr(F), 1))
     env = {**os.environ, "KAGGLE_API_TOKEN": userdata.get("KAGGLE_API_TOKEN"), "CUT_HOURS": "3.5", "TRAIN_HOURS": "2.5", "PYTHONUNBUFFERED": "1", **JOB}
     subprocess.Popen(["python3", f"{W}/go.py"], env=env, stdout=open(LOG, "a"), stderr=subprocess.STDOUT, start_new_session=True)
     print("動かしました")
@@ -21,4 +23,4 @@ while busy():
     with open(LOG, "rb") as f: f.seek(at); t = f.read()
     at += len(t); print(t.decode("utf-8", "replace"), end="", flush=True)
 t = open(LOG, encoding="utf-8", errors="replace").read(); print("終わり", t[-1500:])
-if "全部おわり" in t: runtime.unassign()
+if ("Kaggleに戻しました" if JOB.get("LONG") else "全部おわり") in t: runtime.unassign()      # 結果を戻せたときだけ、GPUを返す
