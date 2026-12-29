@@ -118,11 +118,11 @@ def takes(s):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    long = s["extra"] == "n"                                 # n = 切り出し（takes）の結果を使う学習。それ以外は kaggle.py
-    use = ("kuchipaku.py",) if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
-    code = (C / ("long.py" if long else "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1)
+    long = s["extra"] in ("n", "v")                          # n = 切り出し（takes）の結果を使う学習、v = 目（VTP）からの学習し直し。それ以外は kaggle.py
+    use = ("kuchipaku.py",) if s["extra"] == "n" else ("kuchipaku.py", "long.py", "vis.py") if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
+    code = (C / {"n": "long.py", "v": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1)
     src = source(s)
-    if long: src["kernel_sources"] = src["kernel_sources"] + [f"{USER}/kuchipaku-t{i}" for i in s["sources"]]
+    if long: src["kernel_sources"] = src["kernel_sources"] + [f"{USER}/kuchipaku-t{i}" for i in s["sources"]] + ([f"{USER}/kuchipaku-n"] if s["extra"] == "v" else [])
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({
@@ -145,7 +145,9 @@ if not os.path.exists("ckpt/visual.pth"):
     sh("wget -q -O v.part https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth && mv v.part ckpt/visual.pth")
 state = glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True)
 if state:
-    with tarfile.open(max(state, key=os.path.getmtime)) as t: t.extract("data/model.pt", W, filter="data")
+    with tarfile.open(max(state, key=os.path.getmtime)) as t:
+        t.extract("data/model.pt", W, filter="data")
+        if "data/visual.pth" in t.getnames(): t.extract("data/visual.pth", W, filter="data"); os.replace("data/visual.pth", "ckpt/visual.pth")      # 日本語の口で学習し直した目
 else:                                      # まだ学習していないので、元モデルをそのまま使う
     os.makedirs("data", exist_ok=True)
     if not os.path.exists("data/model.pt"): sh("wget -q -O m.part https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth && mv m.part data/model.pt")
