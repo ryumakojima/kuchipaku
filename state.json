@@ -4,7 +4,7 @@
  "phase": "collect",
  "level": 2,
  "runs": 8,
- "trained": 4,
+ "trained": 5,
  "fails": 0,
  "dry": false,
  "stopped": false,

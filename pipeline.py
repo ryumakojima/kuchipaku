@@ -261,7 +261,8 @@ def done(s, slot, r):
     s["extra"] = None
     best = min((h["after"] for h in s["history"][:-1] if h.get("after") and h["finished"]), default=999)
     old = r.get("old", {}).get("学習に使っていない動画", best)       # いまのモデルを同じ文で測った値。なければ、これまでの一番いい値
-    if r["finished"] and side and r["after"] > max(old, best) + .3:      # いまのモデルより悪いなら、ページも続きの元も変えない
+    both = r.get("old") and sum(v[1] for v in r["groups"].values()) < sum(r["old"].values()) - 1.5 and r["after"] < old + 1      # YouTubeの人がほぼ同じで、全体では良くなっているなら使う
+    if r["finished"] and side and not both and r["after"] > max(old, best) + .3:      # いまのモデルより悪いなら、ページも続きの元も変えない
         s["good"] = was; return print(f"いまのモデルのほうがよいので、使いません（{r['after']:.1f}% / いま {max(old, best):.1f}%）")
     s["trained"] += 1
     if not r["finished"]: return                 # 時間切れ。次も学習の続き
