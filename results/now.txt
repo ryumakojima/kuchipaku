@@ -12,3 +12,5 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 文字起こし 0 2000 20分
 文字起こし 1 2500 24分
 文字起こし 0 2500 25分
+文字起こし 1 3000 29分
+文字起こし 0 3000 30分
