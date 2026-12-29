@@ -1,178 +1,45 @@
-[3分] 場面 8912 個 / 動画 230 本 / GPU 2
+[4分] 場面 8912 個 / YouTube 386 本 / 動画 230 本
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 文字起こし 0 0 0分
 文字起こし 1 0 0分
-文字起こし 1 500 5分
-文字起こし 0 500 5分
-文字起こし 1 1000 10分
-文字起こし 0 1000 10分
-文字起こし 1 1500 15分
-文字起こし 0 1500 15分
-文字起こし 1 2000 19分
-文字起こし 0 2000 20分
-文字起こし 1 2500 24分
-文字起こし 0 2500 25分
-文字起こし 1 3000 29分
-文字起こし 0 3000 30分
-文字起こし 1 3500 34分
-文字起こし 0 3500 35分
-文字起こし 1 4000 39分
-文字起こし 0 4000 39分
-[48分] 文字起こしが終わりました
 顔の切り出し 3 0 0分
 顔の切り出し 1 0 0分
 顔の切り出し 0 0 0分
 顔の切り出し 2 0 0分
-顔の切り出し 3 500 26分
-顔の切り出し 1 500 27分
-顔の切り出し 2 500 28分
-顔の切り出し 0 500 28分
-顔の切り出し 3 1000 53分
-顔の切り出し 1 1000 54分
-顔の切り出し 2 1000 56分
-顔の切り出し 0 1000 56分
-顔の切り出し 3 1500 79分
-顔の切り出し 1 1500 80分
-顔の切り出し 2 1500 83分
-顔の切り出し 0 1500 84分
-時間なので、ここまで 0 1732
-時間なので、ここまで 3 1832
-時間なので、ここまで 1 1796
-時間なので、ここまで 2 1740
-[144分] 顔の切り出しが終わりました
-[144分] YouTube 0分 / 会見など 821分 / 学習 712分 / 確認 {'学習に使っていない動画': 1101, '会見など': 106}
-[146分] 1回に載せる量 212 コマ × GPU 2
-[149分] 学習前 [1.1809, 1.5206]
-[rank1]: Traceback (most recent call last):
-[rank1]:   File "/tmp/kuchi/vis_run.py", line 227, in <module>
-[rank1]:     if sys.argv[1:2] == ["loop"]: loop(int(sys.argv[2]), int(sys.argv[3]), 29511)
-[rank1]:                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[rank1]:   File "/tmp/kuchi/vis_run.py", line 151, in loop
-[rank1]:     l = run(torch.as_tensor(X).to(dev, non_blocking=True), torch.as_tensor(lens).to(dev), labels(texts, dev)); opt.zero_grad(set_to_none=True); sc.scale(l).backward(); sc.unscale_(opt); nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); tot += l.item(); cnt += 1
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1699, in forward
-[rank1]:     else self._run_ddp_forward(*inputs, **kwargs)
-[rank1]:          ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/parallel/distributed.py", line 1524, in _run_ddp_forward
-[rank1]:     return self.module(*inputs, **kwargs)  # type: ignore[index]
-[rank1]:            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/tmp/kuchi/vis_run.py", line 72, in forward
-[rank1]:     with k.amp(): f = s.vis(x, M)
-[rank1]:                       ~~~~~^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
-[rank1]:     return func(*args, **kwargs)
-[rank1]:   File "/tmp/kuchi/multivsr/models.py", line 496, in forward
-[rank1]:     face_embeddings = self.encoder(face_tokens) # (B, hw, C)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
-[rank1]:     return func(*args, **kwargs)
-[rank1]:   File "/tmp/kuchi/multivsr/models.py", line 560, in forward
-[rank1]:     x = transformer(x)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/linear_attention_transformer/linear_attention_transformer.py", line 438, in forward
-[rank1]:     return self.layers(x, **kwargs)
-[rank1]:            ~~~~~~~~~~~^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/linear_attention_transformer/reversible.py", line 150, in forward
-[rank1]:     x = x + g(x, **g_args)
-[rank1]:             ~^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/linear_attention_transformer/linear_attention_transformer.py", line 75, in forward
-[rank1]:     return self.fn(x, **kwargs)
-[rank1]:            ~~~~~~~^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/linear_attention_transformer/linear_attention_transformer.py", line 86, in forward
-[rank1]:     return self.fn(x, **kwargs)
-[rank1]:            ~~~~~~~^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/linear_attention_transformer/linear_attention_transformer.py", line 192, in forward
-[rank1]:     x = self.w1(x)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-[rank1]:     return self._call_impl(*args, **kwargs)
-[rank1]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-[rank1]:     return forward_call(*args, **kwargs)
-[rank1]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
-[rank1]:     return F.linear(input, self.weight, self.bias)
-[rank1]:            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[rank1]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 118.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 68.81 MiB is free. Including non-PyTorch memory, this process has 14.49 GiB memory in use. Of the allocated memory 12.10 GiB is allocated by PyTorch, and 2.16 GiB is re
-[rank1]:[W1229 13:25:52.841362493 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
-[156分] いまのモデル [1.1895, 1.4925] {'学習に使っていない動画': 73.0, '会見など': 86.6}
-[158分] 新しい重み 0.50 [1.1896, 1.4925]
-[160分] 新しい重み 0.75 [1.1896, 1.4925]
-[162分] 新しい重み 1.00 [1.1896, 1.4925]
-[166分] 結果 (1.6372499999999999, 0) {'学習に使っていない動画': 73.0106100795756, '会見など': 86.6497139224412}
-文字誤り率  学習に使っていない動画: 73.0% → 73.0%、会見など: 86.6% → 86.6%（目から学習し直し。混ぜ方 0）
-正解: 直接持ち合う考えです
-読み: 向きな具体例です
-正解: と官房長官で
-読み: 地方南部長があって
-正解: 結果として達することになりましたそのため
-読み: ありがとうございましたそのための
-正解: の財源については与党全政調査会で議論
-読み: の責任については中東財政の売り上げで基本
-正解: 決定をされましたけれども
-読み: ありがとうございますけれども
-正解: 国際社会に導いてくれた
-読み: 国際社会に導いてくれた
-正解: 寛容の心によって日本は戦後国際社会
-読み: 環境の心によって日本は政府を国際政
-正解: nhkの片崎ですよろしくお願いしますまず
-読み: よろしくお願いいたしますありがとうござい
-正解: し通常に近い経済社会活動を一日も早く
-読み: とし水素規制明確な社会活動を意識しても早
-正解: 率の上昇もよく
-読み: 現実を象徴を取り組ん
-正解: 懸命に行動するウクライナの人々を断固たる
-読み: 現場に報告する不安な取り組み総合を答える
-正解: 接種会場を指定していただければそちらの方
-読み: それでは第二次第二次第二次第二次第二次第
-正解: けれどもこれは鳩山前総理が居場所と絆と
-読み: ますけれどもこれはあとは成長経済や場所の策
-正解: いきます
-読み: ていきます
-正解: デジタル化によって誰一人取り残さないを実
-読み: していきたいと思っておりますのでぜひ皆さん
-正解: 権の最重要課題です
-読み: 金の最終の方なんです
-[166分] 全部おわり {'at': 1798551696, 'target': 60, 'minutes': 821.5, 'clips': 8629, 'finished': True, 'mode': '学習だけ', 'blocked': False, 'before': 73.0, 'after': 73.0106100795756, 'groups': {'学習に使っていない動画': [73.0, 73.0106100795756], '会見など': [86.6, 86.6497139224412]}, 'old': {'学習に使っていない動画': 73.0, '会見など': 86
+文字起こし 0 500 9分
+文字起こし 1 500 9分
+文字起こし 0 1000 19分
+文字起こし 1 1000 19分
+文字起こし 0 1500 28分
+文字起こし 1 1500 29分
+文字起こし 0 2000 37分
+文字起こし 1 2000 38分
+顔の切り出し 3 500 44分
+顔の切り出し 2 500 45分
+顔の切り出し 0 500 45分
+顔の切り出し 1 500 45分
+文字起こし 0 2500 47分
+文字起こし 1 2500 48分
+文字起こし 0 3000 57分
+文字起こし 1 3000 57分
+文字起こし 0 3500 66分
+文字起こし 1 3500 67分
+文字起こし 0 4000 76分
+文字起こし 1 4000 77分
+[90分] asr おわり
+顔の切り出し 3 1000 88分
+顔の切り出し 2 1000 89分
+顔の切り出し 1 1000 89分
+顔の切り出し 0 1000 89分
+顔の切り出し 3 1500 115分
+顔の切り出し 2 1500 116分
+顔の切り出し 1 1500 116分
+顔の切り出し 0 1500 117分
+顔の切り出し 3 2000 143分
+顔の切り出し 2 2000 144分
+顔の切り出し 0 2000 144分
+顔の切り出し 1 2000 144分
+[166分] cropper おわり
+[166分] 全部おわり 9290 個 1.8GB
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text
