@@ -138,11 +138,11 @@ def lab(s, key="lab"):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    long = s["extra"] in ("n", "v")                          # n = 切り出し（takes）の結果を使う学習、v = 目（VTP）からの学習し直し。それ以外は kaggle.py
+    long = s["extra"] in ("n", "e", "v")                     # n = 切り出し（takes）の結果を使う学習、e = 顔の切り出し、v = e を使って目（VTP）から学習し直し。それ以外は kaggle.py
     use = ("kuchipaku.py",) if s["extra"] == "n" else ("kuchipaku.py", "long.py", "vis.py") if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
-    code = (C / {"n": "long.py", "v": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1)
+    code = (C / {"n": "long.py", "e": "vis.py", "v": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1).replace("__STAGE__", s["extra"], 1)
     src = source(s)
-    if long: src["kernel_sources"] = src["kernel_sources"] + [f"{USER}/kuchipaku-t{i}" for i in s["sources"]] + ([f"{USER}/kuchipaku-n"] if s["extra"] == "v" else [])
+    if long: src["kernel_sources"] = src["kernel_sources"] + ([f"{USER}/kuchipaku-e", f"{USER}/kuchipaku-n"] if s["extra"] == "v" else [f"{USER}/kuchipaku-t{i}" for i in s["sources"]])
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({
@@ -309,7 +309,8 @@ def main():
         print(out)
         m = re.search(r'status "?(?:KernelWorkerStatus\.)?(\w+)', out)
         st = m.group(1).upper() if m and code == 0 else "?"
-        if st == "COMPLETE": finish(s)
+        if st == "COMPLETE" and s["running"] == "e": s.update(running=None, extra="v", fails=0); (RESULTS / "last_log.txt").write_text(tidy(kaggle("logs", f"{USER}/kuchipaku-e")[1])[-20000:] + "\n", encoding="utf-8")      # 顔の切り出しが終わったので、続けて学習へ
+        elif st == "COMPLETE": finish(s)
         elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCELLED"):
             log = kaggle("logs", f"{USER}/kuchipaku-{s['running']}")[1]
             s["running"] = None

@@ -1,13 +1,15 @@
 """口の形を数字に変える「目」（VTP）から、日本語の口で学習し直す（KaggleのGPU 2枚。Colabでも動く）
 takes（切り出した場面）→ 文字起こし → 顔を160pxに切る → 目と読み取り部分を一緒に学習 → いまのモデルと比べる"""
 import csv, glob, hashlib, json, math, os, random, shutil, subprocess, sys, tarfile, time
+STAGE = "__STAGE__"      # e = 文字起こしと顔の切り出しだけ（結果は crops.bin）、v = 学習だけ
 FILES = __FILES__
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True"); os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); OUT = os.environ.setdefault("OUT", "/kaggle/working"); INPUT = os.environ.setdefault("INPUT", "/kaggle/input"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr")
 BASE, TK, CR = f"{W}/data", f"{W}/takes", f"{W}/crops"; T0 = float(os.environ.setdefault("VIS_T0", str(time.time())))
 for d in (f"{W}/ckpt", OUT, TK, CR): os.makedirs(d, exist_ok=True)
 for n, c in FILES.items(): open(f"{W}/{n}", "w", encoding="utf-8").write(c)
 sys.path.insert(0, W); sh = lambda c: subprocess.run(c, shell=True, check=True); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
-FR = int(os.environ.get("FR", 520)); MIN = float(os.environ.get("MIN", 300)); EVERY = float(os.environ.get("EVERY", 25)); LIM_CROP = 1.6
+FR = int(os.environ.get("FR", 520)); MIN = float(os.environ.get("MIN", 300)); EVERY = float(os.environ.get("EVERY", 25)); LIM_CROP = 3.4
 
 CROP = r'''
 import glob, hashlib, json, os, subprocess, sys, time
@@ -108,6 +110,9 @@ def loop(rank, n, port):
     vis = k.load_visual(f"{W}/vis0.pth"); m = k.load_reader(f"{BASE}/model.pt")
     for q in (m.tgt_embed, m.generator):
         for p in q.parameters(): p.requires_grad_(False)
+    if os.path.exists(f"{W}/last_v.pt"):                                     # 途中で止まったときの続き
+        Z = torch.load(f"{W}/last_v.pt", weights_only=False); q_ = list(vis.parameters()) + [p for p in m.parameters() if p.requires_grad]
+        with torch.no_grad(): [p.copy_(z.to(p)) for p, z in zip(q_, Z)]
     net = build()(vis, m); ps = [p for p in net.parameters() if p.requires_grad]; de = {id(p) for p in m.decoder.parameters()}; vi = {id(p) for p in vis.parameters()}
     base = (5e-5, 2e-5, 1e-5); opt = torch.optim.AdamW([{"params": [p for p in ps if id(p) in vi]}, {"params": [p for p in ps if id(p) not in vi and id(p) not in de]}, {"params": [p for p in ps if id(p) in de]}], lr=1e-5, weight_decay=.01)
     def mode():
@@ -117,7 +122,7 @@ def loop(rank, n, port):
     size = FR
     while cuda:                                                             # GPUに載る量を、先に試して決める
         try:
-            hold = torch.empty(int(2.6 * 2**30), dtype=torch.uint8, device=dev); t = size // 5; mode(); l = net(torch.zeros(5, t, 96, 96, 3, dtype=torch.uint8, device=dev), torch.full((5,), t, device=dev), labels(["あ" * 20] * 5, dev)); l.backward(); break
+            hold = torch.empty(int(3.6 * 2**30), dtype=torch.uint8, device=dev); t = size // 5; mode(); l = net(torch.zeros(5, t, 96, 96, 3, dtype=torch.uint8, device=dev), torch.full((5,), t, device=dev), labels(["あ" * 20] * 5, dev)); l.backward(); break
         except torch.cuda.OutOfMemoryError: size = int(size * .8); l = hold = None; net.zero_grad(set_to_none=True); torch.cuda.empty_cache()
     if cuda: l = hold = None; net.zero_grad(set_to_none=True); torch.cuda.empty_cache()
     run = nn.parallel.DistributedDataParallel(net, device_ids=[0] if cuda else None) if n > 1 else net; sc = torch.amp.GradScaler("cuda", enabled=cuda, init_scale=2.**12); avg = [p.detach().clone() for p in ps]
@@ -136,13 +141,17 @@ def loop(rank, n, port):
                 for i, x in fr: e += net(torch.from_numpy(x.copy())[None].to(dev), torch.tensor([len(x)], device=dev), labels([G[g][i]["text"]], dev), False).item()
                 out.append(round(e / len(fr), 4))
         return out
-    size = int(both(size)); best = 9e9
+    size = torch.tensor(size, device=dev)
+    if n > 1: D.all_reduce(size, D.ReduceOp.MIN)
+    size = int(size * .92); best = 9e9
     if rank == 0:
         say("1回に載せる量", size, "コマ × GPU", n)
-        v = losses(); best = L.total(v); say("学習前", v); torch.save([p.detach().half().cpu() for p in ps], f"{W}/best_v.pt")
+        open(f"{W}/size", "w").write(str(size)); v = losses(); best = L.total(v); say("はじめ", v)
+        if os.path.exists(f"{W}/best_v.txt"): best = float(open(f"{W}/best_v.txt").read())
+        else: torch.save([p.detach().half().cpu() for p in ps], f"{W}/best_v.pt")
     t0 = time.time(); it = ep = 0; last = t0; go = 1; tot = cnt = 0; bad = 0
     while go:
-        rnd = random.Random(ep); random.seed(ep); B = k.pack(epoch(tr, ok, rnd), size, 24); B = B[:len(B) // n * n][rank::n]; random.seed(ep * 7 + rank); ep += 1
+        rnd = random.Random(ep); random.seed(ep); B = k.pack([p for p in epoch(tr, ok, rnd) if len(p["feats"][0]) <= size], size, 24); B = B[:len(B) // n * n][rank::n]; random.seed(ep * 7 + rank); ep += 1
         mode()
         for X, lens, texts in torch.utils.data.DataLoader(Data(B, ep), batch_size=None, shuffle=False, num_workers=int(os.environ.get("NW", 2)), prefetch_factor=4 if int(os.environ.get("NW", 2)) else None):
             if it % 10 == 0: d = both((time.time() - t0) / 60 / MIN)
@@ -153,52 +162,73 @@ def loop(rank, n, port):
             if it % 10 == 0 and both(time.time() - last > EVERY * 60 or d >= 1):
                 if rank == 0:
                     swap(); v = losses(); s = L.total(v); bad = 0 if s < best else bad + 1
-                    if s < best: best = s; torch.save([p.detach().half().cpu() for p in ps], f"{W}/best_v.pt")
+                    open(f"{W}/moved", "w").write(str(it)); H = [p.detach().half().cpu() for p in ps]; torch.save(H, f"{W}/last_v.pt")
+                    if s < best: best = s; torch.save(H, f"{W}/best_v.pt"); open(f"{W}/best_v.txt", "w").write(str(s))
                     swap(); say(f"{it}回 {ep}周目 学習 {tot / cnt:.3f} 確認 {v}", "← 最良" if not bad else "", f"{torch.cuda.max_memory_reserved() / 2**30:.1f}GB" if cuda else "")
                 tot = cnt = 0; last = time.time(); mode(); go = both(d < 1 and bad < 5)
                 if not go: break
     if n > 1: D.barrier(); D.destroy_process_group()
 
-def main():
+def ready():
     sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1 uv"); sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
-    import torch; G = torch.cuda.device_count(); assert G, "GPUがありません"
+    import torch; assert torch.cuda.device_count(), "GPUがありません"
     S = glob.glob(f"{INPUT}/**/kuchipaku_state.bin", recursive=True); S = [f for f in S if "kuchipaku-n" not in f] or S       # いまページにあるモデルの続きから
     with tarfile.open(max(S, key=os.path.getmtime)) as t: t.extractall(W, filter="data")
+    for u, f in (("vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth", "visual"), ("multivsr/model.pth", "reader")): sh(f"[ -f {W}/ckpt/{f}.pth ] || (wget -q -O {W}/x.part https://www.robots.ox.ac.uk/~vgg/research/{u} && mv {W}/x.part {W}/ckpt/{f}.pth)")
+    shutil.copy(f"{BASE}/visual.pth" if os.path.exists(f"{BASE}/visual.pth") else f"{W}/ckpt/visual.pth", f"{W}/vis0.pth")
+    open(f"{W}/longlib.py", "w", encoding="utf-8").write(open(f"{W}/long.py", encoding="utf-8").read().replace("__FILES__", "{}", 1))
+
+def prep():
+    """文字起こしと、顔の切り出しを同時に進めて、まとめて残す"""
+    ready(); import threading, torch, longlib as L, kuchipaku as k
     src = {}
     for f in glob.glob(f"{INPUT}/**/takes.bin", recursive=True):
         with tarfile.open(f) as t: t.extractall(W, filter="data")
         src.update({r["file"]: r["source"] for r in csv.DictReader(open(os.path.dirname(f) + "/takes.csv", encoding="utf-8"))})
-    for u, f in (("vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth", "visual"), ("multivsr/model.pth", "reader")): sh(f"[ -f {W}/ckpt/{f}.pth ] || (wget -q -O {W}/x.part https://www.robots.ox.ac.uk/~vgg/research/{u} && mv {W}/x.part {W}/ckpt/{f}.pth)")
-    shutil.copy(f"{BASE}/visual.pth" if os.path.exists(f"{BASE}/visual.pth") else f"{W}/ckpt/visual.pth", f"{W}/vis0.pth"); say("場面", len(glob.glob(TK + "/*.mp4")), "個 / 動画", len(set(src.values())), "本 / GPU", G)
-    open(f"{W}/longlib.py", "w", encoding="utf-8").write(open(f"{W}/long.py", encoding="utf-8").read().replace("__FILES__", "{}", 1)); import longlib as L, kuchipaku as k
+    json.dump(src, open(f"{W}/src_v.json", "w", encoding="utf-8"), ensure_ascii=False); cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); names = {a[0] for a in cache["clips"]}
+    yt = [f for f in glob.glob(f"{BASE}/videos/*") if os.path.basename(f) in names]; J = yt + sorted(glob.glob(TK + "/*.mp4"), key=lambda f: hashlib.md5(f.encode()).hexdigest()); json.dump(J, open(f"{W}/crop_list.json", "w")); say("場面", len(J) - len(yt), "個 / YouTube", len(yt), "本 / 動画", len(set(src.values())), "本"); assert yt, "YouTubeの動画がありません"
     V = f"{W}/kvenv"; sh(f"{sys.executable} -m uv venv -q --clear --python 3.12 {V} && {sys.executable} -m uv pip install -q --python {V}/bin/python faster-whisper==1.2.1 'av<17' nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'")
     nv = f"{V}/lib/python3.12/site-packages/nvidia"; env = {**os.environ, "LD_LIBRARY_PATH": f"{nv}/cublas/lib:{nv}/cudnn/lib:" + os.environ.get("LD_LIBRARY_PATH", "")}; env.pop("PYTHONPATH", None)
-    sh(f"env -u PYTHONPATH {V}/bin/python -c \"from faster_whisper import WhisperModel as M; M('large-v3-turbo', device='cpu', compute_type='int8')\"")
-    L.pair(L.ASR, "asr", f"{V}/bin/python", env, TK); say("文字起こしが終わりました")
-    cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); k.FRAMING = cache["framing"]; names = {a[0] for a in cache["clips"]}
-    J = [f for f in glob.glob(f"{BASE}/videos/*") if os.path.basename(f) in names] + sorted(glob.glob(TK + "/*.mp4"), key=lambda f: hashlib.md5(f.encode()).hexdigest()); json.dump(J, open(f"{W}/crop_list.json", "w"))
-    L.pair(CROP, "cropper", sys.executable, dict(os.environ), f"{W}/crop_list.json", cache["framing"], str(LIM_CROP), each=2); say("顔の切り出しが終わりました")
-    json.dump(src, open(f"{W}/src_v.json", "w", encoding="utf-8"), ensure_ascii=False); train()
+    sh(f"env -u PYTHONPATH {V}/bin/python -c \"from faster_whisper import WhisperModel as M; M('large-v3-turbo', device='cpu', compute_type='int8')\""); k.detector(); bad = []
+    def go(*a, **q):
+        try: L.pair(*a, **q); say(a[1], "おわり")
+        except BaseException as e: bad.append(repr(e))
+    T = [threading.Thread(target=go, args=(L.ASR, "asr", f"{V}/bin/python", env, TK)), threading.Thread(target=go, args=(CROP, "cropper", sys.executable, dict(os.environ), f"{W}/crop_list.json", cache["framing"], str(LIM_CROP)), kwargs={"each": 2})]; [t.start() for t in T]; [t.join() for t in T]; assert not bad, bad
+    with tarfile.open(f"{OUT}/crops.bin", "w") as t:
+        t.add(CR, "crops"); t.add(f"{W}/src_v.json", "src_v.json")
+        for f in glob.glob(f"{W}/crop[0-9]*.json") + glob.glob(f"{TK}/*.asr"): t.add(f, os.path.relpath(f, W))
+    say("全部おわり", len(glob.glob(f"{CR}/*.mp4")), "個", f"{os.path.getsize(f'{OUT}/crops.bin') / 2**30:.1f}GB")
+
+def main():
+    ready()
+    for f in glob.glob(f"{INPUT}/**/crops.bin", recursive=True):
+        with tarfile.open(f) as t: t.extractall(W, filter="data")
+    say("顔", len(glob.glob(f"{CR}/*.mp4")), "個"); train()
 
 def train():
     import torch
-    open(f"{W}/longlib.py", "w", encoding="utf-8").write(open(f"{W}/long.py", encoding="utf-8").read().replace("__FILES__", "{}", 1)); import kuchipaku as k, longlib as L
+    import kuchipaku as k, longlib as L
     src = json.load(open(f"{W}/src_v.json", encoding="utf-8")); N = {}; [N.update(json.load(open(f))) for f in glob.glob(f"{W}/crop[0-9]*.json")]; cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); k.FRAMING = cache["framing"]
     who = k.load_others(f"{BASE}/collect/clips.csv"); yt = []
     for a, cs in cache["clips"].items():
-        if a[0] in N and len(cs) == 1 and cs[0].get("chars") and abs(len(cs[0]["feats"][0]) - N[a[0]]) <= 2: yt.append({"feats": [torch.arange(min(N[a[0]], len(cs[0]["feats"][0])))], "text": cs[0]["text"], "chars": cs[0]["chars"], "src": who.get(a[0], a[0]), "file": a[0], "key": a})
+        if a[0] in N and len(cs) == 1 and abs(len(cs[0]["feats"][0]) - N[a[0]]) <= 2: yt.append({"feats": [torch.arange(min(N[a[0]], len(cs[0]["feats"][0])))], "text": cs[0]["text"], "chars": cs[0].get("chars"), "src": who.get(a[0], a[0]), "file": a[0], "key": a})
     P = [{**L.sub([torch.arange(N[f])], ch, src[f]), "file": f} for f in src if f in N and os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in L.segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]
     text = {}
     for f in glob.glob(f"{INPUT}/**/long.pt", recursive=True):              # 大きい学習のときに「口と文が合っている」とわかった文だけを使う
         for c in torch.load(f, weights_only=False): text.setdefault(c["src"], []).append(c["text"])
     text = {a: "|".join(b) for a, b in text.items()}; mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 1500
-    tr, G = k.groups_of(yt + P); G = {g: [p for p in ps if p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])] for g, ps in G.items()}; say(f"YouTube {mins(yt):.0f}分 / 会見など {mins(P):.0f}分 / 学習 {mins(tr):.0f}分 / 確認", {g: len(x) for g, x in G.items()})
+    tr, G = k.groups_of(yt + P); G = {g: [p for p in ps if p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])] for g, ps in G.items()}; say(f"YouTube {mins(yt):.0f}分 / 会見など {mins(P):.0f}分 / 学習 {mins(tr):.0f}分 / 確認", {g: len(x) for g, x in G.items()}); assert mins(yt) > float(os.environ.get("NEED", 5)), "YouTubeの文がありません"
     torch.save([tr, G, text], f"{W}/clips_v.pt"); n = max(1, torch.cuda.device_count()); os.environ["PYTHONUNBUFFERED"] = "1"
-    open(f"{W}/vis_run.py", "w", encoding="utf-8").write(open(f"{W}/vis.py", encoding="utf-8").read().replace("__FILES__", "{}", 1)); run = [subprocess.Popen([sys.executable, "-u", f"{W}/vis_run.py", "loop", str(i), str(n)]) for i in range(n)]
-    while any(p.poll() is None for p in run):                              # 片方が止まったら、もう片方も止める
-        if any(p.poll() for p in run): [p.kill() for p in run if p.poll() is None]
-        time.sleep(3)
-    assert all(p.returncode == 0 for p in run) or os.path.exists(f"{W}/best_v.pt"), "目の学習が止まりました"
+    open(f"{W}/vis_run.py", "w", encoding="utf-8").write(open(f"{W}/vis.py", encoding="utf-8").read().replace("__FILES__", "{}", 1)); left, fr_ = MIN, FR; t0 = time.time()
+    for turn in range(5):                                                  # メモリが足りずに止まったら、1回に載せる量を減らして続きから
+        run = [subprocess.Popen([sys.executable, "-u", f"{W}/vis_run.py", "loop", str(i), str(n)], env={**os.environ, "FR": str(fr_), "MIN": str(left), "PORT": str(29511 + turn)}) for i in range(n)]
+        while any(p.poll() is None for p in run):                          # 片方が止まったら、もう片方も止める
+            if any(p.poll() for p in run): [p.kill() for p in run if p.poll() is None]
+            time.sleep(3)
+        if all(p.returncode == 0 for p in run): break
+        used = (time.time() - t0) / 60; left = MIN - used; now = int(open(f"{W}/size").read()) if os.path.exists(f"{W}/size") else fr_; fr_ = int(now * .75); say("学習が止まりました。1回に載せる量を減らして、続きから", fr_, f"残り{left:.0f}分")
+        if left < MIN * .07: break
+    assert os.path.exists(f"{W}/moved"), "目の学習が進みませんでした"
     # ---- いまのモデルと比べる。間をとった重みも試す
     def pick(vis, m): return [p for p in list(vis.parameters()) + [q for a, q in m.named_parameters() if not a.startswith(("tgt_embed", "generator"))]]
     fr = {g: [frames(p["file"], int(p["feats"][0][0]), int(p["feats"][0][-1]) + 1) for p in ps] for g, ps in G.items()}
@@ -224,6 +254,6 @@ def train():
     say("全部おわり", R)
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["loop"]: loop(int(sys.argv[2]), int(sys.argv[3]), 29511)
+    if sys.argv[1:2] == ["loop"]: loop(int(sys.argv[2]), int(sys.argv[3]), int(os.environ.get("PORT", 29511)))
     elif sys.argv[1:] == ["train"]: train()
-    else: main()
+    else: prep() if STAGE == "e" else main()
