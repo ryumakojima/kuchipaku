@@ -5,19 +5,22 @@ W = "/tmp/kuchi"; os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); os.environ
 R = f"{W}/repo/colab"; rd = lambda n: open(f"{R}/{n}", encoding="utf-8").read(); open(f"{W}/kuchipaku.py", "w", encoding="utf-8").write(rd("kuchipaku.py")); sys.path.insert(0, W)
 open(f"{W}/longlib.py", "w", encoding="utf-8").write(rd("long.py").replace("__FILES__", "{}", 1))
 import math, torch, kuchipaku as k, longlib as L
-MIN = float(sys.argv[1]); names = sys.argv[2:]; B = L.BASE; T = open(f"{W}/try.txt", "a", encoding="utf-8")
+LIVE = f"{W}/live/data/model.pt" if os.path.exists(f"{W}/live/data/model.pt") else f"{L.BASE}/model.pt"; MIN = float(sys.argv[1]); names = sys.argv[2:]; B = L.BASE; T = open(f"{W}/try.txt", "a", encoding="utf-8")
 def say(*a): t = " ".join(map(str, a)); print(t, flush=True); T.write(t + "\n"); T.flush()
-if not os.path.exists(f"{W}/try_clips.pt"):
-    src = json.load(open(f"{W}/src.json", encoding="utf-8"))[0] if os.path.exists(f"{W}/src.json") else {r["file"]: r["source"] for f in glob.glob(f"{W}/inp/**/takes.csv", recursive=True) for r in __import__("csv").DictReader(open(f, encoding="utf-8"))}
+if not os.path.exists(f"{W}/try_clips2.pt"):
+    T0 = [r for f in glob.glob(f"{W}/inp/**/takes.csv", recursive=True) for r in __import__("csv").DictReader(open(f, encoding="utf-8"))]; src = {r["file"]: r["source"] for r in T0}; face = {r["file"]: int(r["face"]) for r in T0}
     F = {}
     for f in glob.glob(f"{W}/feat*.pt"): F.update(torch.load(f, weights_only=False))
-    clips = [L.sub(x, ch, src[f]) for f, x in F.items() if os.path.exists(f"{L.TK}/{f[:-4]}.asr") for ch in L.segments(json.load(open(f"{L.TK}/{f[:-4]}.asr", encoding="utf-8")))]
-    m = k.load_reader(f"{B}/model.pt"); clips = L.matched(m, clips); m0 = k.load_reader(f"{W}/ckpt/reader.pth")
+    clips = [{**L.sub(x, ch, src[f]), "face": face[f]} for f, x in F.items() if os.path.exists(f"{L.TK}/{f[:-4]}.asr") for ch in L.segments(json.load(open(f"{L.TK}/{f[:-4]}.asr", encoding="utf-8")))]
+    m = k.load_reader(LIVE); clips = L.matched(m, clips); m0 = k.load_reader(f"{W}/ckpt/reader.pth")
     yt = [c for c in k.prepare(f"{B}/videos", f"{B}/cache", None, m0, others=k.load_others(f"{B}/collect/clips.csv")) if c["src"].startswith("http")]
-    torch.save([yt, clips], f"{W}/try_clips.pt"); del m, m0; torch.cuda.empty_cache()
-yt, clips = torch.load(f"{W}/try_clips.pt", weights_only=False); mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 25 / 60
+    torch.save([yt, clips], f"{W}/try_clips2.pt"); del m, m0; torch.cuda.empty_cache()
+yt, clips = torch.load(f"{W}/try_clips2.pt", weights_only=False); mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 25 / 60
 tr, G = k.groups_of(yt + clips); say(time.strftime("%H:%M"), f"学習 {len(tr)}個 {mins(tr):.0f}分 / 確認", {g: len(x) for g, x in G.items()})
 S0 = k.load_file(f"{W}/ckpt/reader.pth")["state_dict"]; k.FR, k.MOST = 2400, 24
+P = [c for c in clips if "gain" in c]
+for key, edges in (("face", [0, 80, 100, 130, 170, 230, 9999]), ("gain", [0, .3, .5, .7, 1, 1.5, 99])):      # 顔の大きさ・口の手がかりごとの量
+    say(key, " ".join(f"{a}〜:{len(x)}個{mins(x):.0f}分(手がかり{sum(c['gain'] for c in x) / len(x):.2f})" for a, b in zip(edges, edges[1:]) if (x := [c for c in P if a <= c[key] < b])))
 def vl(m):
     m.eval()
     with torch.no_grad(): return [round(sum(k.loss_of(m, b, False).item() * len(b) for b in k.pack(x, shuffle=False)) / len(x), 3) for x in G.values()]
@@ -25,16 +28,16 @@ def err(m, beam=4):
     out = []
     for x in G.values(): out.append(round(100 * sum(k.cer(c["text"], (k.read(m, c["feats"][0], beam=beam, n=1) or [""])[0]) for c in x) / sum(len(c["text"]) for c in x), 1))
     return out
-C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}}
+C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}, "gain5": {"ema": .999, "gain": .5}, "gain8": {"ema": .999, "gain": .8}, "gain5yt3": {"ema": .999, "gain": .5, "yt": 3}, "face130": {"ema": .999, "face": 130}, "none": {"ema": .999, "gain": 99}, "warm": {"ema": .999, "gain": .5, "yt": 3, "from": 1, "lr": 2e-5}}
 for name in names:
     if name.endswith(".pt"): m = k.load_reader(name); say(name, "損失", vl(m), "誤り", err(m)); del m; torch.cuda.empty_cache(); continue
-    c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader(f"{W}/ckpt/reader.pth"); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
+    c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader(LIVE if c.get("from") else f"{W}/ckpt/reader.pth"); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
     if name == names[0] and not os.path.exists(f"{W}/try0"): say("元モデル 損失", vl(m), "誤り", err(m)); open(f"{W}/try0", "w").close()
     for q in m.modules():
         if isinstance(q, torch.nn.Dropout) and "drop" in c: q.p = c["drop"]
     for q in (m.tgt_embed, m.generator, *([m.decoder] if c.get("enc") else [])):
         for p in q.parameters(): p.requires_grad_(False)
-    data = [x for x in tr if x["src"].startswith("http")] * c.get("yt", 1) + [x for x in tr if not x["src"].startswith("http")][::2 if c.get("half") else 1]
+    data = [x for x in tr if x["src"].startswith("http")] * c.get("yt", 1) + [x for x in tr if not x["src"].startswith("http")][::2 if c.get("half") else 1]; data = [x for x in data if x.get("gain", 999) >= c.get("gain", 0) and x.get("face", 999) >= c.get("face", 0)]; say(name, c, f"{mins(data):.0f}分")
     ps = [p for p in m.parameters() if p.requires_grad]; de = {id(p) for p in m.decoder.parameters()}
     opt = torch.optim.AdamW([{"params": [p for p in ps if id(p) not in de]}, {"params": [p for p in ps if id(p) in de]}], lr=lr, weight_decay=.01); sc = torch.amp.GradScaler("cuda"); avg = [p.detach().clone() for p in ps] if c.get("ema") else None
     t0 = time.time(); it, ep, best = 0, 0, (9, None); done = lambda: (time.time() - t0) / 60 / MIN

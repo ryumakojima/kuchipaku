@@ -64,7 +64,7 @@ def sub(feats, ch, src):
     return {"feats": [x[a:b] for x in feats], "text": "".join(c[0] for c in ch), "src": src, "chars": [(c, s - o, e - o, h) for c, s, e, h in ch]}
 
 def matched(model, clips, batch=48):
-    """口と文が合っている部分だけを残す（別の人の口で読んだときより、ちゃんと合っているか）"""
+    """口と文が合っている部分だけを残す（別の人の口で読んだときより、ちゃんと合っているか）。gain = 口がどれだけ手がかりになっているか"""
     import random, torch, torch.nn.functional as F, kuchipaku as k
     P = [(n, i, j, k.crop(c, i, j)) for n, c in enumerate(clips) for i, j in k.cuts(c["chars"])]; P = [p for p in P if len(p[3]["feats"][0]) >= 10]; P.sort(key=lambda p: len(p[3]["feats"][0])); rnd = random.Random(0); ok = {}
     def loss(items):
@@ -82,14 +82,17 @@ def matched(model, clips, batch=48):
                     if clips[q[0]]["src"] != clips[p[0]]["src"]: break
                     q = rnd.choice(P)
                 x = q[3]["feats"][0].float(); O.append({"feats": [F.interpolate(x.T[None], size=len(p[3]["feats"][0]), mode="linear", align_corners=False)[0].T.contiguous()], "text": p[3]["text"]})
-            for p, u, v in zip(B, a, loss(O)): ok[p[0], p[1], p[2]] = u < v - .15
+            for p, u, v in zip(B, a, loss(O)): ok[p[0], p[1], p[2]] = v - u
     out = []
     for n, c in enumerate(clips):
-        run = None
+        run, G = None, []
+        def put():
+            if run: out.append({**sub(c["feats"], c["chars"][run[0]:run[1]], c["src"]), "gain": sum(G) / len(G), "face": c.get("face", 0)})
         for i, j in k.cuts(c["chars"]) + [(None, None)]:
-            if i is not None and ok.get((n, i, j)): run = [run[0], j] if run and run[1] == i else (out.append(sub(c["feats"], c["chars"][run[0]:run[1]], c["src"])) or [i, j] if run else [i, j])
-            elif run: out.append(sub(c["feats"], c["chars"][run[0]:run[1]], c["src"])); run = None
-    say(f"口と文が合っている部分: {sum(ok.values())}/{len(ok)}"); return out
+            g = ok.get((n, i, j), 0)
+            if g > .15 and run and run[1] == i: run[1] = j; G.append(g)
+            else: put(); run, G = ([i, j], [g]) if g > .15 else (None, [])
+    say(f"口と文が合っている部分: {sum(g > .15 for g in ok.values())}/{len(ok)}"); return out
 
 def pair(code, name, exe, env, *a, each=1):
     """2枚のGPUで手分けして動かす。each = 1枚あたりの数"""
@@ -107,10 +110,10 @@ def main():
         if not r["source"].startswith("http"):
             for f in glob.glob(f"{BASE}/videos/{glob.escape(os.path.splitext(r['file'])[0])}.*"): os.remove(f)
     with open(f"{C}/clips.csv", "w", newline="", encoding="utf-8") as o: w = csv.DictWriter(o, R[0].keys()); w.writeheader(); w.writerows(r for r in R if r["source"].startswith("http"))
-    src, cred = {}, {}
+    src, cred, face = {}, {}, {}
     for f in glob.glob(f"{INPUT}/**/takes.bin", recursive=True):
         with tarfile.open(f) as t: t.extractall(W, filter="data")
-        d = os.path.dirname(f); src.update({r["file"]: r["source"] for r in csv.DictReader(open(f"{d}/takes.csv", encoding="utf-8"))}); cred.update({r["file"]: r for r in csv.DictReader(open(f"{d}/credits.csv", encoding="utf-8"))})
+        d = os.path.dirname(f); T = list(csv.DictReader(open(f"{d}/takes.csv", encoding="utf-8"))); src.update({r["file"]: r["source"] for r in T}); face.update({r["file"]: int(r["face"]) for r in T}); cred.update({r["file"]: r for r in csv.DictReader(open(f"{d}/credits.csv", encoding="utf-8"))})
     say("場面", len(glob.glob(TK + "/*.mp4")), "個 / 動画", len(set(src.values())), "本")
     if os.path.exists(f"{C}/credits.csv"): cred = {**{r["file"]: r for r in csv.DictReader(open(f"{C}/credits.csv", encoding="utf-8"))}, **cred}
     with open(f"{C}/credits.csv", "w", newline="", encoding="utf-8") as o: w = csv.DictWriter(o, list(next(iter(cred.values())).keys())); w.writeheader(); w.writerows(cred.values())
@@ -122,19 +125,19 @@ def main():
     pair(ASR, "asr", f"{V}/bin/python", env, TK); say("文字起こしが終わりました")
     cache = torch.load(f"{BASE}/cache/clips.pt", weights_only=False); names = {r["file"] for r in R if r["source"].startswith("http")}; cache["clips"] = {a: b for a, b in cache["clips"].items() if a[0] in names}; torch.save(cache, f"{BASE}/cache/clips.pt")
     pair(FEAT, "feat", sys.executable, dict(os.environ), TK, cache["framing"], each=2); say("口の特徴が終わりました")
-    json.dump([src, sum(float(r["sec"]) for r in R if r["source"].startswith("http")) / 60], open(f"{W}/src.json", "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump([src, sum(float(r["sec"]) for r in R if r["source"].startswith("http")) / 60, face], open(f"{W}/src.json", "w", encoding="utf-8"), ensure_ascii=False)
     try:                                                    # 学習のしかたは、始める時点でいちばん新しいもの（GitHub）を使う
         sh(f"rm -rf {W}/latest && git clone -q --depth 1 https://github.com/ryumakojima/kuchipaku {W}/latest")
         rd = lambda n: open(f"{W}/latest/colab/{n}", encoding="utf-8").read()
         open(f"{W}/train_run.py", "w", encoding="utf-8").write(rd("long.py").replace("__FILES__", repr({"kuchipaku.py": rd("kuchipaku.py")}), 1)); sh(f"{sys.executable} -u {W}/train_run.py train")
     except Exception as e: say("新しい学習のしかたでは失敗。元のもので学習します:", str(e)[:200]); train(*json.load(open(f"{W}/src.json", encoding="utf-8")))
 
-def train(src, base_min):
+def train(src, base_min, face={}):
     import torch
     sys.path.insert(0, W); import kuchipaku as k
     F = {}
     for f in glob.glob(f"{W}/feat*.pt"): F.update(torch.load(f, weights_only=False))
-    clips = [sub(x, ch, src[f]) for f, x in F.items() if os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]
+    clips = [{**sub(x, ch, src[f]), "face": face.get(f, 0)} for f, x in F.items() if os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]
     mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 25 / 60; say(f"使えそうな文 {len(clips)}個 {mins(clips):.0f}分")
     now = k.load_reader(f"{BASE}/model.pt"); clips = matched(now, clips); say(f"学習に使う {len(clips)}個 {mins(clips):.0f}分 / 動画 {len({c['src'] for c in clips})}本")
     m = k.load_reader(f"{W}/ckpt/reader.pth"); vis = k.load_visual(f"{W}/ckpt/visual.pth"); yt = [c for c in k.prepare(f"{BASE}/videos", f"{BASE}/cache", vis, m, others=k.load_others(f"{BASE}/collect/clips.csv")) if c["src"].startswith("http")]
