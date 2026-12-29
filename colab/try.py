@@ -27,7 +27,7 @@ def err(m, beam=4):
     return out
 C = {"base": {}, "ema": {"ema": .999}, "yt3": {"ema": .999, "yt": 3}, "enc": {"ema": .999, "enc": 1}, "drop": {"ema": .999, "drop": .2}, "lr2": {"ema": .999, "lr": 2e-5}, "lr1e4": {"ema": .999, "lr": 1e-4}, "smooth": {"ema": .999, "smooth": .1}, "yt3enc": {"ema": .999, "yt": 3, "enc": 1}, "presshalf": {"ema": .999, "half": 1}}
 for name in names:
-    if name == "now": m = k.load_reader(f"{B}/model.pt"); say("いま保存されているモデル 損失", vl(m), "誤り", err(m)); continue
+    if name.endswith(".pt"): m = k.load_reader(name); say(name, "損失", vl(m), "誤り", err(m)); del m; torch.cuda.empty_cache(); continue
     c = C[name]; random.seed(0); torch.manual_seed(0); m = k.load_reader(f"{W}/ckpt/reader.pth"); lr = c.get("lr", 5e-5); k.SMOOTH = c.get("smooth", 0.0)
     if name == names[0] and not os.path.exists(f"{W}/try0"): say("元モデル 損失", vl(m), "誤り", err(m)); open(f"{W}/try0", "w").close()
     for q in m.modules():
