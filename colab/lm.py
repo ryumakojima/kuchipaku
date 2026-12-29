@@ -19,16 +19,14 @@ def main():
             for p in k.pieces(c): out.append({**p, "past": past[-60:]}); past += p["text"]
         return out
     val = {"YouTubeの人": chain(k.split(yt)[1]), "会見の人": random.Random(0).sample(P := chain([c for c in press if far(c["src"])]), min(120, len(P)))}; m = k.load_reader(f"{B}/model.pt").eval(); say({g: len(x) for g, x in val.items()})
-    R = {}
+    Q = Quick(k, m, [c["text"] for c in yt + press]); say("文字の種類", len(Q.ids)); R = {}
     for g, x in val.items():
         R[g] = []
         for i, c in enumerate(x):
-            t = k.read(m, c["feats"][0], beam=N, n=N) or [""]
-            with torch.no_grad(): L = [-k.loss_of(m, [{"feats": c["feats"][:1], "text": h}], False).item() * (len(k.tok.encode(k.spell(h))) + 1) if h else -99 for h in t]
-            R[g].append({"ref": c["text"], "past": c["past"], "c": t, "lip": L, "lm": {}})
+            q = Q.read(c["feats"][0], N); R[g].append({"ref": c["text"], "past": c["past"], "c": list(q), "lip": list(q.values()), "lm": {}})
             if i % 40 == 0: say("候補", g, i)
         n = sum(len(r["ref"]) for r in R[g]); say(f"{g}: そのまま {100 * sum(k.cer(r['ref'], r['c'][0]) for r in R[g]) / n:.1f}% / 候補の中の最良 {100 * sum(min(k.cer(r['ref'], h) for h in r['c']) for r in R[g]) / n:.1f}%")
-    json.dump(R, open(f"{OUT}/cands.json", "w"), ensure_ascii=False); del m; report(R, "口だけ", None, k)
+    json.dump(R, open(f"{OUT}/cands.json", "w"), ensure_ascii=False); del m, Q; report(R, "口だけ", None, k)
     from transformers import AutoModelForCausalLM, AutoTokenizer
     for name in LMS:
         try:
@@ -43,6 +41,47 @@ def main():
             say(f"== {name} {size:.0f}M 1文{(time.time() - t0) / cnt:.2f}秒"); report(R, "文脈なし", "n", k); report(R, "文脈あり", "y", k); del lm
         except Exception as e: say(name, "だめ:", str(e)[:200])
     say("全部おわり")
+
+class Quick:
+    """途中の計算を使い回す、速い読み取り。候補と、その確からしさ（対数）を返す"""
+    def __init__(s, k, m, texts):
+        import torch
+        s.k, s.m = k, m.eval(); s.ids = torch.tensor(sorted({t for x in texts for t in k.tok.encode(k.spell(x))} | {k.EOT})); g = m.generator.proj; s.W, s.b = g.weight[s.ids].detach(), g.bias[s.ids].detach(); s.eot = s.ids.tolist().index(k.EOT)
+    def att(s, a, q, K, V):
+        import torch
+        B = q.shape[0]; z = torch.nn.functional.scaled_dot_product_attention(a.linears[0](q).view(B, 1, a.h, a.d_k).transpose(1, 2), K, V); return a.linears[3](z.transpose(1, 2).reshape(B, 1, -1))
+    def step(s, t, i):
+        """最後の1文字 t (B,) を足したときの、次の文字の確率"""
+        x = s.m.tgt_embed[0](t[:, None]) + s.m.tgt_embed[1].pe[:, i:i + 1]; B = len(t)
+        for n, l in enumerate(s.m.decoder.layers):
+            import torch
+            q = l.sublayer[0].norm(x); a = l.self_attn; K, V = (a.linears[j](q).view(B, 1, a.h, a.d_k).transpose(1, 2) for j in (1, 2)); s.C[n] = (K, V) if s.C[n] is None else (torch.cat([s.C[n][0], K], 2), torch.cat([s.C[n][1], V], 2)); x = x + s.att(a, q, *s.C[n])
+            x = x + s.att(l.src_attn, l.sublayer[1].norm(x), *(y.expand(B, -1, -1, -1) for y in s.X[n])); x = l.sublayer[2](x, l.feed_forward)
+        return s.m.decoder.norm(x)[:, 0]
+    def begin(s, feats):
+        import torch
+        f = feats.float()[None]; e, _ = s.m.encode(f, torch.ones(1, 1, f.shape[1], dtype=torch.long)); s.X = []; s.C = [None] * len(s.m.decoder.layers)
+        for l in s.m.decoder.layers: a = l.src_attn; s.X.append(tuple(a.linears[j](e).view(1, -1, a.h, a.d_k).transpose(1, 2) for j in (1, 2)))
+        for i, t in enumerate(s.k.PROMPT): h = s.step(torch.tensor([t]), i)
+        return h
+    def read(s, feats, N):
+        import re, torch
+        with torch.no_grad():
+            h = s.begin(feats); S, P, F = [[]], torch.zeros(1), []; top = 20 + 20 * len(feats) // 25
+            for i in range(top):
+                L = P[:, None] + (h @ s.W.T + s.b).log_softmax(-1); lp = (6 + i) / 6; v, j = L.flatten().topk(min(2 * N, L.numel())); keep = []
+                for a, b in zip(v.tolist(), j.tolist()):
+                    q, w = divmod(b, L.shape[1])
+                    if w == s.eot: F.append((a / lp, a, S[q]))
+                    elif len(keep) < N: keep.append((q, w, a))
+                F = sorted(F, key=lambda x: -x[0])[:N]
+                if len(F) >= N and keep[0][2] / lp < F[-1][0]: break
+                o = torch.tensor([q for q, _, _ in keep]); s.C = [(K[o], V[o]) for K, V in s.C]; S = [S[q] + [int(s.ids[w])] for q, w, _ in keep]; P = torch.tensor([a for _, _, a in keep]); h = s.step(s.ids[[w for _, w, _ in keep]], len(s.k.PROMPT) + i)
+        out = {}
+        for _, a, x in F or [(0, float(P[0]), S[0])]:
+            t = re.sub(r"[\s\ufffd]+", "", s.k.tok.decode(x, skip_special_tokens=True))
+            if t and t not in out: out[t] = a
+        return out or {"": -99.}
 
 def report(R, title, key, k):
     """混ぜる強さは、半分の文で決めて、もう半分で測る"""
