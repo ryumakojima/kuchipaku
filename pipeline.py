@@ -138,11 +138,11 @@ def lab(s, key="lab"):
 def push_extra(s):
     """YouTube以外の動画（colab/kaggle.py）で学習する。終わったら、ふだんの流れに戻る"""
     C = ROOT / "colab"
-    long = s["extra"] in ("n", "e", "v")                     # n = 切り出し（takes）の結果を使う学習、e = 顔の切り出し、v = e を使って目（VTP）から学習し直し。それ以外は kaggle.py
+    long = s["extra"] in ("n", "e", "v", "w")                     # n = 切り出し（takes）の結果を使う学習、e = 顔の切り出し、v = e を使って目（VTP）から学習し直し。それ以外は kaggle.py
     use = ("kuchipaku.py",) if s["extra"] == "n" else ("kuchipaku.py", "long.py", "vis.py") if long else ("collect.py", "kuchipaku.py", "titles.json", "more.py", "pick.py")
-    code = (C / {"n": "long.py", "e": "vis.py", "v": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1).replace("__STAGE__", s["extra"], 1)
+    code = (C / {"n": "long.py", "e": "vis.py", "v": "vis.py", "w": "vis.py"}.get(s["extra"], "kaggle.py")).read_text(encoding="utf-8").replace("__FILES__", repr({n: (C / n).read_text(encoding="utf-8") for n in use}), 1).replace("__STAGE__", s["extra"], 1)
     src = source(s)
-    if long: src["kernel_sources"] = src["kernel_sources"] + ([f"{USER}/kuchipaku-e", f"{USER}/kuchipaku-n"] if s["extra"] == "v" else [f"{USER}/kuchipaku-t{i}" for i in s["sources"]])
+    if long: src["kernel_sources"] = src["kernel_sources"] + ([f"{USER}/kuchipaku-e", f"{USER}/kuchipaku-n"] if s["extra"] in ("v", "w") else [f"{USER}/kuchipaku-t{i}" for i in s["sources"]])
     with tempfile.TemporaryDirectory() as d:
         Path(d, "run.py").write_text(code, encoding="utf-8")
         Path(d, "kernel-metadata.json").write_text(json.dumps({

@@ -1,8 +1,9 @@
 """口の形を数字に変える「目」（VTP）から、日本語の口で学習し直す（KaggleのGPU 2枚。Colabでも動く）
 takes（切り出した場面）→ 文字起こし → 顔を160pxに切る → 目と読み取り部分を一緒に学習 → いまのモデルと比べる"""
 import csv, glob, hashlib, json, math, os, random, shutil, subprocess, sys, tarfile, time
-STAGE = "__STAGE__"      # e = 文字起こしと顔の切り出しだけ（結果は crops.bin）、v = 学習だけ
+STAGE = "__STAGE__"      # e = 文字起こしと顔の切り出しだけ（結果は crops.bin）、v = 目と読み取り部分をまとめて学習、w = 文を書く部分（decoder）は固定して、目だけ／目と目のすぐ後ろだけを学習（GPU 1枚ずつ同時に）
 FILES = __FILES__
+if STAGE == "w": os.environ.setdefault("MIN", "170"); os.environ.setdefault("EVERY", "20")
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True"); os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); OUT = os.environ.setdefault("OUT", "/kaggle/working"); INPUT = os.environ.setdefault("INPUT", "/kaggle/input"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr")
 BASE, TK, CR = f"{W}/data", f"{W}/takes", f"{W}/crops"; T0 = float(os.environ.setdefault("VIS_T0", str(time.time())))
@@ -100,20 +101,25 @@ def epoch(tr, ok, rnd, cap=90):
         use[x["src"]] = use.get(x["src"], 0) + len(x["feats"][0]) / 25; now.append(x)
     return [p for x in now for p in k.moving(x) if ok(p)]
 
+def put(vis, m, Z, A=None, q=1.):
+    """学習した重み Z を入れる。A（元の重み）があれば、q の割合で混ぜる"""
+    import torch
+    P = {**{"vis." + a: p for a, p in vis.named_parameters()}, **{"m." + a: p for a, p in m.named_parameters()}}
+    with torch.no_grad(): [P[a].copy_(z.to(P[a]) if A is None else (A[a] * (1 - q) + z.float() * q).to(P[a])) for a, z in Z.items()]
+
 def loop(rank, n, port):
     """目と読み取り部分を一緒に学習する（GPU 1枚につき1つ動く）"""
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(rank); os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port))
-    import torch, torch.distributed as D, torch.nn as nn, kuchipaku as k, longlib as L
-    cuda = torch.cuda.is_available(); dev = "cuda" if cuda else "cpu"; torch.manual_seed(0)
+    os.environ["CUDA_VISIBLE_DEVICES"] = os.environ.get("GPU") or str(rank); os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port))
+    import gc, torch, torch.distributed as D, torch.nn as nn, kuchipaku as k, longlib as L
+    cuda = torch.cuda.is_available(); dev = "cuda" if cuda else "cpu"; torch.manual_seed(0); TAG, PARTS = os.environ.get("TAG", ""), os.environ.get("PARTS", "ved"); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", TAG, *a, flush=True)
     if n > 1: D.init_process_group("nccl" if cuda else "gloo", rank=rank, world_size=n)
     tr, G, text = torch.load(f"{W}/clips_v.pt", weights_only=False); ok = lambda p: p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])
     vis = k.load_visual(f"{W}/vis0.pth"); m = k.load_reader(f"{BASE}/model.pt")
-    for q in (m.tgt_embed, m.generator):
+    for q in (m.tgt_embed, m.generator, *([] if "d" in PARTS else [m.decoder]), *([] if "e" in PARTS else [m.encoder, m.src_embed] if hasattr(m, "src_embed") else [m.encoder])):
         for p in q.parameters(): p.requires_grad_(False)
-    if os.path.exists(f"{W}/last_v.pt"):                                     # 途中で止まったときの続き
-        Z = torch.load(f"{W}/last_v.pt", weights_only=False); q_ = list(vis.parameters()) + [p for p in m.parameters() if p.requires_grad]
-        with torch.no_grad(): [p.copy_(z.to(p)) for p, z in zip(q_, Z)]
-    net = build()(vis, m); ps = [p for p in net.parameters() if p.requires_grad]; de = {id(p) for p in m.decoder.parameters()}; vi = {id(p) for p in vis.parameters()}
+    if os.path.exists(f"{W}/last_v.pt{TAG}"):                                     # 途中で止まったときの続き
+        Z = torch.load(f"{W}/last_v.pt{TAG}", weights_only=False); put(vis, m, Z)
+    net = build()(vis, m); ps = [p for p in net.parameters() if p.requires_grad]; names = [a for a, p in net.named_parameters() if p.requires_grad]; now_ = lambda: {a: p.detach().half().cpu() for a, p in zip(names, ps)}; de = {id(p) for p in m.decoder.parameters()}; vi = {id(p) for p in vis.parameters()}
     base = (5e-5, 2e-5, 1e-5); opt = torch.optim.AdamW([{"params": [p for p in ps if id(p) in vi]}, {"params": [p for p in ps if id(p) not in vi and id(p) not in de]}, {"params": [p for p in ps if id(p) in de]}], lr=1e-5, weight_decay=.01)
     def mode():
         net.train()
@@ -123,7 +129,8 @@ def loop(rank, n, port):
     while cuda:                                                             # GPUに載る量を、先に試して決める
         try:
             hold = torch.empty(int(3.6 * 2**30), dtype=torch.uint8, device=dev); t = size // 5; mode(); l = net(torch.zeros(5, t, 96, 96, 3, dtype=torch.uint8, device=dev), torch.full((5,), t, device=dev), labels(["あ" * 20] * 5, dev)); l.backward(); break
-        except torch.cuda.OutOfMemoryError: size = int(size * .8); l = hold = None; net.zero_grad(set_to_none=True); torch.cuda.empty_cache()
+        except torch.cuda.OutOfMemoryError: size = int(size * .8)
+        l = hold = None; net.zero_grad(set_to_none=True); gc.collect(); torch.cuda.empty_cache(); assert size > 60, "GPUに載りません"      # 例外の外で片づけないと、メモリが返ってこない
     if cuda: l = hold = None; net.zero_grad(set_to_none=True); torch.cuda.empty_cache()
     run = nn.parallel.DistributedDataParallel(net, device_ids=[0] if cuda else None) if n > 1 else net; sc = torch.amp.GradScaler("cuda", enabled=cuda, init_scale=2.**12); avg = [p.detach().clone() for p in ps]
     def swap():
@@ -146,9 +153,9 @@ def loop(rank, n, port):
     size = int(size * .92); best = 9e9
     if rank == 0:
         say("1回に載せる量", size, "コマ × GPU", n)
-        open(f"{W}/size", "w").write(str(size)); v = losses(); best = L.total(v); say("はじめ", v)
-        if os.path.exists(f"{W}/best_v.txt"): best = float(open(f"{W}/best_v.txt").read())
-        else: torch.save([p.detach().half().cpu() for p in ps], f"{W}/best_v.pt")
+        open(f"{W}/size{TAG}", "w").write(str(size)); v = losses(); best = L.total(v); say("はじめ", v)
+        if os.path.exists(f"{W}/best_v.txt{TAG}"): best = float(open(f"{W}/best_v.txt{TAG}").read())
+        else: torch.save(now_(), f"{W}/best_v.pt{TAG}")
     t0 = time.time(); it = ep = 0; last = t0; go = 1; tot = cnt = 0; bad = 0
     while go:
         rnd = random.Random(ep); random.seed(ep); B = k.pack([p for p in epoch(tr, ok, rnd) if len(p["feats"][0]) <= size], size, 24); B = B[:len(B) // n * n][rank::n]; random.seed(ep * 7 + rank); ep += 1
@@ -162,8 +169,8 @@ def loop(rank, n, port):
             if it % 10 == 0 and both(time.time() - last > EVERY * 60 or d >= 1):
                 if rank == 0:
                     swap(); v = losses(); s = L.total(v); bad = 0 if s < best else bad + 1
-                    open(f"{W}/moved", "w").write(str(it)); H = [p.detach().half().cpu() for p in ps]; torch.save(H, f"{W}/last_v.pt")
-                    if s < best: best = s; torch.save(H, f"{W}/best_v.pt"); open(f"{W}/best_v.txt", "w").write(str(s))
+                    open(f"{W}/moved{TAG}", "w").write(str(it)); H = now_(); torch.save(H, f"{W}/last_v.pt{TAG}")
+                    if s < best: best = s; torch.save(H, f"{W}/best_v.pt{TAG}"); open(f"{W}/best_v.txt{TAG}", "w").write(str(s))
                     swap(); say(f"{it}回 {ep}周目 学習 {tot / cnt:.3f} 確認 {v}", "← 最良" if not bad else "", f"{torch.cuda.max_memory_reserved() / 2**30:.1f}GB" if cuda else "")
                 tot = cnt = 0; last = time.time(); mode(); go = both(d < 1 and bad < 5)
                 if not go: break
@@ -219,29 +226,37 @@ def train():
     text = {a: "|".join(b) for a, b in text.items()}; mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 1500
     tr, G = k.groups_of(yt + P); G = {g: [p for p in ps if p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])] for g, ps in G.items()}; say(f"YouTube {mins(yt):.0f}分 / 会見など {mins(P):.0f}分 / 学習 {mins(tr):.0f}分 / 確認", {g: len(x) for g, x in G.items()}); assert mins(yt) > float(os.environ.get("NEED", 5)), "YouTubeの文がありません"
     torch.save([tr, G, text], f"{W}/clips_v.pt"); n = max(1, torch.cuda.device_count()); os.environ["PYTHONUNBUFFERED"] = "1"
-    open(f"{W}/vis_run.py", "w", encoding="utf-8").write(open(f"{W}/vis.py", encoding="utf-8").read().replace("__FILES__", "{}", 1)); left, fr_ = MIN, FR; t0 = time.time()
-    for turn in range(5):                                                  # メモリが足りずに止まったら、1回に載せる量を減らして続きから
-        run = [subprocess.Popen([sys.executable, "-u", f"{W}/vis_run.py", "loop", str(i), str(n)], env={**os.environ, "FR": str(fr_), "MIN": str(left), "PORT": str(29511 + turn)}) for i in range(n)]
-        while any(p.poll() is None for p in run):                          # 片方が止まったら、もう片方も止める
-            if any(p.poll() for p in run): [p.kill() for p in run if p.poll() is None]
-            time.sleep(3)
-        if all(p.returncode == 0 for p in run): break
-        used = (time.time() - t0) / 60; left = MIN - used; now = int(open(f"{W}/size").read()) if os.path.exists(f"{W}/size") else fr_; fr_ = int(now * .75); say("学習が止まりました。1回に載せる量を減らして、続きから", fr_, f"残り{left:.0f}分")
-        if left < MIN * .07: break
-    assert os.path.exists(f"{W}/moved"), "目の学習が進みませんでした"
+    open(f"{W}/vis_run.py", "w", encoding="utf-8").write(open(f"{W}/vis.py", encoding="utf-8").read().replace("__FILES__", "{}", 1))
+    def go(tag, parts, gpus, port):                                        # メモリが足りずに止まったら、1回に載せる量を減らして続きから
+        left, fr_, t0, n = MIN, FR, time.time(), len(gpus)
+        for turn in range(5):
+            run = [subprocess.Popen([sys.executable, "-u", f"{W}/vis_run.py", "loop", str(i), str(n)], env={**os.environ, "FR": str(fr_), "MIN": str(left), "PORT": str(port + turn), "TAG": tag, "PARTS": parts, "GPU": str(gpus[i])}) for i in range(n)]
+            while any(p.poll() is None for p in run):                      # 片方が止まったら、もう片方も止める
+                if any(p.poll() for p in run): [p.kill() for p in run if p.poll() is None]
+                time.sleep(3)
+            if all(p.returncode == 0 for p in run): break
+            left = MIN - (time.time() - t0) / 60; now = int(open(f"{W}/size{tag}").read()) if os.path.exists(f"{W}/size{tag}") else fr_; fr_ = int(now * .75); say(tag, "学習が止まりました。1回に載せる量を減らして、続きから", fr_, f"残り{left:.0f}分")
+            if left < MIN * .07: break
+    import threading
+    RUN = [("目だけ", "v", [0], 29511), ("目とすぐ後ろ", "ve", [n - 1], 29531)] if STAGE == "w" else [("", "ved", list(range(n)), 29511)]
+    if STAGE == "w" and n == 1: [go(*x) for x in RUN]
+    else: T = [threading.Thread(target=go, args=x) for x in RUN]; [t.start() for t in T]; [t.join() for t in T]
+    tags = [x[0] for x in RUN if os.path.exists(f"{W}/moved{x[0]}")]; assert tags, "目の学習が進みませんでした"
     # ---- いまのモデルと比べる。間をとった重みも試す
-    def pick(vis, m): return [p for p in list(vis.parameters()) + [q for a, q in m.named_parameters() if not a.startswith(("tgt_embed", "generator"))]]
     fr = {g: [frames(p["file"], int(p["feats"][0][0]), int(p["feats"][0][-1]) + 1) for p in ps] for g, ps in G.items()}
-    vis, m = k.load_visual(f"{W}/vis0.pth"), k.load_reader(f"{BASE}/model.pt"); ps = pick(vis, m); A = [p.detach().float().cpu().clone() for p in ps]; Z = torch.load(f"{W}/best_v.pt", weights_only=False); assert len(A) == len(Z) and all(a.shape == z.shape for a, z in zip(A, Z))
+    vis, m = k.load_visual(f"{W}/vis0.pth"), k.load_reader(f"{BASE}/model.pt"); A = {**{"vis." + a: p.detach().float().cpu().clone() for a, p in vis.named_parameters()}, **{"m." + a: p.detach().float().cpu().clone() for a, p in m.named_parameters()}}
     def test(): vis.eval(); return {g: [{"feats": [k.features(vis, x).half()], "text": p["text"], "src": p["src"]} for x, p in zip(fr[g], G[g])] for g in G}
-    C = test(); old = {g: round(k.score(m, c), 1) for g, c in C.items()}; v0 = L.losses(m, C); say("いまのモデル", v0, old); best = (L.total(v0), 0)
-    for q in (.5, .75, 1):
-        with torch.no_grad(): [p.copy_(a * (1 - q) + z.float() * q) for p, a, z in zip(ps, A, Z)]
-        v = L.losses(m, test()); say(f"新しい重み {q:.2f}", v)
-        if L.total(v) < best[0]: best = (L.total(v), q)
-    with torch.no_grad(): [p.copy_(a * (1 - best[1]) + z.float() * best[1]) for p, a, z in zip(ps, A, Z)]
+    C = test(); old = {g: round(k.score(m, c), 1) for g, c in C.items()}; v0 = L.losses(m, C); say("いまのモデル", v0, old); best = (L.total(v0), 0, None)
+    for f in dict.fromkeys(f"{x}_v.pt{t}" for t in tags for x in ("best", "last")):
+        Z = torch.load(f"{W}/{f}", weights_only=False)
+        if all(torch.equal(A[a].half(), z) for a, z in list(Z.items())[:40]): continue      # 学習前のまま
+        for q in (.25, .5, .75, 1):
+            put(vis, m, Z, A, q); C = test(); v = L.losses(m, C); say(f"新しい重み {f} {q:.2f}", v, {g: round(k.score(m, c), 1) for g, c in C.items()} if q in (.5, 1) else "")
+            if L.total(v) < best[0]: best = (L.total(v), q, f)
+        put(vis, m, {a: A[a] for a in Z})
+    if best[2]: put(vis, m, torch.load(f"{W}/{best[2]}", weights_only=False), A, best[1])
     C = test(); a = {g: k.score(m, c) for g, c in C.items()}; say("結果", best, a)
-    t = "文字誤り率  " + "、".join(f"{g}: {old[g]:.1f}% → {a[g]:.1f}%" for g in G) + f"（目から学習し直し。混ぜ方 {best[1]}）\n"
+    t = "文字誤り率  " + "、".join(f"{g}: {old[g]:.1f}% → {a[g]:.1f}%" for g in G) + f"（目から学習し直し。{best[2]} 混ぜ方 {best[1]}）\n"
     for c in [c for g in C.values() for c in g[:8]]: t += f"\n正解: {c['text']}\n読み: {(k.read(m, c['feats'][0], n=1) or ['(なし)'])[0]}\n"
     open(f"{BASE}/model.pt.txt", "w", encoding="utf-8").write(t); print(t, flush=True); half = lambda s: {n: p.detach().half().cpu() if p.is_floating_point() else p.cpu() for n, p in s.items()}
     torch.save({"state_dict": half(m.state_dict()), "framing": k.FRAMING}, f"{BASE}/model.pt"); torch.save({"state_dict": {"face_encoder." + n: p for n, p in half(vis.state_dict()).items()}}, f"{BASE}/visual.pth")
