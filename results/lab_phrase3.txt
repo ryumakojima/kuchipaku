@@ -36,3 +36,4 @@
 {"stream_name":"stdout","time":115.09178588,"data":"[2分]    別の人8本 .85/0 合い�
 {"stream_name":"stdout","time":115.404669994,"data":"[2分]    別の人8本 .85/0 合い�
 [10分] 出やすさ 103
+{"stream_name":"stdout","time":4955.844785391,"data":"[83分] �
