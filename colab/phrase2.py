@@ -25,17 +25,21 @@ def main():
             for j, i in enumerate(b): out[i] = sum(float(p[j, q, at[t]]) for q, t in enumerate(I[i]))
         return out
     z = cutup(tr); some = [c["feats"][0].float() for c in rnd.sample(z, min(40, len(z)))]; mid = torch.cat(some).mean(0); usual = [k.clean(t) for t in USUAL.split()]
-    def short(c):                                           # 単語の切れ目で、4〜8文字だけを切り出す
+    def short(c):                                           # 会見の人: 単語の切れ目で、4〜8文字だけを切り出す
         ch = c.get("chars") or []; h = [i for i, x in enumerate(ch) if x[3]] + [len(ch)]; ok = [(i, j) for i in h for j in h if 4 <= j - i <= 8]; ok = [q for q in ok if len(k.crop(c, *q)["feats"][0]) >= 12]; return k.crop(c, *rnd.choice(ok)) if ok else None
-    G = {"短い文（4〜8文字）": [p for c in va for p in [short(c), short(c)] if p][:MORE], "ふつうの文": cutup(va)[:MORE]}
+    def head(c):                                            # YouTubeの人: 1文字ごとの時刻がないので、文のはじめの5〜8文字を、長さの割合で切り出す
+        n = rnd.randint(5, 8); f = c["feats"][0]; return c if len(c["text"]) <= 9 else {**c, "text": c["text"][:n], "feats": [f[:round(len(f) * n / len(c["text"])) + 3]]}
+    Z = [c for c in press if far(c["src"])]; G = {"短い文・YouTubeの人": [head(c) for c in cutup(va)[:MORE]], "短い文・会見の人": [p for c in rnd.sample(Z, min(len(Z), MORE)) if (p := short(c))][:MORE // 2], "ふつうの文・YouTubeの人": cutup(va)[:MORE]}
     for g, x in G.items():
-        T = list(dict.fromkeys([c["text"] for c in x] + usual)); T = [t for t in T if all(i in at for i in k.tok.encode(k.spell(t)))]; idx = {t: i for i, t in enumerate(T)}; x = [c for c in x if c["text"] in idx]; n = len(x); own = torch.tensor([[c["text"] == t for t in T] for c in x]); deco = torch.tensor([t in usual for t in T])
+        T = list(dict.fromkeys([c["text"] for c in x] + usual)); T = [t for t in T if all(i in at for i in k.tok.encode(k.spell(t)))]; idx = {t: i for i, t in enumerate(T)}; x = [c for c in x if c["text"] in idx]; n = len(x)
+        if not n: say(g, "なし"); continue
+        own = torch.tensor([[c["text"] == t for t in T] for c in x]); deco = torch.tensor([t in usual for t in T])
         P = {"引かない": torch.zeros(len(T)), "動かない口": torch.tensor(lips(mid.expand(40, -1), T))}; A = torch.tensor([lips(f, T) for f in some[:8]]); P["別の人3本"], P["別の人8本"] = A[:3].mean(0), A.mean(0); S, free = [], []; say(g, n, "一覧", len(T))
         for i, c in enumerate(x):
             f = Q.read(c["feats"][0], 6); free.append((max(f.values()), next(iter(f)))); S.append(lips(c["feats"][0], T))
             if i % 20 == 0: say(g, i)
         S = torch.tensor(S); P["ほかの全部"] = (S * ~own).sum(0) / (~own).sum(0); size = torch.tensor([float(len(t)) for t in T]); ref = [idx[c["text"]] for c in x]; grid = [(a, b) for a in (0, .3, .5, .6, .7, .85, 1) for b in (0, .5, 1, 1.5, 2, 3)]; fs = torch.tensor([q for q, _ in free]); fl = torch.tensor([float(len(q)) for _, q in free])
-        json.dump({"texts": T, "refs": [c["text"] for c in x], "s": S.tolist(), "free": free, "p": {q: v.tolist() for q, v in P.items()}, "frames": [len(c["feats"][0]) for c in x]}, open(f"{OUT}/phrase_{'short' if '短' in g else 'full'}.json", "w"), ensure_ascii=False)
+        json.dump({"texts": T, "refs": [c["text"] for c in x], "s": S.tolist(), "free": free, "p": {q: v.tolist() for q, v in P.items()}, "frames": [len(c["feats"][0]) for c in x]}, open(f"{OUT}/phrase_{len(g)}.json", "w"), ensure_ascii=False)
         say(f"{g} 自由に読んだとき: 誤り {100 * sum(k.cer(c['text'], q) for c, (_, q) in zip(x, free)) / sum(len(c['text']) for c in x):.1f}% / まるごと正解 {100 * sum(c['text'] == q for c, (_, q) in zip(x, free)) / n:.0f}%")
         for name, p in P.items():
             for K in (30, 100):
@@ -48,6 +52,7 @@ def main():
                     return out
                 res = {w: run(w, True) for w in (grid if name != "引かない" else [w for w in grid if w[0] == 0])}; best = [max(res, key=lambda w: sum(o[1] for o in res[w] if o[0] % 2 == h)) for h in (0, 1)]; z = [o for h in (0, 1) for o in res[best[h]] if o[0] % 2 != h]
                 say(f"{g} {name} 一覧{K}: 1番目 {100 * sum(o[1] for o in z) / len(z):.0f}% 3番目まで {100 * sum(o[2] for o in z) / len(z):.0f}% 強さ {best}")
+                if K == 100: say("     文字数ごとの当たり: " + "  ".join(f"{a}〜{b - 1}字 {100 * sum(o[1] for o in y) / len(y):.0f}%（{len(y) // 6}文）" for a, b in ((1, 6), (6, 8), (8, 11), (11, 30)) if (y := [o for o in z if a <= size[ref[o[0]]] < b])))
                 if K == 30:                                 # 一覧にない文を話したときに、まちがって一覧から選ぶ割合を5%・10%にそろえて、一覧の文を当てる割合を見る
                     w = best[0]; a, b = res[w], run(w, False)
                     for q, what in ((3, "自由との差"), (7, "自由との差/文字"), (4, "合い具合"), (5, "合い具合/文字"), (6, "2番目との差")):
