@@ -5,7 +5,9 @@ from google.colab import userdata, runtime
 G, W = "https://github.com/ryumakojima/kuchipaku", "/tmp/kuchi"; os.makedirs(W, exist_ok=True); LOG = f"{W}/log.txt"
 busy = lambda: subprocess.run(["pgrep", "-f", f"{W}/go.py"], capture_output=True).returncode == 0
 JOB = globals().get("JOB", {})                     # 例: JOB = {"TITLES": "titles2.json", "MERGE": "ryumakojima/kuchipaku-k", "CUT_HOURS": "2.8"}
-if not busy():                                     # もう動いているときは、様子を見るだけ
+if JOB.get("SH"):                                  # 短い仕事を1つだけ動かす（例: back.sh）
+    subprocess.run(f"git -C {W}/repo pull -q", shell=True); print(subprocess.run(["bash", f"{W}/repo/colab/{JOB['SH']}"], env={**os.environ, "KAGGLE_API_TOKEN": userdata.get("KAGGLE_API_TOKEN")}, capture_output=True, text=True).stdout)
+elif not busy():                                   # もう動いているときは、様子を見るだけ
     subprocess.run(f"cd {W} && rm -rf data in inbox shard* work* config*.json; [ -f log.txt ] && mv log.txt log_$(date +%H%M).txt", shell=True)      # 前の仕事の残りを片付ける（自分の動画 mine_* は残す）
     subprocess.run(f"rm -rf {W}/repo && git clone -q --depth 1 {G} {W}/repo", shell=True, check=True)
     if JOB.get("LONG"): subprocess.run(f"cp {W}/repo/colab/now.py {W}/go.py", shell=True, check=True)      # 長い場面で学習する
