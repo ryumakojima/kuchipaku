@@ -132,20 +132,71 @@ def main():
         open(f"{W}/train_run.py", "w", encoding="utf-8").write(rd("long.py").replace("__FILES__", repr({"kuchipaku.py": rd("kuchipaku.py")}), 1)); sh(f"{sys.executable} -u {W}/train_run.py train")
     except Exception as e: say("新しい学習のしかたでは失敗。元のもので学習します:", str(e)[:200]); train(*json.load(open(f"{W}/src.json", encoding="utf-8")))
 
+def fit(path, data, groups, minutes, lr=5e-5, ema=.999, cap=None, name=""):
+    """data で学習し、確認用の損失が一番小さかった重みを {名前: 重み} で返す。cap = 1周で会見1本から使う秒数（1人に偏らせない）"""
+    import random, torch, kuchipaku as k
+    random.seed(0); torch.manual_seed(0); m = k.load_reader(path)
+    for q in (m.tgt_embed, m.generator):
+        for p in q.parameters(): p.requires_grad_(False)
+    ps = [p for p in m.parameters() if p.requires_grad]; de = {id(p) for p in m.decoder.parameters()}
+    opt = torch.optim.AdamW([{"params": [p for p in ps if id(p) not in de]}, {"params": [p for p in ps if id(p) in de]}], lr=lr, weight_decay=.01); sc = torch.amp.GradScaler("cuda", enabled=k.DEV == "cuda"); avg = [p.detach().clone() for p in ps]
+    t0 = time.time(); it = ep = bad = 0; best = (9e9, None); done = lambda: (time.time() - t0) / 60 / minutes; warm = 200 if minutes > 5 else 20
+    def swap():
+        for i, p in enumerate(ps): p.data, avg[i] = avg[i], p.data
+    while done() < 1 and bad < 6:
+        m.train(); tot = n = 0; use, now = {}, []
+        for x in random.sample(data, len(data)):
+            if cap and not x["src"].startswith("http"):
+                if use.get(x["src"], 0) > cap: continue
+                use[x["src"]] = use.get(x["src"], 0) + len(x["feats"][0]) / 25
+            now.append(x)
+        for b in k.pack([p for x in now for p in k.moving(x)]):
+            f = min(1, (it + 1) / warm) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02); it += 1
+            for g, q in zip(opt.param_groups, (1, .4)): g["lr"] = lr * f * q
+            l = k.loss_of(m, b, True); opt.zero_grad(set_to_none=True); sc.scale(l).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); tot += l.item() * len(b); n += len(b)
+            torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(ema, (it + 1) / (it + 10)))
+            if done() >= 1: break
+        ep += 1; swap(); v = losses(m, groups); s = total(v); good = s < best[0]; bad = 0 if good else bad + 1
+        if good: best = (s, {a: p.detach().half().cpu().clone() for a, p in m.named_parameters() if p.requires_grad})
+        swap(); say(f"  {name} {ep}周目 学習 {tot / n:.3f} 確認 {v}", "← 最良" if good else "")
+    del m, opt, avg, ps; torch.cuda.empty_cache(); return best[1]
+
+def losses(m, groups):
+    import torch, kuchipaku as k
+    m.eval()
+    with torch.no_grad(): return [round(sum(k.loss_of(m, b, False).item() * len(b) for b in k.pack(x, shuffle=False)) / len(x), 4) for x in groups.values()]
+
+def total(v): return v[0] + .3 * sum(v[1:])      # 普段の話し方（YouTubeの人）を重く見る
+
 def train(src, base_min, face={}):
+    """会見などで学習したモデルと、YouTubeだけで学習したモデルを混ぜる。割合は、学習に使っていない人で一番よいものにする"""
     import torch
     sys.path.insert(0, W); import kuchipaku as k
     F = {}
     for f in glob.glob(f"{W}/feat*.pt"): F.update(torch.load(f, weights_only=False))
-    clips = [{**sub(x, ch, src[f]), "face": face.get(f, 0)} for f, x in F.items() if os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]
+    clips = [{**sub(x, ch, src[f]), "face": face.get(f, 0)} for f, x in F.items() if os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]; del F
     mins = lambda cs: sum(len(c["feats"][0]) for c in cs) / 25 / 60; say(f"使えそうな文 {len(clips)}個 {mins(clips):.0f}分")
-    now = k.load_reader(f"{BASE}/model.pt"); clips = matched(now, clips); say(f"学習に使う {len(clips)}個 {mins(clips):.0f}分 / 動画 {len({c['src'] for c in clips})}本")
-    m = k.load_reader(f"{W}/ckpt/reader.pth"); vis = k.load_visual(f"{W}/ckpt/visual.pth"); yt = [c for c in k.prepare(f"{BASE}/videos", f"{BASE}/cache", vis, m, others=k.load_others(f"{BASE}/collect/clips.csv")) if c["src"].startswith("http")]
-    old = {g: round(k.score(now, x), 1) for g, x in k.groups_of(yt + clips)[1].items()}; say("いまページにあるモデル", old); del now, vis; torch.cuda.empty_cache()
-    k.FR, k.MOST = int(os.environ.get("FR", 2400)), 24
-    b, a = k.train(m, yt + clips, f"{BASE}/model.pt", epochs=int(os.environ.get("EPOCHS", 10)), lr=5e-5, patience=3, max_hours=float(os.environ.get("TRAIN_HOURS", 3.5)))
-    torch.save([{**c, "feats": [x.clone() for x in c["feats"][:1]]} for c in clips], f"{os.environ.get('LONG', OUT)}/long.pt")
-    R = {"at": int(time.time()), "target": 60, "minutes": round(mins(clips) + base_min, 1), "clips": len(clips) + len(yt), "finished": bool(a), "mode": "学習だけ", "blocked": False, "before": list(b.values())[0], "after": list(a.values())[0], "groups": {g: [b[g], a[g]] for g in b}, "old": old}
+    now = k.load_reader(f"{BASE}/model.pt"); clips = matched(now, clips); say(f"口と合っている {len(clips)}個 {mins(clips):.0f}分 / 動画 {len({c['src'] for c in clips})}本")
+    base = f"{W}/ckpt/reader.pth"; m = k.load_reader(base); vis = k.load_visual(f"{W}/ckpt/visual.pth"); yt = [c for c in k.prepare(f"{BASE}/videos", f"{BASE}/cache", vis, m, others=k.load_others(f"{BASE}/collect/clips.csv")) if c["src"].startswith("http")]
+    tr, G = k.groups_of(yt + clips); old = {g: round(k.score(now, x), 1) for g, x in G.items()}; b = {g: k.score(m, x) for g, x in G.items()}; say("元モデル", losses(m, G), b, "/ いまページにあるモデル", losses(now, G), old); start = total(losses(now, G)); del now, vis; torch.cuda.empty_cache()
+    k.FR, k.MOST = int(os.environ.get("FR", 2400)), 24; H = float(os.environ.get("TRAIN_HOURS", 3.5)) * 60
+    Y = [c for c in tr if c["src"].startswith("http")]; P = [c for c in tr if not c["src"].startswith("http") and c.get("gain", 9) >= .5]; say(f"学習: YouTube {mins(Y):.0f}分 / 会見など {mins(P):.0f}分")
+    A = {"yt": fit(base, Y, G, max(.05, H * .03), lr=2e-5, ema=.99, name="YouTubeだけ")}
+    A["cap"] = fit(base, Y * 3 + P, G, H * .4, cap=90, name="1本90秒まで"); A["all"] = fit(base, Y + P, G, H * .4, name="全部")
+    D = dict(m.named_parameters()); best = (9e9, None, None)
+    def put(w):
+        with torch.no_grad(): [D[n].copy_(sum(A[a][n].float() * q for a, q in w.items())) for n in A["yt"]]
+    for w in [{"cap": 1}, {"all": 1}] + [{x: 1 - q, "yt": q} for x in ("cap", "all") for q in (.2, .35, .5, .65)] + [{"cap": (1 - q) / 2, "all": (1 - q) / 2, "yt": q} for q in (0, .2, .35, .5)]:
+        put(w); v = losses(m, G); say("混ぜる", w, v)
+        if total(v) < best[0]: best = (total(v), w, v)
+    put(best[1]); a = {g: k.score(m, x) for g, x in G.items()}; say("一番よい混ぜ方", best, a)
+    t = "文字誤り率  " + "、".join(f"{g}: {b[g]:.1f}% → {a[g]:.1f}%（いまのモデル {old[g]:.1f}%）" for g in G) + f"\n混ぜ方: {best[1]}\n"
+    for c in [c for g in G.values() for c in g[:8]]: t += f"\n正解: {c['text']}\n読み: {(k.read(m, c['feats'][0], n=1) or ['(なし)'])[0]}\n"
+    open(f"{BASE}/model.pt.txt", "w", encoding="utf-8").write(t); print(t, flush=True)
+    torch.save({"state_dict": {n: p.detach().half().cpu() if p.is_floating_point() else p.cpu() for n, p in m.state_dict().items()}, "framing": k.FRAMING}, f"{BASE}/model.pt")
+    torch.save({"fp": "long", "ver": k.VER, "ep": 0, "best": 9, "bad": 0, "before": b, "after": a, "last": None, "state": None}, f"{BASE}/model.pt.progress")      # 次にYouTubeの動画を足すときは、このモデルから続ける
+    torch.save([{**c, "feats": c["feats"][:1]} for c in clips], f"{os.environ.get('LONG', OUT)}/long.pt")
+    R = {"at": int(time.time()), "target": 60, "minutes": round(mins(clips) + base_min, 1), "clips": len(clips) + len(yt), "finished": True, "mode": "学習だけ", "blocked": False, "before": list(b.values())[0], "after": list(a.values())[0], "groups": {g: [b[g], a[g]] for g in b}, "old": old, "mix": best[1], "loss": [start, best[0]]}
     json.dump(R, open(f"{OUT}/summary.json", "w")); shutil.copy(f"{BASE}/model.pt.txt", f"{OUT}/result.txt"); shutil.copy(f"{BASE}/collect/credits.csv", OUT)
     with tarfile.open(f"{W}/kuchipaku_state.bin", "w") as t: t.add(BASE, "data")
     shutil.move(f"{W}/kuchipaku_state.bin", f"{OUT}/kuchipaku_state.bin"); say("全部おわり", R)
