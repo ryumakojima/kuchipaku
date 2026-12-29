@@ -38,3 +38,6 @@
 {"stream_name":"stdout","time":7256.836756363,"data":"[121分 37/66本 計175分] _３回目接種_堀�
 {"stream_name":"stdout","time":7336.726676231,"data":"[122分 38/66本 計178分] �
 {"stream_name":"stdout","time":8311.013550625,"data":"[138分 39/66本 計190分] 安倍�
+{"stream_name":"stdout","time":8518.482765525,"data":"[142分 40/66本 計202分] 岸田�
+{"stream_name":"stdout","time":8617.730400947,"data":"[144分 41/66本 計214分] 岸田�
+{"stream_name":"stdout","time":8621.696736273,"data":"[144分 42/66本 計214分] 平井大臣記�
