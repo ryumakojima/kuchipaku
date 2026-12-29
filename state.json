@@ -147,7 +147,7 @@
  ],
  "web": {
   "run": 5,
-  "running": false,
+  "running": true,
   "fails": 0,
   "live": 0
  },
@@ -164,7 +164,7 @@
  ],
  "lab": {
   "name": "phrase3",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n",
    "ryumakojima/kuchipaku-lab3"
