@@ -171,13 +171,7 @@
    "ryumakojima/kuchipaku-n"
   ]
  },
- "lab3": {
-  "name": "find2",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-n"
-  ]
- },
+ "lab3": null,
  "v": null,
  "w": null,
  "p": null,

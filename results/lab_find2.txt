@@ -1,0 +1,323 @@
+[0分] いまのデータ それ以外: 45分 / 452 文 / 動画 15 本 / 決まり文句を含む文 33%
+[0分] いまのデータ 会見: 950分 / 10205 文 / 動画 180 本 / 決まり文句を含む文 18%
+[0分] いまのデータ 役所のメッセージなど: 61分 / 596 文 / 動画 32 本 / 決まり文句を含む文 15%
+   役所のメッセージなど 10.6分 _デジタル_規制改革_河野大臣_平井大臣によるオープン対話.webm
+   それ以外 10.6分 新型コロナウイルス_ワクチン接種記録システムの第1回自治体向け説明会_2021年2月17日開催_.webm
+   役所のメッセージなど 10.0分 安倍総理_経済政策に関する講演_ロンドン_-平成25年6月19日.webm
+   役所のメッセージなど 9.4分 NY証券取引所における安倍総理スピーチ-平成25年9月25日.webm
+   それ以外 8.8分 デジタル改革アイデアボックスオープン対話第３回.webm
+   それ以外 7.7分 新型コロナウイルス_ワクチン接種記録システム_VRS_の第3回自治体向け説明会_2021年4月21日開催_.webm
+   それ以外 7.6分 新型コロナウイルス_ワクチン接種記録システムの第2回自治体向け説明会_2021年3月10日開催_.webm
+   それ以外 3.5分 _LAST_解説_kazuya_explanation_movie_.webm
+   役所のメッセージなど 2.6分 石破総理_医療_介護_障害福祉関係者との生産性向上等に関する車座対話.webm
+   役所のメッセージなど 2.0分 今年一年を振り返っての岸田総理からのメッセージ.webm
+   役所のメッセージなど 1.9分 新型コロナワクチン接種推進担当_河野大臣からのワクチン接種記録システムについてのメッセージ.webm
+   役所のメッセージなど 1.9分 新型コロナワクチン接種推進担当_河野大臣から武田_モデルナ社ワクチンについてのメッセージ.webm
+   役所のメッセージなど 1.8分 新型コロナワクチン接種推進担当_河野大臣からのメッセージ.webm
+   それ以外 1.7分 骨太の教室.webm
+   役所のメッセージなど 1.7分 _Digi田_デジデン_甲子園_開幕にあたっての総理メッセージ.webm
+   役所のメッセージなど 1.6分 新型コロナワクチン接種推進担当_河野大臣からのワクチンの効果_有効性についてのメッセージ.webm
+   それ以外 1.6分 第１話_外交_ＡＰＥＣ_菅議長_成果報告.webm
+   役所のメッセージなど 1.6分 デジタル改革Idea_Box_平井大臣からのお願い.webm
+   役所のメッセージなど 1.5分 新型コロナワクチン接種推進担当_河野大臣からのワクチンの副反応についてのメッセージ.webm
+   役所のメッセージなど 1.5分 _３回目接種_堀内ワクチン接種推進担当大臣と河野前大臣からのメッセージ.webm
+   役所のメッセージなど 1.4分 建設業団体との賃上げ等に関する車座対話_石破総理.webm
+   それ以外 1.3分 _採用情報_若手職員へのインタビュー.webm
+   役所のメッセージなど 1.3分 _私が解説します_外国人の受入れ_秩序ある共生のための総合的対応策_小野田大臣_-shorts.webm
+   役所のメッセージなど 1.2分 _希望の同盟へ_米国連邦議会上下両院合同会議_安倍総理演説_平成27年4月29日.webm
+   役所のメッセージなど 1.1分 _3回目接種_オミクロン株への効果は_堀内ワクチン接種推進担当大臣と脇田_国立感染症研究所長からのメッセージ.webm
+   役所のメッセージなど 1.1分 ワクチン接種推進担当_堀内大臣からのメッセージ.webm
+   役所のメッセージなど 1.0分 新型コロナワクチン3回目接種についての岸田総理からのメッセージ.webm
+   役所のメッセージなど 0.9分 価格転嫁_賃上げ等のチャレンジを進める中小企業を応援する車座対話_石破総理.webm
+   役所のメッセージなど 0.7分 第26話_非核特使_創設から1年_広島_長崎で総理に活動報告会.webm
+   役所のメッセージなど 0.7分 ネット選挙運動解禁_安倍総理メッセージ-平成25年6月26日.webm
+   役所のメッセージなど 0.7分 2025年デジタル庁活動報告及び今後の取組.webm
+   役所のメッセージなど 0.6分 新型コロナワクチン接種証明書についての岸田総理からのメッセージ.webm
+   それ以外 0.6分 自動車整備士等との車座対話_令和4年1月13日.webm
+   それ以外 0.5分 骨太の教室_日本の成長編②.webm
+   役所のメッセージなど 0.5分 3_11をむかえて_安倍総理のメッセージ_-_平成25年3月11日.webm
+   役所のメッセージなど 0.4分 NISA_金融経済教育車座対話_岸田総理.webm
+   それ以外 0.4分 民生_児童委員との車座対話_令和4年5月12日.webm
+   役所のメッセージなど 0.4分 岸田総理_物価やくらしに関する車座対話ー令和5年10月16日.webm
+   役所のメッセージなど 0.3分 ニューヨーク証券取引所_総理演説_平成29年9月20日.webm
+   それ以外 0.3分 介護現場の職員との車座対話_令和4年5月19日.webm
+   役所のメッセージなど 0.2分 _奄美大島_徳之島_沖縄島北部及び西表島_世界自然遺産登録に当たっての総理メッセージ_令和3年7月26日.webm
+   それ以外 0.2分 社会的起業家との車座対話_令和4年4月27日.webm
+   それ以外 0.2分 第１９話_原発の直近から埼玉の避難所へ_双葉町の皆さんとの対話.webm
+   役所のメッセージなど 0.2分 _若者_女性にも選ばれる地方_に関する車座対話_石破総理.webm
+   役所のメッセージなど 0.1分 石破総理_トラックドライバー等との車座対話.webm
+   役所のメッセージなど 0.1分 _新卒採用業務説明会_デジタル庁の業務_求める人材像について.webm
+   それ以外 0.0分 食品企業経営者との車座対話_令和4年3月10日.webm
+[2分] deepcat:"Videos in Japanese" 1604 本 / 合計 1578
+[2分] incategory:"Videos in Japanese" 115 本 / 合計 1579
+[2分] haswbstatement:P407=Q5287 10 本 / 合計 1584
+[2分] まだ使っていない 会見: 108 本 16.3 時間
+[2分] まだ使っていない 役所のメッセージなど: 188 本 12.2 時間
+[2分] まだ使っていない それ以外: 945 本 189.9 時間
+[2分] 候補（会見以外で、話していそう）: 202 本 31.0 時間
+   作者: [('防衛省 海上自衛隊 公式チャンネル', 51), ('Simpleshow Japan', 35), ('首相官邸', 33), ('料理研究家リュウジのバズレシピ', 21), ('デジタル庁ニュース', 14), ('Suit Travel', 12), ('デジタル庁', 5), ('助けあいジャパン情報発信本部', 4), ('HoneyWorks OFFICIAL', 3), ('i☆Ris 公式チャンネル ♪', 3), ('高木 豊 Takagi Yutaka', 2), ('Bruno Massami', 2), ('Heinosuke Gosho', 2)
+候補|10|Bruno Massam|Kyoji Horiguchi Rizin Media Day Interview - MMA PLUS - Gazeta Esportiva.webm
+候補|12|Bruno Massam|Nobuyuki Sakakibara - Rizin FF Post fights Interview - Part 1 - Gazeta Esportiva.webm
+候補|2|FC SEOUL|뉴 페이스 아시아쿼터! 오가와 케이지로 입단 인터뷰.webm
+候補|57|Heinosuke Go|The Bride Talks in Her Sleep (1933) by Heinosuke Gosho.webm
+候補|93|Heinosuke Go|The Dancing Girl of Izu (1933) by Gosho Heinosuke.webm
+候補|4|Hiwa Kouta (|Hiwa Kouta - O Nēsan ni Matta Mimi-chan (2019) (without audio variant).webm
+候補|3|HoneyWorks O|LIP×LIP(CV：内山昂輝・島﨑信長) 映画『この世界の楽しみ方〜Secret Story Film〜』Special特報.webm
+候補|13|HoneyWorks O|Mona 1stアルバムリリース記念スペシャルラジオ番組「monaラジ」＃１.webm
+候補|1|HoneyWorks O|許してサンタさん／LIP×LIP（愛蔵・勇次郎／CV：内山昂輝・島﨑信長）-honeyworks -ハニワ -許してサンタさん.webm
+候補|89|Latenscurtis|WLF2025 Forum - Wikimedia World.webm
+候補|7|Mellawnie AS|ASMR CHEESY CARBO FIRE NOODLES, CHEESE BALL, CHEESE STICKS.webm
+候補|5|Ocdp|How to use Inkscape.webm
+候補|2|Simpleshow J|Bob dylan.webm
+候補|2|Simpleshow J|CPR.webm
+候補|3|Simpleshow J|Catsontents.webm
+候補|2|Simpleshow J|Emoji.webm
+候補|3|Simpleshow J|Fear of flying.webm
+候補|3|Simpleshow J|HIV.webm
+候補|3|Simpleshow J|Job Interview.webm
+候補|4|Simpleshow J|MJ.webm
+候補|5|Simpleshow J|Mandera.webm
+候補|2|Simpleshow J|Marathon.webm
+候補|2|Simpleshow J|Mothers Day.webm
+候補|2|Simpleshow J|Offsiderule.webm
+候補|3|Simpleshow J|Simpleshow (JP) Bhutan GNH 141001.oggtheora.ogv
+候補|3|Simpleshow J|Simpleshow (JP) Bhutan GNH 150209.ogv
+候補|3|Simpleshow J|Simpleshow (JP) Bhutan GNH 150211.OGV
+候補|3|Simpleshow J|Simpleshow (JP) Bhutan GNH 150211b.ogv
+候補|3|Simpleshow J|Simpleshow (JP) Bhutan GNH 150212.ogv
+候補|2|Simpleshow J|Simpleshow (JP) OpenData.webm
+候補|3|Simpleshow J|Simpleshow (JP) simpleshow GlobalWarming 151207-1920x1080 1.webm
+候補|4|Simpleshow J|Simpleshow (JP) simpleshow Photography.webm
+候補|3|Simpleshow J|Simpleshow (JP) tango 2016-02-03-1920x1080 1.webm
+候補|3|Simpleshow J|Simpleshow (JP) tango 2016-02-03.webm
+候補|3|Simpleshow J|Simpleshow (JP) tango.webm
+候補|3|Simpleshow J|Simpleshow (JP) tango01.webm
+候補|2|Simpleshow J|Simpleshow (JP) wiki03.webm
+候補|3|Simpleshow J|Simpleshow (JP) タンゴ.webm
+候補|3|Simpleshow J|Simpleshow (jp) simpleshow cancer 151102-1920x1080 1.webm
+候補|3|Simpleshow J|Solarsystem.webm
+候補|3|Simpleshow J|Ssj Montessori education.webm
+候補|3|Simpleshow J|Stroke.webm
+候補|3|Simpleshow J|Tenji JP.webm
+候補|3|Simpleshow J|Visual perception.webm
+候補|2|Simpleshow J|William-Shakespeare.webm
+候補|2|Simpleshow J|Yoga.webm
+候補|3|Simpleshow J|Zika-virus.webm
+候補|17|Suit Travel|【360°動画】マリーナ・ベイ・サンズの異常に広いスイートルームを紹介.webm
+候補|12|Suit Travel|【スーツ】パーカーさんの新幹線動画を解説.webm
+候補|23|Suit Travel|【ドヤ街を体験】川崎の簡易宿泊所 「日進月歩」に宿泊.webm
+候補|21|Suit Travel|【修行達成】ANA上級会員 プラチナメンバーのサービス紹介 最後のフライト 12-30-102.webm
+候補|13|Suit Travel|【北陸８】金沢３大名所を紹介 兼六園・ひがし茶屋街・金沢城 9-28-101.webm
+候補|13|Suit Travel|【完全個室】エミレーツ航空のファーストクラス「スイート」を体験 羽田⇄ドバイ60万円！.webm
+候補|10|Suit Travel|【札幌新名物】犬の焼きいも屋さんに行ってきた 犬やきいも.webm
+候補|26|Suit Travel|【東京→沖縄日帰り】JALで行く美ら海水族館＆沖縄そばの旅 7-4-101.webm
+候補|26|Suit Travel|おのださんが使ってるカメラで撮影してみた！ 6-5-101.webm
+候補|22|Suit Travel|おのださんの企業案件の成果、凄すぎる.webm
+候補|17|Suit Travel|僕が雑誌で紹介されました.webm
+候補|28|Suit Travel|船の中で携帯使ったら700万円を請求されそうになった話【1906上海】6-4-101.webm
+候補|4|THE MICRO HE|まだ僕らを知らない君へ Music Video.webm
+候補|1|User:Shangku|What is Creative Commons? 什麼是創用CC？（日本語）.webm
+候補|4|ZDF/Terra Xp|時を超えた迷信 – TerraX による簡単な説明ビデオ (日本語吹き替え).webm
+候補|4|[マイクロマガジン社MI|【完全版pv】累計15万部突破！ 『組長娘と世話係』第２巻記念pv！.webm
+候補|13|i☆Ris 公式チャンネ|【i☆Ris 秋のBBQ編始動】第1弾：芹澤優、さんまをさばく。《もはやプロ》.webm
+候補|19|i☆Ris 公式チャンネ|【検証】推しカプ1位の"山芹"がお互いの理解度クイズに挑戦！.webm
+候補|27|i☆Ris 公式チャンネ|【激闘】レアグッズ見事獲得！i☆Ris本人がオンクレやってみた！【DMMオンクレ】.webm
+候補|20|matvlive|しゃべくり松代 第277回 松代郵便局の活動 (松代テレビ局).ogv
+候補|2|simpleshow J|Simpleshow (JP) wiki02.webm
+候補|5|こども家庭庁|こども基本法 動画『こどもたちの幸せのために こども基本法』.webm
+候補|2|デジタル庁|「2021年デジタルの日」ロゴに込めた"想い" ｜ デザインとは？ デジタルとは？.webm
+候補|17|デジタル庁|【新卒採用業務説明会】データ戦略、ベースレジストリについて.webm
+候補|35|デジタル庁|デジタル改革Idea Box オープン対話.webm
+候補|2|デジタル庁|マイナポータル｜マイナポータルへログインする方法.webm
+候補|1|デジタル庁|マイナンバーカード 「いま」と「これから」.webm
+候補|13|デジタル庁ニュース|2人のBPRアドバイザーが語る 窓口DXを成功に導く「窓口BPR」とは？ 書かないワンストップ窓口-２.webm
+候補|9|デジタル庁ニュース|「新マイナポータル」 ユーザーの声を聞いて改善を重ね 2024年3月デビュー.webm
+候補|20|デジタル庁ニュース|「業務改革のススメ」～北見市の事例～ 書かないワンストップ窓口＃１.webm
+候補|8|デジタル庁ニュース|初潜入。マイナポータル開発の舞台裏へ.webm
+候補|7|デジタル庁ニュース|所要時間を９割削減 実証実験でわかった防災×デジタルの手応え.webm
+候補|8|デジタル庁ニュース|政府の「ガバメントクラウド」を支える「モダンなアーキテクチャ」とは？.webm
+候補|7|デジタル庁ニュース|救急搬送時にも！もしもの時に役立つマイナンバーカード｜マイナンバーカードの健康保険証利用.webm
+候補|8|デジタル庁ニュース|正確な情報で患者を守る マイナ保険証｜マイナンバーカードの健康保険証利用.webm
+候補|9|デジタル庁ニュース|民間企業の導入拡大中！「本人確認機能」を活かしたマイナンバーカードの利活用.webm
+候補|8|デジタル庁ニュース|神戸市が実践した収税業務改革×データ利活用とは？.webm
+候補|10|デジタル庁ニュース|自治体DXを加速させる デジタル改革共創プラットフォーム.webm
+候補|11|デジタル庁ニュース|自治体の悩みを解決するラーニングコミュニティ デジタル改革共創プラットフォーム.webm
+候補|9|デジタル庁ニュース|行政サービスをカード1枚で！ 生活の様々な場面で使えるマイナンバーカード.webm
+候補|10|デジタル庁ニュース|４人の神戸市職員が語る「行政×データ利活用」のリアル.webm
+候補|4|マイナビニュース【エンタ|星野源、高畑充希のまんじゅう直撃で「あんこまみれ」 意外なあだ名に爆笑も! 映画『引越し大名!』完成披露試写会.webm
+候補|87|九朵紅睡蓮9redlot|映画「支那の夜」(上海之夜) full version 長谷川一夫・ 李香蘭 1940年-民國29年-昭和15年.webm
+候補|1|助けあいジャパン情報発信|【いまできること】呼び掛けに即答「行かせてもらいます」～西川周作選手（浦和レッズ）一問一答.webm
+候補|1|助けあいジャパン情報発信|【いまできること】多くの選手の協力に感謝～森崎浩司さん（サンフレッチェ広島アンバサダー）一問一答.webm
+候補|1|助けあいジャパン情報発信|【いまできること】復興に向け、共に歩んでゆく ～佐藤寿人選手（名古屋グランパスエイト）.webm
+候補|1|助けあいジャパン情報発信|【いまできること】生まれ育った街に、元気と勇気と夢を～ 槙野智章選手（浦和レッズ）一問一答.webm
+候補|102|古典邦画集PD|どっこい生きてる 1951年 Dokkoi ikiteru.webm
+候補|11|料理研究家リュウジのバズ|100g68円の鶏むね肉を信じられないほど柔らかく美味しく食べるただ一つの方法【至高のとり天】『Supreme chicken temp』.webm
+候補|12|料理研究家リュウジのバズ|【至高の卵かけご飯】料理研究家が卵100個割って辿り着いたレベルが違うTKG.webm
+候補|11|料理研究家リュウジのバズ|いつもの鶏肉が10000倍美味しくなる焼き方教えます【至高のテリヤキチキン】.webm
+候補|1|料理研究家リュウジのバズ|このカレーしか作らなくなったと友人に何度も言われたヤバい無水カレー -shorts.webm
+候補|13|料理研究家リュウジのバズ|これ以上のナポリタンを僕は知らない…【至高のナポリタン】『Japanese style pasta Napolitana』.webm
+候補|10|料理研究家リュウジのバズ|これ以上の生姜焼きを知らない【至高の生姜焼き】.webm
+候補|19|料理研究家リュウジのバズ|ただの『肉入り味噌汁』じゃない、本当に旨い『豚汁』の作り方【至高の豚汁】『Pork miso soup』.webm
+候補|15|料理研究家リュウジのバズ|我が家のカレーがこれになってしまったと何度も言われたほどウマい、市販のルーで作る【至高のカレー】『Ultimate curry rice』.webm
+候補|1|料理研究家リュウジのバズ|料理研究家がいつも食べている最高の塩おむすびの作り方 -shorts.webm
+候補|10|料理研究家リュウジのバズ|料理研究家が本気で世界で一番ウマいと思った最高のトロトロ角煮の作り方がこちらです【至高の角煮】.webm
+候補|14|料理研究家リュウジのバズ|料理研究家が本気で作る「至高のハンバーグ」『Hamburg steak』.webm
+候補|10|料理研究家リュウジのバズ|料理研究家が辿り着いた最高の一皿【至高のペペロンチーノ】『Spaghetti aglio e olio peperoncino』.webm
+候補|8|料理研究家リュウジのバズ|日本酒で作る【世界一旨いサッポロ一番塩ラーメン】.webm
+候補|11|料理研究家リュウジのバズ|旬のナスは絶対にこれで食べてほしい、ナスがとろける【至高の茄子】.webm
+候補|9|料理研究家リュウジのバズ|正直、もうめんつゆに戻れない旨さです。うますぎてもはや飲める【無限油そうめん】『Infinite salt oil somen』.webm
+候補|8|料理研究家リュウジのバズ|正直、表参道で1200円くらいで売ってるヤツより旨い【至高のフレンチトースト】『French toast』.webm
+候補|14|料理研究家リュウジのバズ|絶対にボウルを抱えて食いたくなります。主役級に旨いスパサラの作り方【至高のスパゲティサラダ】『Supreme salad spaghetti』.webm
+候補|14|料理研究家リュウジのバズ|肉じゃがは水を一滴も使わず作るのが一番旨い！！野菜の旨味が半端ない【至高の無水肉じゃが】『supreme meat and potato stew』.webm
+候補|13|料理研究家リュウジのバズ|試作回数1000回越え、YouTubeで一番再生された至高のカルボナーラの作り方.webm
+候補|10|料理研究家リュウジのバズ|豚コマ肉の究極の食べ方【究極の生姜焼き】.webm
+候補|11|料理研究家リュウジのバズ|邪道にして至高、ポテサラの常識が変わります【至高のポテトサラダ】.webm
+候補|8|防衛省 海上自衛隊 公式|【【募集・採用】海上幕僚監部で勤務する幹部自衛官に聞いてみた「法務幹部」篇.webm
+候補|5|防衛省 海上自衛隊 公式|【カイジのホント】海上自衛隊 固定翼パイロット 紹介ムービー.webm
+候補|6|防衛省 海上自衛隊 公式|【カイジのホント】海上自衛隊 射撃員・射管員 紹介ムービー.webm
+候補|5|防衛省 海上自衛隊 公式|【カイジ潜入ツアー】海上自衛隊 小月教育航空群 紹介ムービー.webm
+候補|5|防衛省 海上自衛隊 公式|【カイジ潜入ツアー】海上自衛隊 第2術科学校 紹介ムービー.webm
+候補|2|防衛省 海上自衛隊 公式|【募集・採用】海上自衛官２１人のリアルな気持ち 福山潤さん・山村響さんVer.webm
+候補|2|防衛省 海上自衛隊 公式|【命名式・進水式】ひびき型音響測定艦４番艦「びんご」.webm
+候補|6|防衛省 海上自衛隊 公式|【専修科飛行試験課程創設５０周年記念動画（学生の１年編）】.webm
+候補|3|防衛省 海上自衛隊 公式|【専修科飛行試験課程創設５０周年記念動画（歴史編）】.webm
+候補|2|防衛省 海上自衛隊 公式|【採用動画】防衛技官「機関」.webm
+候補|2|防衛省 海上自衛隊 公式|【採用動画】防衛技官「通信電子」.webm
+候補|25|防衛省 海上自衛隊 公式|【海上自衛隊公式広報ビデオ】「未来に続く海への針路」.webm
+候補|5|防衛省 海上自衛隊 公式|【海上自衛隊公式広報ビデオ】加速する人的基盤の強化.webm
+候補|12|防衛省 海上自衛隊 公式|【職場紹介】海上自衛隊のワークライフバランス ～その他 両立支援制度～.webm
+候補|9|防衛省 海上自衛隊 公式|【職場紹介】海上自衛隊のワークライフバランス ～妊娠前から出産後まで利用できる制度～.webm
+候補|3|防衛省 海上自衛隊 公式|【職場紹介】海上自衛隊のワークライフバランス ～海上自衛隊のワークライフバランスについて～.webm
+候補|7|防衛省 海上自衛隊 公式|【職場紹介】海上自衛隊のワークライフバランス ～育児のために利用できる制度～.webm
+候補|7|防衛省 海上自衛隊 公式|【職場紹介】海上自衛隊のワークライフバランス介護のために利用できる制度 編.webm
+候補|6|防衛省 海上自衛隊 公式|【艦Tube】「海のスクランブル」体験してみた！.webm
+候補|4|防衛省 海上自衛隊 公式|【艦Tube】「自衛隊生活最後に作るカレーライス」.webm
+候補|8|防衛省 海上自衛隊 公式|【艦Tube】フリートウィーク「艦艇一般公開」に潜入してみた！.webm
+候補|4|防衛省 海上自衛隊 公式|【艦Tube】フリートウィーク広報イベントに参加してみた！.webm
+候補|5|防衛省 海上自衛隊 公式|【艦Tube】ヘリコプターMCH－１０１で東京上空を飛んでみた！後編.webm
+候補|7|防衛省 海上自衛隊 公式|【艦Tube】八戸航空基地見学ツアーに参加してみた！！.webm
+候補|7|防衛省 海上自衛隊 公式|【艦Tube】出港準備！護衛艦のマストに登ってみた！.webm
+候補|4|防衛省 海上自衛隊 公式|【艦Tube】函館基地に潜入してみた！.webm
+候補|5|防衛省 海上自衛隊 公式|【艦Tube】広報の取材現場に潜入してみた！.webm
+候補|6|防衛省 海上自衛隊 公式|【艦Tube】曳船で護衛艦を引いてみた！.webm
+候補|4|防衛省 海上自衛隊 公式|【艦Tube】海自の１年 春夏秋冬.webm
+候補|9|防衛省 海上自衛隊 公式|【艦Tube】潜水艦「しょうりゅう」の隊員に聞いてみた.webm
+候補|8|防衛省 海上自衛隊 公式|【艦Tube】特別編 未公開スペシャル.webm
+候補|8|防衛省 海上自衛隊 公式|【艦Tube】輸送艦「おおすみ」に潜入してみた！.webm
+候補|9|防衛省 海上自衛隊 公式|【艦Tube】高視聴回数ランキングTOP10.webm
+候補|4|防衛省 海上自衛隊 公式|【艦Tube】Ｐ－３Ｃで離陸してみた！.webm
+候補|8|防衛省 海上自衛隊 公式|【艦Tube】ＳＨ－６０Ｋに乗ってみた！.webm
+候補|5|防衛省 海上自衛隊 公式|【退職自衛官動画】 再就職した元自衛官と再就職先の企業様の声 Vol.1.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】一般財団法人同友会 藤沢湘南台病院 事務部長 渡辺 紳一郎 様.webm
+候補|4|防衛省 海上自衛隊 公式|【退職自衛官動画】一般財団法人同友会 藤沢湘南台病院 村田 親彦 様.webm
+候補|4|防衛省 海上自衛隊 公式|【退職自衛官動画】学校法人向陽学園向陽高等学校 林下 功 様.webm
+候補|4|防衛省 海上自衛隊 公式|【退職自衛官動画】学校法人向陽学園向陽高等学校 高山 真砂美 様.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】日鉄環境エネルギーソリューション 真砂 晋 様.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】株式会社ＫＡＦＣＯ 那覇空港事業所 主任 友保 智仁 様.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】株式会社ＫＡＦＣＯ 那覇空港事業所 給油員 古賀 喜幸 様.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】ＢＥＭＡＣ株式会社 川上 智史 様.webm
+候補|3|防衛省 海上自衛隊 公式|【退職自衛官動画】ＢＥＭＡＣ株式会社 檀之上 明典 様.webm
+候補|13|防衛省 海上自衛隊 公式|横須賀教育隊～海上自衛隊の新入社員教育見てみませんか？.webm
+候補|6|防衛省 海上自衛隊 公式|海上自衛隊 活動・隊員 紹介動画.webm
+候補|4|防衛省 海上自衛隊 公式|海上自衛隊のワークライフバランス ワークライフバランス推進のための取組 編.webm
+候補|7|防衛省 海上自衛隊 公式|海上自衛隊のワークライフバランス 男性の育児参画のための制度編.webm
+候補|6|防衛省 海上自衛隊 公式|海上自衛隊のワークライフバランス 育児休業等代替要員制度 編.webm
+候補|5|防衛省 海上自衛隊 公式|～WHITE ARROWS～.webm
+候補|1|首相官邸|3つの密を避けよう！.webm
+候補|2|首相官邸|「Friends －we thank you！」（日本語訳）.webm
+候補|1|首相官邸|「未来投資戦略2017－Society 5.0の実現に向けた改革－」―平成29年6月9日.webm
+候補|3|首相官邸|【TICAD9】ODA（政府開発援助）について解説します！.webm
+候補|10|首相官邸|【世界をリードする防災立国へ】今後の防災対応の強化【政策トークルーム⧸防災政策 編】.webm
+候補|15|首相官邸|【宇宙政策のこれから】日本の世界トップレベルの技術とは-宇宙×地方創生-新たなビジネスチャンスは宇宙に？-【政策トークルーム-宇宙政策 編】.webm
+候補|11|首相官邸|【新型コロナワクチン】YouTuberはるあんさん×池田先生対談【正確な情報がだいじ！】.webm
+候補|10|首相官邸|【更に充実!こども・子育て支援】こども・子育てにやさしい社会へ-なぜ今必要？子育て支援・少子化対策【政策トークルーム-こども・子育て政策 編】.webm
+候補|10|首相官邸|【未来の基盤技術】量子技術が、日本の未来を変える【政策トークルーム⧸量子技術 編】.webm
+候補|32|首相官邸|中小トラック事業者との車座対話等-令和5年9月28日.webm
+候補|1|首相官邸|年末年始における国民の皆様へのお願い.webm
+候補|2|首相官邸|年末年始の感染対策へのご協力のお願い.webm
+候補|4|首相官邸|最終話【全力】「最後の１日まで」...退任直前の取り組みと、これから.webm
+候補|2|首相官邸|次世代半導体に関する有識者との意見交換－令和4年5月13日.webm
+候補|1|首相官邸|海上保安大学校卒業式―平成30年3月24日.webm
+候補|2|首相官邸|生活困窮者の支援者との車座意見交換会－令和3年12月27日.webm
+候補|4|首相官邸|祝！2020年東京五輪決定！.webm
+候補|4|首相官邸|第27話【転換】ついに成立!再生可能エネルギー促進法.webm
+候補|4|首相官邸|第１２話【孤立】 「一人ひとりを包摂する社会」特命チーム スタート！.webm
+候補|4|首相官邸|第１３話【雇用】 「新卒者雇用特命チーム」いよいよ正念場！.webm
+候補|5|首相官邸|第１４話【平和】 「非核特使」９人、世界一周証言の旅へ.webm
+候補|4|首相官邸|第２２話【改革】NPO活動に強い後押し~「画期的な制度」成立！.webm
+候補|4|首相官邸|第２４話【転換】新しい時代をひらく！再生可能エネルギー促進法案.webm
+候補|7|首相官邸|第３話【雇用】 補正予算審議 大詰め ～経済成長政策、先送りせず！.webm
+候補|6|首相官邸|第４話【危機管理】 北朝鮮砲撃事件...官邸はこう動いた.webm
+候補|8|首相官邸|第５話【子育て】 「待機児童解消先取りプロジェクト」始動へ！.webm
+候補|6|首相官邸|第６話【生活】 ５兆円補正予算、暮らしにこう活かされます.webm
+候補|3|首相官邸|第７話【転換】 諫早湾訴訟、判決受け入れを決断.webm
+候補|5|首相官邸|第８話【医療】 ＨＴＬＶ－１特命チーム、一気に前進.webm
+候補|18|首相官邸|羽生結弦選手 国民栄誉賞表彰式―平成30年7月2日.webm
+候補|7|首相官邸|連合「第１８回定期大会」ー令和5年10月5日.webm
+候補|2|首相官邸|防衛大学校卒業式－令和4年3月27日.webm
+候補|6|首相官邸|骨太の教室：日本の成長編①.webm
+候補|15|高木 豊 Takagi |【人生の教科書④】ダルビッシュ有を変えた「人生の分岐点」と対戦して嫌な打者・ベストナインについて語ります！.webm
+候補|12|高木 豊 Takagi |【阿部慎之助】巨人二軍監督が現役時に対戦し退場しろ退場しろと願っていた選手とは！？阿部監督が選ぶ嫌な打者、嫌な投手ベスト３！.webm
+外|181本 813分|HoneyWorks OFFICIAL|HoneyWorks Premium Live 2021〜ハニフェス〜3DAYS / Full Throttle4 1stアルバムリリース記念スペシャルセルフィー動画 / ちゅーたんフィギュア スペシャルPV.webm / 彼氏自慢 feat. 瀬戸口雛・高見沢アリサ（CV：麻倉もも・東山奈央）-hon
+外|181本 4520分|Suit Travel|【金沢地下駅】新しい元号は……令和であります！ 市民は？【スーツ休暇2019】金 / (10)天皇陛下を目撃 関東近郊を周回する NEW最長往復切符の旅 総集編《高茶 / 【長野1泊2日】湯田中温泉 明治時代の木造旅館に宿泊【長野の旅その２】 3-8- / (80)【第５７日】旅の終わり 北の都 札幌観光《夏休み日本一周の旅 旭川駅→札
+外|136本 1065分|首相官邸|G7コーンウォール・サミット―令和3年6月14日.webm / ヨルダン訪問―平成30年5月1日.webm / 緒方貞子氏の我が国及び国際社会への貢献に敬意を表すレセプション.webm / ロシア・ウラジオストク 第4回東方経済フォーラム―平成30年9月12日.webm
+外|110本 694分|防衛省 海上自衛隊 公式チャンネル|【自衛隊音楽まつり】-海上自衛隊東京音楽隊 -shorts.webm / 【専修科飛行試験課程創設５０周年記念動画（ダイジェスト編）】.webm / 【命名式・進水式】潜水艦「ちょうげい」.webm / 【命名式・進水式】潜水艦「じんげい」.webm
+外|15本 182分|料理研究家リュウジのバズレシピ|これ1皿98円で出来ます。極限まで無駄を削ぎ落とした究極のとろとろカルボナーラ【 / これが旨すぎて外でチキン南蛮食わなくなりました【至高のチキン南蛮】『Chicke / ルー不使用、高級レストラン並の深いコクと味わい【至高のビーフシチュー】『Supr / ボロネーゼはソースじゃない…『肉料理』だ！！！唸るほどに旨い【至高のボロネーゼ】
+外|11本 42分|THE MICRO HEAD 4N'S|雪月華 THE MICRO HEAD 4N'S MUSIC VIDEO.webm / 【REINCARNATION】THE MICRO HEAD 4N’S TOUR  / THE MICRO HEAD 4N'S LIVE DVD 「4th NEW GE / 星屑のアルペジオCM.webm
+外|8本 76分|Capcom France|Collab Exoprimal x Monster Hunter – Un m / Making of Kunitsu-Gami- Path of the Godd / Monster Hunter Wilds- Ascendance - Actio / Monster Hunter Stories 3- Twisted Reflec
+外|7本 64分|デジタル庁ニュース|経済効果は約3.6兆円！アナログ規制見直しとRegTechを担う日本のエンジニア / 職員、市民の負担を軽減！マイナンバーカードで実現する「オンライン市役所」.web / 「Well-Being指標」がまちづくりの指針になる！.webm / 地域の魅力を引き出しつなぐ。キーワードは「データ」｜デジタル田園都市国家構想.w
+外|7本 21分|Simpleshow Japan|Thanksgiving.webm / Simpleshow Japan Bhutan GNH 141001.OGV / GPS.webm / Bitcoin.webm
+外|5本 250分|Yasujirō Ozu|突貫小僧 (1929).webm / 学生ロマンス 若き日 (1929).webm / 大学は出たけれど (1929) excerpt.webm / その夜の妻 (1930).webm
+外|5本 440分|Heinosuke Gosho|The Neighbor's Wife and Mine (1931) by H / 今ひとたびの - Once More (1947) by Heinosuke G / Song of Flower Basket (1937) by Heinosuk / 新雪 - New Snow (1942) by Heinosuke Gosho.
+外|5本 65分|i☆Ris 公式チャンネル ♪|【痛快！爽快？】足つぼマッサージでツアーの疲れを癒して（？）みた！.webm / 【ユニット愛検証】i☆Risクイズで優勝したのがまさかのこの人でした・・・!!! / 【衝撃のラスト？！】気配斬り！i☆Ris最強決定戦！.webm / 【リーダー激怒!-】i☆Ris5人で騙し合い!!「人狼ゲーム」やってみた！.we
+外|4本 51分|デジタル庁|マイナンバー 制度 ｢報告」と「対策」.webm / IPhoneのマイナンバーカード｜iPhoneへマイナンバーカードを追加する方法 / 健康保険証は、マイナンバーカードへ。篇（30秒）.webm / デジタル改革Idea Box 第2回.webm
+外|3本 5分|yuzusoft公式チャンネル|「天使☆騒々 RE-BOOT!」キャラクターソング Vol.1 白雪乃愛 「君と / 「天使☆騒々 RE-BOOT!」 キャラクターソング Vol.3「アオハルデイズ / Yuzusoft "Sabbat of The Witch" OP Movie.
+外|3本 40分|高木 豊 Takagi Yutaka|【衝撃②】ダルビッシュのWBC出場の裏には”大谷翔平からのLINEが…”永久保存 / 【神回③】”二刀流が凄いのではない？＂ダルビッシュ有が見た”大谷翔平”と”村上宗 / 【遂に登場①!!】ダルビッシュ有が見た「大谷翔平」と「佐々木朗希」の可能性とダル
+外|3本 2分|tomohisa suna|神楽坂まつり(59s).webm / 神楽坂まつり.webm / 神楽坂まつり(30s).webm
+外|2本 32分|内閣官房内閣広報室|Fumio Kishida's press conference the day / 日・マレーシア首脳会談等-平成30年11月6日.webm
+外|2本 143分|Hiroshi Shimizu|Mr. Thank You (1936) by Hiroshi Shimizu. / The Masseurs and a Woman (1938) by Hiros
+外|2本 40分|Daisuke Itō|Chokon (AKA An Unforgettable Grudge) by  / Zanjin Zanbaken (AKA Man-Slashing Horse-
+外|2本 130分|Teinosuke Kinugasa|A Page of Madness 1926.webm / A Page of Madness (1926) by Teinosuke Ki
+外|2本 28分|ヤマコ / yamako2626|【イラストメイキング】ちゅーたん【推し★ごと】.webm / 【イラストメイキング】Lip×Lip 愛蔵.webm
+外|2本 8分|SEGA|Sonic Rings Series - Aoi Yuki.webm / Sonic Rings Series - Jun'ichi Kanemaru.w
+外|1本 1分|Sedeto|Sedeto - Comet (2022).webm
+外|1本 86分|Sadao Yamanaka|Humanity and Paper Balloons (1937) by Sa
+外|1本 17分|OurPlanet-TV|ブラック企業大賞2016ノミネート企業発表！.ogv
+外|1本 4分|KOVO|(코보티비) 일본 선수들이 말하는 V-리그!.webm
+外|1本 13分|firestomach|(1080p)1992年の東京の日常風景.webm
+外|1本 15分|Yasuji Murata|The Ugly Duckling (1932).webm
+外|1本 2分|cycyclist|【自転車旅行】2015 10 11 part1 気仙沼～陸前高田 - 赤い小原木
+外|1本 94分|横山緑の暗黒放送|暗黒放送 1年8ヶ月ぶりの放送.webm
+外|1本 1分|Wikimedia Foundation|ウィキメディア財団の活動とは - A WIKI MINUTE - 16-9.we
+外|1本 5分|Angel Cop-out|"Kagome, Kagome" - HQ (Romaji-English Ly
+外|1本 4分|歌/Song: HoneyWorks ( @HoneyWorksOFFICIAL|東京サニーパーティー feat. 涼海ひより・服部樹里・中村千鶴（CV：水瀬いの
+外|1本 15分|Yokohama Cinema Shōkai|Yuki to iwa e no akogare (Longing for Sn
+外|1本 3分|Los Angeles Police Department|AAPI Hate Crime PSA - Japanese.webm
+外|1本 0分|i☆Ris 公式チャンネル|【感謝の気持ちを込めて】「i☆Ris the Movie - Full Ener
+外|1本 2分|(c)恩田尚之/Beyond C./文化庁 アニメミライ2014 (c)古田足日|アニメミライ2014 劇場予告第2弾.webm
+外|1本 2分|comico|アニメReLIFE"完結編"PV.webm
+外|1本 3分|zokune (ゾクネ)|Zokune - Tanuki Musume Ponko (2022) (wit
+外|1本 64分|Shozo Makino|Chūkon giretsu Jitsuroku Chūshingura (19
+外|1本 81分|Kiyohiko Ushihara|The Rainbow Man - Nijiotoko (1949) by Ki
+外|1本 4分|INSRiA|【MV】Pick Me Up - INSRiA（Official Music V
+外|1本 116分|Toho|The War at Sea from Hawaii to Malaya.web
+外|1本 2分|Syced|VID 20160124 153744.webm
+外|1本 4分|Liliana Vampaia Ch. 吸血鬼 リリアナ|【Original Song】TRIGGER トリガー (Feat @Lilia
+外|1本 4分|As listed within the link above. Wikiped|Wikipedia-ビデオウィキ-2019新型コロナウィルス感染症.webm
+外|1本 9分|Taylor Reynolds|Taylor Reynolds - Aki (2017).webm
+外|1本 4分|SEGA Europe|Sonic Rings Series - Inugami Korone.webm
+外|1本 3分|HoneyWorks ( @HoneyWorksOFFICIAL )|かわいいは常識♡ feat. 綾瀬クロエ（CV：伊藤美来）／HoneyWorks
+外|1本 74分|Directed by Mitsuyo Seo, produced by Shō|Momotaro Sacred Sailors (1945, 2016 digi
+外|1本 1分|Bandai Namco Entertainment America|DRAGON BALL FighterZ - Producer Message
+外|1本 4分|HoneyWorks OFFICIAL and ポケモン公式YouTubeチャン|リコ＆ロイ（CV：鈴木みのり＆寺崎裕香） 「セカイツナガレ」MV（テレビアニメ「
+外|1本 12分|Noburo Ofuji|Will Power (1931).webm
+外|1本 4分|A.I.Channel -Kizuna AI|Kizuna AI 新種のSCPが怖すぎる件【SCP Foundation】.w
+外|1本 10分|HIMEHINA Channel|【アハ体験】分かった瞬間が気持ち良すぎる歌詞図解クイズ！.webm
+外|1本 25分|Kenji Mizoguchi|朝日は輝く (1929) excerpt.webm
+外|1本 4分|THE BLUE HEARTS|【公式】ザ・ブルーハーツ「キスしてほしい（トゥー・トゥー・トゥー）」【2ndシン
+外|1本 4分|こども家庭庁|こども基本法 動画 やさしい版『おしえて！こども基本法』.webm
+外|1本 11分|USMC|"JAP LANGUAGE USEFUL PHRASES" USMC MARIN
+外|1本 94分|Kajirō Yamamoto|Raigekitai Shutsudo (1944) by Kajirō Yam
+[2分] 全部おわり
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
