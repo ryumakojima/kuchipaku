@@ -165,7 +165,7 @@
  "lab": null,
  "lab2": {
   "name": "find",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-e",
    "ryumakojima/kuchipaku-n"
