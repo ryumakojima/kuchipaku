@@ -154,7 +154,7 @@
  "wait": 4102444800,
  "colab": 0,
  "colab_at": 1798537254,
- "extra": null,
+ "extra": "p",
  "takes": null,
  "sources": [
   0,
@@ -172,9 +172,5 @@
  },
  "lab3": null,
  "v": null,
- "w": null,
- "p": {
-  "name": "choice",
-  "run": true
- }
+ "w": null
 }
