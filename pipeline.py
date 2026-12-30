@@ -119,7 +119,7 @@ def lab(s, key="lab"):
     """学習とは別の小さな試験（colab/lm.py など）を、CPUだけのKaggleで動かす。結果は results/lab_名前.txt"""
     t, C, name = s[key], ROOT / "colab", f"{USER}/kuchipaku-{key}"
     if not t.get("run"):
-        code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8"), "longlib.py": (C / "long.py").read_text(encoding="utf-8").replace("__FILES__", "{}", 1)}), 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
+        code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8"), "longlib.py": (C / "long.py").read_text(encoding="utf-8").replace("__FILES__", "{}", 1)}), 1).replace("__SLOT__", key, 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
         with tempfile.TemporaryDirectory() as d:
             Path(d, "run.py").write_text(code, encoding="utf-8")
             Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": f"kuchipaku-{key}", "code_file": "run.py", "language": "python", "kernel_type": "script",
