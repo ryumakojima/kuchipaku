@@ -163,14 +163,7 @@
   3
  ],
  "lab": null,
- "lab2": {
-  "name": "find",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-e",
-   "ryumakojima/kuchipaku-n"
-  ]
- },
+ "lab2": null,
  "lab3": null,
  "v": null,
  "w": null,
@@ -183,13 +176,7 @@
    "ryumakojima/kuchipaku-lab3"
   ]
  },
- "talk1": {
-  "name": "talk",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-lab3"
-  ]
- },
+ "talk1": null,
  "talk2": {
   "name": "talk",
   "run": true,
