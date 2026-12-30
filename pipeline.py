@@ -131,9 +131,9 @@ def lab(s, key="lab"):
         elif not WAIT.search(out): s[key] = None
         return
     c, out = kaggle("status", name); print(out)
-    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{t['name'] if t['name'] != 'talk' else key}.txt")
+    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{key if t['name'] in ('talk', 'hear') or key == 'choose' else t['name']}.txt")
     if c or not re.search("COMPLETE|ERROR|CANCEL", out.upper()): return
-    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name'] if t['name'] != 'talk' else key}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
+    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{key if t['name'] in ('talk', 'hear') or key == 'choose' else t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
 
 
 def push_extra(s):
@@ -325,7 +325,7 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
-    for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3", "daily", "mouth", "big"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
+    for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3", "hear0", "hear1", "hear2", "hear3", "choose", "daily", "mouth", "big"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)

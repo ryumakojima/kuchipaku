@@ -178,33 +178,37 @@
   "run": false,
   "gpu": true,
   "after": [
-   "talk0",
-   "talk1",
-   "talk2",
-   "talk3"
+   "hear0",
+   "hear1",
+   "hear2",
+   "hear3"
   ],
   "from": [
    "ryumakojima/kuchipaku-n",
    "ryumakojima/kuchipaku-talk0",
    "ryumakojima/kuchipaku-talk1",
    "ryumakojima/kuchipaku-talk2",
-   "ryumakojima/kuchipaku-talk3"
+   "ryumakojima/kuchipaku-talk3",
+   "ryumakojima/kuchipaku-hear0",
+   "ryumakojima/kuchipaku-hear1",
+   "ryumakojima/kuchipaku-hear2",
+   "ryumakojima/kuchipaku-hear3"
   ]
  },
  "mouth": {
   "name": "mouth",
   "run": false,
   "after": [
-   "talk0",
-   "talk1",
-   "talk2",
-   "talk3",
-   "daily"
+   "hear0",
+   "hear1",
+   "hear2",
+   "hear3",
+   "choose"
   ],
   "from": [
    "ryumakojima/kuchipaku-n",
    "ryumakojima/kuchipaku-e",
-   "ryumakojima/kuchipaku-daily",
+   "ryumakojima/kuchipaku-choose",
    "ryumakojima/kuchipaku-talk0",
    "ryumakojima/kuchipaku-talk1",
    "ryumakojima/kuchipaku-talk2",
@@ -216,15 +220,64 @@
   "run": false,
   "gpu": true,
   "after": [
-   "talk0",
-   "talk1",
-   "talk2",
-   "talk3",
-   "daily",
+   "hear0",
+   "hear1",
+   "hear2",
+   "hear3",
+   "choose",
    "mouth"
   ],
   "from": [
    "ryumakojima/kuchipaku-mouth"
+  ]
+ },
+ "hear0": {
+  "name": "hear",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-talk0"
+  ]
+ },
+ "hear1": {
+  "name": "hear",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-talk1"
+  ]
+ },
+ "hear2": {
+  "name": "hear",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-talk2"
+  ]
+ },
+ "hear3": {
+  "name": "hear",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-talk3"
+  ]
+ },
+ "choose": {
+  "name": "daily",
+  "run": false,
+  "after": [
+   "hear0",
+   "hear1",
+   "hear2",
+   "hear3"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-n",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-talk1",
+   "ryumakojima/kuchipaku-talk2",
+   "ryumakojima/kuchipaku-talk3",
+   "ryumakojima/kuchipaku-hear0",
+   "ryumakojima/kuchipaku-hear1",
+   "ryumakojima/kuchipaku-hear2",
+   "ryumakojima/kuchipaku-hear3"
   ]
  }
 }

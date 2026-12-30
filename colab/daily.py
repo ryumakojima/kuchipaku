@@ -4,7 +4,7 @@
 ・確認は、学習に一度も出てこない人で行う。いまのページのモデルも同じ文で測る"""
 import csv, glob, hashlib, json, math, os, random, re, shutil, subprocess, sys, tarfile, time
 from collections import Counter, defaultdict
-FILES = __FILES__; R_ = os.environ.get("REPO", "/tmp/repo")
+FILES = __FILES__; SLOT = "__SLOT__"; R_ = os.environ.get("REPO", "/tmp/repo")
 if not os.path.exists(R_): subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/ryumakojima/kuchipaku", R_], check=True)
 rd = lambda n: open(f"{R_}/colab/{n}", encoding="utf-8").read()
 exec(compile(rd("long.py").rsplit('if __name__ == "__main__"', 1)[0].replace("__FILES__", repr({"kuchipaku.py": rd("kuchipaku.py")}), 1), "long.py", "exec"), globals())
@@ -62,12 +62,19 @@ def main():
     S = [f for f in glob.glob(f"{INPUT}/**/kuchipaku_state.bin", recursive=True) if "kuchipaku-n" not in f]
     with tarfile.open(max(S, key=os.path.getmtime)) as t: t.extract("data/model.pt", W, filter="data")
     cur = k.load_reader(f"{BASE}/model.pt"); fr = k.FRAMING; say("切り出し方", fr)
-    if not os.environ.get("NOSETUP"): hear(); pair(FEAT, "feat", sys.executable, dict(os.environ), TK, fr, each=2); say("口の特徴が終わりました")
+    for f in glob.glob(f"{INPUT}/**/hear.bin", recursive=True):              # colab/hear.py が先に済ませた文字起こしと口の特徴
+        with tarfile.open(f) as t: t.extractall(W, filter="data")
+    left = [f for f in src if not os.path.exists(f"{TK}/{f[:-4]}.asr")]; say("文字起こしがまだの場面", len(left))
+    if SLOT != "choose": [os.remove(f) for f in glob.glob(f"{W}/feat[0-9]*_*.pt")]      # GPUがあるときは、水増しつきで作り直す
+    if not os.environ.get("NOSETUP") and SLOT != "choose":
+        if left: hear()
+        pair(FEAT, "feat", sys.executable, dict(os.environ), TK, fr, each=2); say("口の特徴が終わりました")
     F = {}; [F.update(torch.load(f, weights_only=False)) for f in glob.glob(f"{W}/feat*.pt")]
     num = {f: i for i, f in enumerate(sorted(F))}; name = sorted(F)
     talk = [{**sub([*x, torch.stack([torch.full((len(x[0]),), num[f]), torch.arange(len(x[0]))], 1).int()], ch, src[f]), "who": who.get(src[f], "?")} for f, x in F.items() if f in src and os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]; del F; a = mins(talk)
     by = {c["src"]: c["who"] for c in talk}; talk = [{**c, "feats": c["feats"][:-1], "who": by[c["src"]], "file": name[int(c["feats"][-1][0, 0])], "from": int(c["feats"][-1][0, 1])} for c in matched(cur, talk)]; say(f"普段の話: {a:.0f}分 → 口と合っている {mins(talk):.0f}分 / 動画 {len({c['src'] for c in talk})}本"); print("   人ごと（分）", {w[:16]: round(mins([c for c in talk if c["who"] == w])) for w in Counter(c["who"] for c in talk)}, flush=True)
     torch.save([{**c, "feats": c["feats"][:1]} for c in talk], f"{OUT}/talk.pt")
+    if SLOT == "choose": return say("全部おわり（選ぶだけ）")
     press = [c for c in torch.load(glob.glob(f"{INPUT}/**/long.pt", recursive=True)[0], weights_only=False) if not c["src"].startswith("http")]; far = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16) % 8 == 0      # 会見の確認用の人は、これまでと同じ
     cut = lambda cs: [p for c in cs for p in k.pieces(c)]; h = lambda c: hashlib.md5((c["src"] + c["text"]).encode()).hexdigest()
     held = sorted(cut([c for c in talk if HOLD.search(c["who"])]), key=h)[:150]; Y = [c for c in talk if not HOLD.search(c["who"])]; P = [c for c in press if not far(c["src"]) and c.get("gain", 9) >= .5]

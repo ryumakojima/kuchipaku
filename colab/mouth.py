@@ -1,5 +1,5 @@
 """大型モデル（AVista）の学習用に、口元だけの映像（88×88）を作る（CPUだけ）。結果は mouth.pt
-普段の話 = colab/daily.py が選んだ所（talk.pt）、会見 = 前に切り出した顔（crops.bin）のうち、普段の話と同じくらいの量"""
+普段の話 = colab/daily.py の choose が選んだ所（talk.pt）、会見 = 前に切り出した顔（crops.bin）のうち、普段の話と同じくらいの量"""
 import glob, hashlib, json, math, multiprocessing as mp, os, random, re, subprocess, sys, tarfile, time
 FILES = __FILES__
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); T0 = time.time(); TK, CR = f"{W}/takes", f"{W}/crops"
