@@ -169,28 +169,10 @@
  "w": null,
  "p": null,
  "q": null,
- "talk0": {
-  "name": "talk",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-lab3"
-  ]
- },
+ "talk0": null,
  "talk1": null,
- "talk2": {
-  "name": "talk",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-lab3"
-  ]
- },
- "talk3": {
-  "name": "talk",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-lab3"
-  ]
- },
+ "talk2": null,
+ "talk3": null,
  "daily": {
   "name": "daily",
   "run": false,
