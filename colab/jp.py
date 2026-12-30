@@ -31,7 +31,7 @@ def groups():
     return {g: [p for p in ps if p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])][:115 if i == 0 else 60] for i, (g, ps) in enumerate(G.items())}
 
 def main():
-    sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1 'transformers>=4.50,<5' mediapipe python_speech_features sentencepiece"); sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
+    sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1 'transformers>=4.50,<5' mediapipe python_speech_features sentencepiece deepspeed"); sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
     S = [f for f in glob.glob(f"{INPUT}/**/kuchipaku_state.bin", recursive=True) if "kuchipaku-n" not in f]
     with tarfile.open(max(S, key=os.path.getmtime)) as t: t.extractall(W, filter="data")
     for f in glob.glob(f"{INPUT}/**/crops.bin", recursive=True):
@@ -49,7 +49,7 @@ def main():
     R = {g: [{"正解": p["text"]} for p in ps] for g, ps in G.items()}
     def show(name):
         say("== " + name, {g: f"{100 * sum(min(len(r['正解']) * 9, k.cer(r['正解'], r[name])) for r in rs) / sum(len(r['正解']) for r in rs):.1f}%" for g, rs in R.items()}, "ぴったり", {g: f"{100 * sum(r['正解'] == r[name] for r in rs) / len(rs):.0f}%" for g, rs in R.items()})
-    for repo in ("enactic/avista-base", "enactic/avista-large", "enactic/avista-large-plus-v2"):
+    for repo in ("enactic/avista-base", "enactic/avista-large"):
         try:
             tk = AutoProcessor.from_pretrained(repo, trust_remote_code=True); m = AutoModelForSpeechSeq2Seq.from_pretrained(repo, trust_remote_code=True).eval(); say(repo, f"{sum(p.numel() for p in m.parameters()) / 1e6:.0f}M")
             for how in ("無音として", "音なしとして"):
