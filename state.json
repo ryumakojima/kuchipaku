@@ -221,5 +221,41 @@
    "ryumakojima/kuchipaku-talk2",
    "ryumakojima/kuchipaku-talk3"
   ]
+ },
+ "mouth": {
+  "name": "mouth",
+  "run": false,
+  "after": [
+   "talk0",
+   "talk1",
+   "talk2",
+   "talk3",
+   "daily"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-n",
+   "ryumakojima/kuchipaku-e",
+   "ryumakojima/kuchipaku-daily",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-talk1",
+   "ryumakojima/kuchipaku-talk2",
+   "ryumakojima/kuchipaku-talk3"
+  ]
+ },
+ "big": {
+  "name": "big",
+  "run": false,
+  "gpu": true,
+  "after": [
+   "talk0",
+   "talk1",
+   "talk2",
+   "talk3",
+   "daily",
+   "mouth"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-mouth"
+  ]
  }
 }

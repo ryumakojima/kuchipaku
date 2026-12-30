@@ -1,0 +1,109 @@
+"""日本語の大型モデル（enactic/avista-large、4.8億）を、口の映像だけで学習し直す（KaggleかColabのGPU）。ページは変えない。結果は results/lab_big.txt
+材料は colab/mouth.py の mouth.pt。確認は、学習に出てこない人で行う（daily.py と同じ人）"""
+import glob, json, math, os, random, re, subprocess, sys, time
+FILES = __FILES__
+INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); T0 = time.time(); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
+REPO = os.environ.get("MODEL", "enactic/avista-large"); HOURS = float(os.environ.get("TRAIN_HOURS", 5)); LR = float(os.environ.get("LR", 3e-5)); FRAMES = int(os.environ.get("FRAMES", 700)); EVERY = int(os.environ.get("EVERY", 1000))
+STOCK = re.compile("と思い|と考えて|いただ|ございま|というふうに|していき|ております|お願い"); HOLD = re.compile("高木 豊|i☆Ris|崇城|Sojo|Harada|matvlive|マイナビ")
+
+def cer(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        p, d[0] = d[0], i
+        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j-1] + 1, p + (x != y))
+    return d[-1]
+
+def cut(c, i, j):
+    q = c["chars"][i:j]; a, b = max(0, int(q[0][1] * 25) - 3), min(len(c["video"]), math.ceil(q[-1][2] * 25) + 3); return {"video": c["video"][a:b], "text": "".join(x[0] for x in q)}
+
+def pieces(c, n=20):
+    """確認用。20文字くらいずつ、単語の切れ目で分ける"""
+    ch, i, out = c["chars"], 0, []
+    while i < len(ch):
+        j = min(len(ch), i + n)
+        while i + 8 < j < len(ch) and not ch[j][3]: j -= 1
+        if j - i >= 4: out.append(cut(c, i, j))
+        i = j
+    return [p for p in out if len(p["video"]) >= 10]
+
+def moving(c):
+    """学習用。毎回ちがう場所と長さで切り出す"""
+    ch, out = c["chars"], []
+    for _ in range(max(1, round(len(ch) / 25))):
+        n = min(len(ch), random.choice([5, 8, 12, 16, 20, 30, 40])); i = random.randint(0, len(ch) - n)
+        if n >= 2: out.append(cut(c, i, i + n))
+    return [p for p in out if 10 <= len(p["video"]) <= 400]
+
+def main():
+    if not os.environ.get("NOSETUP"): subprocess.run(f"{sys.executable} -m pip install -q 'transformers==4.53.3' einops mediapipe python_speech_features librosa deepspeed sentencepiece", shell=True, check=True)
+    import torch, torch.nn.functional as F
+    from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+    D = torch.load(max(glob.glob(f"{INPUT}/**/mouth.pt", recursive=True), key=os.path.getmtime), weights_only=False); dev = "cuda" if torch.cuda.is_available() else "cpu"
+    p = AutoProcessor.from_pretrained(REPO, trust_remote_code=True); m = AutoModelForSpeechSeq2Seq.from_pretrained(REPO, trust_remote_code=True).float().to(dev); tk = p.tokenizer; bos, eos, pad = (tk.convert_tokens_to_ids(x) for x in ("<s>", "</s>", "<pad>")); unk = tk.unk_token_id
+    say(REPO, f"{sum(q.numel() for q in m.parameters()) / 1e6:.0f}M", dev, torch.cuda.get_device_name(0) if dev == "cuda" else "", "番号", bos, eos, pad, unk)
+    held = [c for c in D if c.get("held") or (c["kind"] == "talk" and HOLD.search(c["who"]))]; H = {id(c) for c in held}; tr = [c for c in D if id(c) not in H]; mins = lambda cs: sum(len(c["video"]) for c in cs) / 1500; rnd = random.Random(0)
+    def some(cs, n): q = [z for c in cs for z in pieces(c)]; rnd.shuffle(q); return q[:n]
+    G = {"普段の話": some([c for c in held if c["kind"] == "talk"], 150), "会見など": some([c for c in held if c["kind"] == "press"], 60)}; say(f"学習: 普段の話 {mins([c for c in tr if c['kind'] == 'talk']):.0f}分 / 会見 {mins([c for c in tr if c['kind'] == 'press']):.0f}分 / 確認", {g: len(x) for g, x in G.items()}); assert tr and G["普段の話"]
+    ids = lambda t: [i for i in tk(t, add_special_tokens=False)["input_ids"] if i != unk]
+    def batch(xs, train):
+        T = max(len(x["video"]) for x in xs); V = torch.zeros(len(xs), T, 1, 88, 88); M = torch.ones(len(xs), T, dtype=torch.bool); Y = [[bos] + ids(x["text"]) + [eos] for x in xs]; L = max(map(len, Y)); Z = torch.full((len(xs), L), pad)
+        for i, x in enumerate(xs):
+            v = x["video"].float().div(255)
+            if train:
+                if random.random() < .5: v = v.flip(2)
+                v = (v * random.uniform(.8, 1.2) + random.uniform(-.1, .1)).clamp(0, 1); dx, dy = random.randint(-5, 5), random.randint(-5, 5); v = torch.roll(v, (dy, dx), (1, 2)); w = random.randint(0, min(10, len(v) // 6)); s = random.randint(0, len(v) - w); v[s:s + w] = v.mean()
+            V[i, :len(v), 0] = (v - .421) / .165; M[i, :len(v)] = False; Z[i, :len(Y[i])] = torch.tensor(Y[i])
+        return V.to(dev), M.to(dev), Z.to(dev)
+    amp = lambda: torch.autocast("cuda", dtype=torch.float16, enabled=dev == "cuda")
+    def loss_of(xs, train):
+        V, M, Z = batch(xs, train)
+        with amp(): g = m(pixel_values=V, padding_mask=M, decoder_input_ids=Z[:, :-1], decoder_attention_mask=(Z[:, :-1] != pad).long(), use_cache=False).logits
+        return F.cross_entropy(g.float().transpose(1, 2), Z[:, 1:], ignore_index=pad, label_smoothing=.1 if train else 0.)
+    def pack(xs, most=24):
+        out, cur = [], []
+        for x in sorted(xs, key=lambda x: len(x["video"]) * random.uniform(.9, 1.1)):
+            if cur and (len(cur) >= most or max(len(y["video"]) for y in cur + [x]) * (len(cur) + 1) > FRAMES): out.append(cur); cur = []
+            cur.append(x)
+        if cur: out.append(cur)
+        random.shuffle(out); return out
+    def losses():
+        m.eval(); r = []
+        with torch.no_grad():
+            for x in G.values(): r.append(round(sum(loss_of([z], False).item() for z in x) / max(1, len(x)), 3))
+        return r
+    def read(x):
+        V, M, _ = batch([x], False)
+        with torch.no_grad(), amp(): e = m.avhubert(pixel_values=V, padding_mask=M); o = m.generate(input_values=torch.zeros(1, V.shape[1], 104, device=dev), padding_mask=M, encoder_outputs=e, num_beams=5, max_new_tokens=50)
+        return re.sub(r"[、。,.!?！？「」\s]+", "", tk.decode(o[0], skip_special_tokens=True))
+    def test(name):
+        m.eval(); r = {g: [(z["text"], read(z)) for z in x] for g, x in G.items()}
+        say(f"== {name}", {g: f"間違い {100 * sum(min(cer(a, b), 9 * len(a)) for a, b in q) / max(1, sum(len(a) for a, _ in q)):.1f}% / 決まり文句 正解{100 * sum(bool(STOCK.search(a)) for a, _ in q) / max(1, len(q)):.0f}% 読み{100 * sum(bool(STOCK.search(b)) for _, b in q) / max(1, len(q)):.0f}%" for g, q in r.items()}); return r
+    old = test("学習前"); say("損失", losses())
+    ps = [q for n, q in m.named_parameters() if "feature_extractor_audio" not in n]; [q.requires_grad_(False) for n, q in m.named_parameters() if "feature_extractor_audio" in n]
+    de = {id(q) for n, q in m.named_parameters() if not n.startswith("avhubert.")}; opt = torch.optim.AdamW([{"params": [q for q in ps if id(q) not in de], "lr": LR}, {"params": [q for q in ps if id(q) in de], "lr": LR * 2}], weight_decay=.01); base = [LR, LR * 2]
+    sc = torch.amp.GradScaler("cuda", enabled=dev == "cuda"); t0 = time.time(); it = n = tot = ep = bad = 0; best = (9e9, None); done = lambda: (time.time() - t0) / 3600 / HOURS; small = 0
+    def check():
+        nonlocal best, bad
+        v = losses(); s = v[0] + .3 * v[1]; good = s < best[0]; bad = 0 if good else bad + 1
+        if good: best = (s, it); torch.save({a: q.detach().half().cpu() for a, q in m.state_dict().items()}, f"{OUT}/big.pt")
+        say(f"  {ep}周目 {it}回 学習 {tot / max(1, n):.3f} 確認 {v}", "← 最良" if good else "", f"{torch.cuda.max_memory_allocated() / 2**30:.1f}GB" if dev == "cuda" else ""); m.train()
+    m.train()
+    while done() < 1 and bad < 6:
+        ep += 1
+        for b in pack([x for c in tr for x in moving(c)]):
+            try:
+                l = loss_of(b, True); opt.zero_grad(set_to_none=True); sc.scale(l).backward()
+            except torch.cuda.OutOfMemoryError:
+                l = None; opt.zero_grad(set_to_none=True); torch.cuda.empty_cache(); FRAMES_ = globals()["FRAMES"]; globals()["FRAMES"] = max(200, int(FRAMES_ * .8)); small += 1; say("メモリが足りないので、一度に載せる量を減らします", globals()["FRAMES"]); assert small < 8, "メモリが足りません"; break
+            sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.); f = min(1, (it + 1) / 500) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02)
+            for g, z in zip(opt.param_groups, base): g["lr"] = z * f
+            sc.step(opt); sc.update(); it += 1; tot += l.item(); n += 1
+            if it in (1, 100): say(f"  {it}回目 {(time.time() - t0) / it:.2f}秒/回 損失 {l.item():.2f}")
+            if it % EVERY == 0: check(); tot = n = 0
+            if done() >= 1 or bad >= 6: break
+    check(); m.load_state_dict({a: q.float() for a, q in torch.load(f"{OUT}/big.pt", weights_only=True).items()}); say("一番よかったのは", best[1], "回目"); new = test("学習後")
+    for g in G:
+        for (t, o), (_, z) in list(zip(old[g], new[g]))[:15]: print(f"{g} 正解: {t} | 学習前: {o} | 学習後: {z}", flush=True)
+    say("全部おわり")
+
+if __name__ == "__main__": main()

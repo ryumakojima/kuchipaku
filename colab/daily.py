@@ -64,8 +64,9 @@ def main():
     cur = k.load_reader(f"{BASE}/model.pt"); fr = k.FRAMING; say("切り出し方", fr)
     if not os.environ.get("NOSETUP"): hear(); pair(FEAT, "feat", sys.executable, dict(os.environ), TK, fr, each=2); say("口の特徴が終わりました")
     F = {}; [F.update(torch.load(f, weights_only=False)) for f in glob.glob(f"{W}/feat*.pt")]
-    talk = [{**sub(x, ch, src[f]), "who": who.get(src[f], "?")} for f, x in F.items() if f in src and os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]; del F; a = mins(talk)
-    by = {c["src"]: c["who"] for c in talk}; talk = [{**c, "who": by[c["src"]]} for c in matched(cur, talk)]; say(f"普段の話: {a:.0f}分 → 口と合っている {mins(talk):.0f}分 / 動画 {len({c['src'] for c in talk})}本"); print("   人ごと（分）", {w[:16]: round(mins([c for c in talk if c["who"] == w])) for w in Counter(c["who"] for c in talk)}, flush=True)
+    num = {f: i for i, f in enumerate(sorted(F))}; name = sorted(F)
+    talk = [{**sub([*x, torch.stack([torch.full((len(x[0]),), num[f]), torch.arange(len(x[0]))], 1).int()], ch, src[f]), "who": who.get(src[f], "?")} for f, x in F.items() if f in src and os.path.exists(f"{TK}/{f[:-4]}.asr") for ch in segments(json.load(open(f"{TK}/{f[:-4]}.asr", encoding="utf-8")))]; del F; a = mins(talk)
+    by = {c["src"]: c["who"] for c in talk}; talk = [{**c, "feats": c["feats"][:-1], "who": by[c["src"]], "file": name[int(c["feats"][-1][0, 0])], "from": int(c["feats"][-1][0, 1])} for c in matched(cur, talk)]; say(f"普段の話: {a:.0f}分 → 口と合っている {mins(talk):.0f}分 / 動画 {len({c['src'] for c in talk})}本"); print("   人ごと（分）", {w[:16]: round(mins([c for c in talk if c["who"] == w])) for w in Counter(c["who"] for c in talk)}, flush=True)
     torch.save([{**c, "feats": c["feats"][:1]} for c in talk], f"{OUT}/talk.pt")
     press = [c for c in torch.load(glob.glob(f"{INPUT}/**/long.pt", recursive=True)[0], weights_only=False) if not c["src"].startswith("http")]; far = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16) % 8 == 0      # 会見の確認用の人は、これまでと同じ
     cut = lambda cs: [p for c in cs for p in k.pieces(c)]; h = lambda c: hashlib.md5((c["src"] + c["text"]).encode()).hexdigest()
