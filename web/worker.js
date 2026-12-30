@@ -194,7 +194,7 @@ function weigh() {                             // 空いているときに、文
     const t = todo, b = meta.base[t.n]; base[t.n] ||= (await S.encoder.run({ feats: new ort.Tensor("float32", Float32Array.from(new Int16Array(Uint8Array.from(atob(b.f), c => c.charCodeAt(0)).buffer), x => x * b.k), [1, atob(b.f).length / 1024, 512]) })).cross;
     for (const d of await choose(base[t.n], t.tree, null, 1e9)) t.sum.set(d.p.key, d.path.map((x, i) => (t.sum.get(d.p.key)?.[i] || 0) + x / meta.base.length));
     if (++t.n === meta.base.length) {
-      for (const [k, v] of t.sum) usual.set(k, v.map(x => +x.toFixed(2)));
+      for (const [k, v] of t.sum) usual.set(k, v.map((x, i) => +(x - (meta.shift ? meta.shift[Math.min(i, meta.shift.length - 1)] : 0)).toFixed(2)));      // はじめから入っている文の出やすさ（学習前のモデル）に合わせる
       todo = null; gather(); post("usual", { version: meta.version, map: mine.filter(p => usual.has(p.key)).map(p => [p.key, usual.get(p.key)]) }); return;
     }
     setTimeout(weigh, 30);

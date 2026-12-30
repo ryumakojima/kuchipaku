@@ -165,6 +165,10 @@ sh(f"{sys.executable} -m pip install -q einops linear-attention-transformer==0.1
 if not os.path.exists("ckpt/visual.pth"):
     sh("wget -q -O v.part https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth && mv v.part ckpt/visual.pth")
 state = glob.glob("/kaggle/input/**/kuchipaku_state.bin", recursive=True)
+old = [f for f in state if "kuchipaku-colab" in f] if any("kuchipaku-colab" not in f for f in state) else []      # 一覧から選ぶ学習をする前のモデル。文の出やすさの計算に使う
+if old:
+    os.makedirs("prior", exist_ok=True); state = [f for f in state if f not in old]
+    with tarfile.open(old[0]) as t: t.extract("data/model.pt", f"{W}/prior", filter="data")
 if state:
     with tarfile.open(max(state, key=os.path.getmtime)) as t:
         t.extract("data/model.pt", W, filter="data")
@@ -175,7 +179,7 @@ else:                                      # まだ学習していないので�
     if not os.path.exists("data/model.pt"): sh("wget -q -O m.part https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth && mv m.part data/model.pt")
 FILES = __FILES__
 for n, c in FILES.items(): open(n, "w", encoding="utf-8").write(c)
-sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m data/cache/clips.pt phrases.txt")
+sh(f"MULTIVSR={W}/multivsr KUCHI={W} {sys.executable} export.py ckpt/visual.pth data/model.pt /kaggle/working/m data/cache/clips.pt phrases.txt prior/data/model.pt")
 '''
 
 
@@ -208,7 +212,7 @@ def web(s):
             Path(d, "kernel-metadata.json").write_text(json.dumps({
                 "id": name, "title": "kuchipaku-web", "code_file": "web.py", "language": "python", "kernel_type": "script",
                 "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [],
-                **(source(s) if s["trained"] else {"kernel_sources": [], "dataset_sources": []})}))
+                **(source(s) if s["trained"] else {"kernel_sources": []}), "dataset_sources": [f"{USER}/kuchipaku-colab"] if s["trained"] else []}))
             code, out = kaggle("push", "-p", d)
         print(out)
         if code == 0 and "successfully pushed" in out: w.update(running=True, run=s["trained"])

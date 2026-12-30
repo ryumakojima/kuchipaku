@@ -1,10 +1,10 @@
 {
- "good": "colab",
+ "good": "q",
  "running": null,
  "phase": "collect",
  "level": 2,
  "runs": 9,
- "trained": 5,
+ "trained": 6,
  "fails": 0,
  "dry": false,
  "stopped": false,

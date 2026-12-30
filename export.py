@@ -87,7 +87,7 @@ def usual_of(m, base, texts):
                 for j, i in enumerate(q): S[i] += np.cumsum(p[j, :len(I[i])]) / len(base)
     return np.concatenate(S).clip(-650, 0).__mul__(50).round().astype("<i2").tobytes()
 
-def main(vis, mod, out, cache=None, phrases=None):
+def main(vis, mod, out, cache=None, phrases=None, prior=None):
     os.makedirs(out, exist_ok=True); k.DEV = "cpu"
     v = Visual(k.load_visual(vis)).eval(); m = k.load_reader(mod).float().eval()
     T = 20; x = torch.rand(T, 15, 96, 96); f = torch.randn(1, T, 512)
@@ -111,15 +111,21 @@ def main(vis, mod, out, cache=None, phrases=None):
     open(f"{out}/tokens.json", "w").write(json.dumps(tk))
     x = ((np.arange(8*5*96*96*3) * 37 % 256) / 255).astype(np.float32).reshape(8, 15, 96, 96)
     test = ort.InferenceSession(f"{out}/visual.onnx").run(None, {"frames": x})[0].ravel().round(5).tolist()
-    files, h = {}, hashlib.sha256(); base = base_of(cache) if cache and os.path.exists(cache) else None; names = ["tokens", "visual", "encoder", "decoder"]
+    shift = None; files, h = {}, hashlib.sha256(); base = base_of(cache) if cache and os.path.exists(cache) else None; names = ["tokens", "visual", "encoder", "decoder"]
     if base and phrases and os.path.exists(phrases):                        # はじめから入れておく文と、その出やすさ
-        t = open(phrases, encoding="utf-8").read(); open(f"{out}/phrases.txt", "w", encoding="utf-8").write(t); open(f"{out}/usual.bin", "wb").write(usual_of(m, base, [x for x in t.split("\n") if x])); names += ["phrases", "usual"]
+        t = open(phrases, encoding="utf-8").read(); open(f"{out}/phrases.txt", "w", encoding="utf-8").write(t); rows = [x for x in t.split("\n") if x]; u = usual_of(m, base, rows); names += ["phrases", "usual"]
+        if prior and os.path.exists(prior):                                 # 出やすさは学習前のモデルで計算したほうが当たる（12/30 の試験）。端末は新しいモデルで計算するので、平均のずれも渡す
+            new, u = u, usual_of(k.load_reader(prior).float().eval(), base, rows); d = (np.frombuffer(new, "<i2").astype(float) - np.frombuffer(u, "<i2")) / 50; by, at = {}, 0
+            for x in rows:
+                for i in range(len(k.tok.encode(k.spell(k.clean(x)))) + 1): by.setdefault(i, []).append(d[at]); at += 1
+            shift = [round(float(np.mean(by[i])), 2) for i in sorted(by)]; print("出やすさのずれ", shift)
+        open(f"{out}/usual.bin", "wb").write(u)
     for name in names:
         src = f"{out}/{name}" + {"tokens": ".json", "phrases": ".txt", "usual": ".bin"}.get(name, ".onnx"); b = open(src, "rb").read(); h.update(b); parts = []
         for i in range(0, len(b), 48 * 2**20):
             parts.append(f"{name}.{i // (48 * 2**20)}.bin"); open(f"{out}/{parts[-1]}", "wb").write(b[i:i + 48 * 2**20])
         files[name] = {"bytes": len(b), "parts": parts}; os.remove(src)
-    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test, "base": base}, open(f"{out}/meta.json", "w"))
+    json.dump({"version": h.hexdigest()[:12], "framing": k.FRAMING, "prompt": k.PROMPT, "eot": k.EOT, "files": files, "test": test, "base": base, "shift": shift}, open(f"{out}/meta.json", "w"))
     print("合計", sum(f["bytes"] for f in files.values()) // 2**20, "MB")
 
-if __name__ == "__main__": main(*sys.argv[1:6])
+if __name__ == "__main__": main(*sys.argv[1:7])
