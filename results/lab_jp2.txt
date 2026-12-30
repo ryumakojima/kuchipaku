@@ -1,53 +1,52 @@
-ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
-dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
-ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
-gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
-gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
-gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
-diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
-[2分] {'学習に使っていない動画': 115, '会見など': 60}
-WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+{"stream_name":"stdout","time":635.956835782,"data":"学習に使っていない動画 {\"正解\": \"がいいかな点が直線上にあればとを係数に\", \"avista-base\": \"現場の実�
+{"stream_name":"stdout","time":635.956839542,"data":"会見など {\"正解\": \"実現していきたいと考えております�
+会見など {"正解": "と官房長官で", "avista-base": "私の質問を終わりたいと思います"}
+会見など {"正解": "ためにも成長する経済により企業収益の改善", "avista-base": "二十四年度から二十四年度までの間において"}
+{"stream_name":"stdout","time":635.956851222,"data":"会見など {\"正解\": \"し通常に近い経済社会活動を一日も早く\", \"avista-base\": \"私の地�
+会見など {"正解": "決定をされましたけれども", "avista-base": "どうもありがとうございましたけれども"}
+会見など {"正解": "おいても厳しい", "avista-base": "どうもありがとうございました"}
+会見など {"正解": "率の上昇もよく", "avista-base": "御承知のとおりでございます"}
+{"stream_name":"stdout","time":635.956891802,"data":"会見など {\"正解\": \"ばよいでしょうか国がどこまで負�
+会見など {"正解": "しっかり出すことだというふうに思ってお", "avista-base": "お願いをしたいというふうに思っております"}
+{"stream_name":"stdout","time":635.956900032,"data":"会見など {\"正解\": \"いきます次に�
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - processing_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - configuration_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-[2026-12-30 15:13:40,840] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - modeling_resnet.py
 - configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - modeling_avhubert.py
 - modeling_resnet.py
 - decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-{"stream_name":"stdout","time":145.902860086,"data":"[2分] avista-base v_wave 試し: どう考えておりますか 正解: 実現していきたいと考えております�
-{"stream_name":"stdout","time":147.911418138,"data":"[2分] avista-base v_zero 試し: どう考えておりますか 正解: 実現していきたいと考えております�
-{"stream_name":"stdout","time":149.970716606,"data":"[2分] avista-base v_bool 試し: どう考えておりますか 正解: 実現していきたいと考えております�
-[3分] avista-base v_none だめ                               ~~~~~~~^^^^^^^^^^^^^^^^^^
+{"stream_name":"stdout","time":659.179207,"data":"[11分] avista-large v_wave 試し: と考えております 正解: 実現していきたいと考えております�
+{"stream_name":"stdout","time":662.619902237,"data":"[11分] avista-large v_zero 試し: しっかりと考えております 正解: 実現していきたいと考えております�
+{"stream_name":"stdout","time":666.263265798,"data":"[11分] avista-large v_bool 試し: しっかりと考えております 正解: 実現していきたいと考えております�
+[11分] avista-large v_none だめ                             ~~~~~~~^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 178, in forward
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-large/0586987607aee5c91421b2bc0320a7e864582bc3/modeling_avhubert.py", line 178, in forward
     features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 46, in forward
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-large/0586987607aee5c91421b2bc0320a7e864582bc3/modeling_avhubert.py", line 46, in forward
     x = self.proj(x)  # [B, T, F]
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
@@ -58,3 +57,4 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
     return F.linear(input, self.weight, self.bias)
            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
+[20分] avista-large 学習に使っていない動画 おわり
