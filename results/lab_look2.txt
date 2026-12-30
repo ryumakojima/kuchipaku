@@ -1,3 +1,1400 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+===== enactic/avista-base apache-2.0 False [('.gitattributes', 0), ('README.md', 0), ('config.json', 0), ('configuration_avhubert.py', 0), ('configuration_resnet.py', 0), ('decoder.py', 0), ('feature_extraction_avhubert.py', 0), ('generation_config.json', 0), ('modeling_avhubert.py', 0), ('modeling_
+===== enactic/avista-large apache-2.0 False [('.gitattributes', 0), ('README.md', 0), ('config.json', 0), ('configuration_avhubert.py', 0), ('configuration_resnet.py', 0), ('decoder.py', 0), ('feature_extraction_avhubert.py', 0), ('generation_config.json', 0), ('modeling_avhubert.py', 0), ('modeling
+===== enactic/japanese-avhubert-base apache-2.0 False [('.gitattributes', 0), ('README.md', 0), ('config.json', 0), ('configuration_avhubert.py', 0), ('configuration_resnet.py', 0), ('decoder.py', 0), ('feature_extraction_avhubert.py', 0), ('model.safetensors', 391), ('modeling_avhubert.py', 0), ('m
+===== enactic/japanese-avhubert-large apache-2.0 False [('.gitattributes', 0), ('README.md', 0), ('config.json', 0), ('configuration_avhubert.py', 0), ('configuration_resnet.py', 0), ('decoder.py', 0), ('feature_extraction_avhubert.py', 0), ('model.safetensors', 1238), ('modeling_avhubert.py', 0), (
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+##### enactic/avista-base/README.md
+---
+library_name: transformers
+tags:
+- AVSR
+- AVHuBERT
+language:
+- ja
+pipeline_tag: automatic-speech-recognition
+base_model:
+- enactic/japanese-avhubert-base
+metrics:
+- cer
+license: apache-2.0
+---
+<div align="center">
+    <video width="80%" controls>
+        <source src="https://huggingface.co/datasets/enactic/assets/resolve/main/AVista%20demo.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+</div>
+# AVista Base 🐦‍🔥
+This is AVHuBERT (Audio-Visual Hidden Unit BERT) Base model for AVSR (Audio-Visual Speech Recognition) task, derived from [`enactic/japanese-avhubert-base`](https://huggingface.co/enactic/japanese-avhubert-base).
+This model is fine-tuned on approximately 1,300h of Japanese audio-visual dataset.
+## Usage
+Please install dependencies first.
+```bash
+$ pip install git+https://github.com/reazon-research/ReazonSpeech.git#subdirectory=pkg/avsr
+```
+### Using `transformers` directly
+You can load AVSR models by directly using Hugging Face transformers if you trust our remote code.
+```python
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+processor = AutoProcessor.from_pretrained("enactic/avista-base", trust_remote_code=True)
+model = AutoModelForSpeechSeq2Seq.from_pretrained("enactic/avista-base", trust_remote_code=True)
+inputs = processor(raw_audio="path/to/audio", raw_video="path/to/video")
+# If mouth extraction is not performed, you can add `extract_mouth=True`
+inputs = processor(raw_audio="path/to/audio", raw_video="path/to/video", extract_mouth=True)
+outputs = model.generate(**inputs, num_beams=5, max_new_tokens=256)
+transcription = processor.decode(outputs[0], skip_special_tokens=True)
+```
+### Using `reazonspeech.avsr` package
+You can also load AVSR models by using reazonspeech.avsr. If you don't want to use remote code for security reasons for example, you can use the following code.
+```python
+from reazonspeech.avsr import AVHubertProcessor, AVHubertForConditionalGeneration
+processor = AVHubertProcessor.from_pretrained("enactic/avista-base")
+model = AVHubertForConditionalGeneration.from_pretrained("enactic/avista-base")
+inputs = processor(raw_audio="path/to/audio", raw_video="path/to/video")
+# If mouth extraction is not performed, you can add `extract_mouth=True`
+inputs = processor(raw_audio="path/to/audio", raw_video="path/to/video", extract_mouth=True)
+outputs = model.generate(**inputs, num_beams=5, max_new_tokens=256)
+transcription = processor.decode(outputs[0], skip_special_tokens=True)
+```
+## Test Results
+We report the Character Error Rate (CER) on an out-of-domain evaluation dataset that was internally collected for AVSR benchmarking.
+The following table presents the benchmark results of this model and Japanese ASR models under different noise levels and noise types.
+Details of the dataset and the complete benchmark results can be found [here](https://huggingface.co/datasets/enactic/avsr-leaderboard).
+**+ ReazonSpeech Speech**
+| Model               | #Params |  N/A   | SNR=10 |  SNR=5 |   SNR=0 |  SNR=-5 |
+| :------------------ | ------: | -----: | -----: | -----: | ------: | ------: |
+| AVista Base         |   156M | 27.46% | 35.84% | 43.17% |  54.74% |  72.09% |
+| reazonspeech k2     |   159M |  7.42% |  9.13% | 19.47% |  71.61% | 104.15% |
+| reazonspeech nemo   |   619M |  8.50% | 11.74% | 25.38% |  77.65% | 103.42% |
+| reazonspeech espnet |   118M |  7.44% |  9.20% | 16.58% |  69.34% | 103.22% |
+| whisper large-v3    | 1,550M |  7.75% |  8.70% | 12.81% |  49.34% | 100.53% |
+| whisper medium      |   769M | 10.07% | 13.23% | 19.21% |  50.56% |  99.27% |
+| whisper small       |   244M | 10.82% | 19.82% | 28.98% |  69.69% | 108.56% |
+**+ JSUT Speech**
+| Model               | #Params |  N/A   | SNR=10 |  SNR=5 |   SNR=0 |  SNR=-5 |
+| :------------------ | ------: | -----: | -----: | -----: | ------: | ------: |
+| AVista Base         |   156M | 27.46% | 34.30% | 39.15% |  45.85% |  55.92% |
+| reazonspeech k2     |   159M |  7.42% |  8.49% | 21.94% |  70.81% |  93.04% |
+| reazonspeech nemo   |   619M |  8.50% | 10.93% | 29.06% |  83.77% |  98.76% |
+| reazonspeech espnet |   118M |  7.44% |  8.30% | 14.45% |  66.15% |  69.34% |
+| whisper large-v3    | 1,550M |  7.75% |  8.69% | 13.03% |  60.24% |  98.67% |
+| whisper medium      |   769M | 10.07% | 12.27% | 18.80% |  58.00% |  97.35% |
+| whisper small       |   244M | 10.82% | 19.44% | 26.75% |  71.33% | 101.84% |
+**+ Babble**
+| Model               | #Params |  N/A   | SNR=10 |  SNR=5 |   SNR=0 |  SNR=-5 |
+| :------------------ | ------: | -----: | -----: | -----: | ------: | ------: |
+| AVista Base         |   156M | 27.46% | 31.93% | 41.20%  | 59.15% |  86.28% |
+| reazonspeech k2     |   159M |  7.42% |  8.24% | 10.17% |  21.65% |  61.57% |
+| reazonspeech nemo   |   619M |  8.50% | 10.40% | 14.83% |  31.74% |  77.29% |
+| reazonspeech espnet |   118M |  7.44% |  8.85% | 11.75% |  24.59% |  67.27% |
+| whisper large-v3    | 1,550M |  7.75% |  8.95% | 12.50% |  30.09% |  81.60% |
+| whisper medium      |   769M | 10.07% | 12.52% | 18.18% |  42.27% |  95.43% |
+| whisper small       |   244M | 10.82% | 19.72% | 28.24% |  56.72% | 109.61% |
+**+ Music**
+| Model               | #Params |  N/A   | SNR=10 |  SNR=5 |  SNR=0 |  SNR=-5 |
+| :------------------ | ------: | -----: | -----: | -----: | -----: | ------: |
+| AVista Base         |   156M | 27.46% | 31.74% | 37.15% | 49.03% |  65.76% |
+| reazonspeech k2     |   159M |  7.42% |  7.69% |  8.33% |  9.49% |  16.90% |
+| reazonspeech nemo   |   619M |  8.50% |  9.28% |  9.97% | 13.65% |  24.61% |
+| reazonspeech espnet |   118M |  7.44% |  7.86% |  8.57% | 10.41% |  16.62% |
+| whisper large-v3    | 1,550M |  7.75% |  8.16% |  9.01% | 11.23% |  21.26% |
+| whisper medium      |   769M | 10.07% | 11.13% | 12.97% | 16.45% |  31.62% |
+| whisper small       |   244M | 10.82% | 18.02% | 19.86% | 26.82% |  47.69% |
+**+ Environmental Noise**
+| Model               | #Params |  N/A   | SNR=10 |  SNR=5 |  SNR=0 | SNR=-5 |
+| :------------------ | ------: | -----: | -----: | -----: | -----: | -----: |
+| AVista Base         |   156M | 27.46% | 31.34% | 34.80% | 41.53% | 49.72% |
+| reazonspeech k2     |   159M |  7.42% |  8.07% |  8.68% | 10.32% | 15.53% |
+| reazonspeech nemo   |   619M |  8.50% |  9.31% | 10.16% | 12.71% | 18.32% |
+| reazonspeech espnet |   118M |  7.44% |  8.00% |  8.63% | 10.06% | 14.54% |
+| whisper large-v3    | 1,550M |  7.75% |  8.46% |  9.17% | 11.98% | 19.36% |
+| whisper medium
+##### enactic/avista-base/config.json
+{
+  "activation_dropout": 0.1,
+  "activation_fn": "gelu",
+  "apply_mask": false,
+  "architectures": [
+    "AVHubertForConditionalGeneration"
+  ],
+  "attention_dropout": 0.0,
+  "audio_dropout": 0.0,
+  "audio_feat_dim": 104,
+  "auto_map": {
+    "AutoConfig": "configuration_avhubert.AVHubertConfig",
+    "AutoModelForSpeechSeq2Seq": "modeling_avhubert.AVHubertForConditionalGeneration"
+  },
+  "bos_token": "<s>",
+  "bos_token_id": 3000,
+  "conv_bias": false,
+  "conv_dim": [
+    512,
+    512,
+    512,
+    512,
+    512,
+    512,
+    512
+  ],
+  "conv_kernel": [
+    10,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "conv_pos": 128,
+  "conv_pos_groups": 16,
+  "conv_stride": [
+    5,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "ctc_loss_reduction": "mean",
+  "ctc_loss_weight": 0.3,
+  "ctc_zero_infinity": false,
+  "decoder_activation_dropout": 0.0,
+  "decoder_attention_dropout": 0.1,
+  "decoder_attention_heads": 4,
+  "decoder_dropout": 0.1,
+  "decoder_embed_dim": 768,
+  "decoder_ffn_embed_dim": 3072,
+  "decoder_layerdrop": 0.0,
+  "decoder_layers": 6,
+  "decoder_learned_pos": false,
+  "decoder_normalize_before": false,
+  "do_stable_layer_norm": true,
+  "dropout": 0.0,
+  "dropout_features": 0.0,
+  "dropout_input": 0.0,
+  "encoder_attention_heads": 12,
+  "encoder_embed_dim": 768,
+  "encoder_ffn_embed_dim": 3072,
+  "encoder_layerdrop": 0.1,
+  "encoder_layers": 12,
+  "eos_token": "</s>",
+  "eos_token_id": 3001,
+  "extractor_mode": "default",
+  "feature_grad_mult": 1.0,
+  "final_dim": 0,
+  "final_dropout": 0.0,
+  "freeze_base_model": false,
+  "freeze_feature_encoder": true,
+  "id2label": {
+    "0": "LABEL_0",
+    "1": "LABEL_1",
+    "2": "LABEL_2",
+    "3": "LABEL_3",
+    "4": "LABEL_4",
+    "5": "LABEL_5",
+    "6": "LABEL_6",
+    "7": "LABEL_7",
+    "8": "LABEL_8",
+    "9": "LABEL_9",
+    "10": "LABEL_10",
+    "11": "LABEL_11",
+    "12": "LABEL_12",
+    "13": "LABEL_13",
+    "14": "LABEL_14",
+    "15": "LABEL_15",
+    "16": "LABEL_16",
+    "17": "LABEL_17",
+    "18": "LABEL_18",
+    "19": "LABEL_19",
+    "20": "LABEL_20",
+    "21": "LABEL_21",
+    "22": "LABEL_22",
+    "23": "LABEL_23",
+    "24": "LABEL_24",
+    "25": "LABEL_25",
+    "26": "LABEL_26",
+    "27": "LABEL_27",
+    "28": "LABEL_28",
+    "29": "LABEL_29",
+    "30": "LABEL_30",
+    "31": "LABEL_31",
+    "32": "LABEL_32",
+    "33": "LABEL_33",
+    "34": "LABEL_34",
+    "35": "LABEL_35",
+    "36": "LABEL_36",
+    "37": "LABEL_37",
+    "38": "LABEL_38",
+    "39": "LABEL_39",
+    "40": "LABEL_40",
+    "41": "LABEL_41",
+    "42": "LABEL_42",
+    "43": "LABEL_43",
+    "44": "LABEL_44",
+    "45": "LABEL_45",
+    "46": "LABEL_46",
+    "47": "LABEL_47",
+    "48": "LABEL_48",
+    "49": "LABEL_49",
+    "50": "LABEL_50",
+    "51": "LABEL_51",
+    "52": "LABEL_52",
+    "53": "LABEL_53",
+    "54": "LABEL_54",
+    "55": "LABEL_55",
+    "56": "LABEL_56",
+    "57": "LABEL_57",
+    "58": "LABEL_58",
+    "59": "LABEL_59",
+    "60": "LABEL_60",
+    "61": "LABEL_61",
+    "62": "LABEL_62",
+    "63": "LABEL_63",
+    "64": "LABEL_64",
+    "65": "LABEL_65",
+    "66": "LABEL_66",
+    "67": "LABEL_67",
+    "68": "LABEL_68",
+    "69": "LABEL_69",
+    "70": "LABEL_70",
+    "71": "LABEL_71",
+    "72": "LABEL_72",
+    "73": "LABEL_73",
+    "74": "LABEL_74",
+    "75": "LABEL_75",
+    "76": "LABEL_76",
+    "77": "LABEL_77",
+    "78": "LABEL_78",
+    "79": "LABEL_79",
+    "80": "LABEL_80",
+    "81": "LABEL_81",
+    "82": "LABEL_82",
+    "83": "LABEL_83",
+    "84": "LABEL_84",
+    "85": "LABEL_85",
+    "86": "LABEL_86",
+    "87": "LABEL_87",
+    "88": "LABEL_88",
+    "89": "LABEL_89",
+    "90": "LABEL_90",
+    "91": "LABEL_91",
+    "92": "LABEL_92",
+    "93": "LABEL_93",
+    "94": "LABEL_94",
+    "95": "LABEL_95",
+    "96": "LABEL_96",
+    "97": "LABEL_97",
+    "98": "LABEL_98",
+    "99": "LABEL_99"
+  },
+  "id2token": {
+    "0": "<unk>",
+    "1": "\u3002",
+    "10": "\u3067",
+    "100": "\u6642",
+    "1000": "\u5343",
+    "1001": "\u6839",
+    "1002": "\u307b\u3057\u3044",
+    "1003": "\u3053\u308c\u307e\u3067",
+    "1004": "\u653b",
+    "1005": "\u5207\u308a",
+    "1006": "\u904e",
+    "1007": "\u50cd",
+    "1008": "\u99c5",
+    "1009": "\u5927\u5b66",
+    "101": "\u3067\u3082",
+    "1010": "\u53d7\u3051",
+    "1011": "\u4e00\u3064",
+    "1012": "\u65ad",
+    "1013": "\u4ed5",
+    "1014": "\u30b2",
+    "1015": "\u9662",
+    "1016": "\u308b\u306e\u306f",
+    "1017": "\u57fa",
+    "1018": "\u8d8a",
+    "1019": "\u7d50\u679c",
+    "102": "\u76ee",
+    "1020": "\u6238",
+    "1021": "\u79fb",
+    "1022": "\u306a\u3093\u3068",
+    "1023": "\u5148\u307b\u3069",
+    "1024": "\u5bc4",
+    "1025": "\u843d\u3061",
+    "1026": "\u5099",
+    "1027": "\u8ac7",
+    "1028": "\u30cb\u30e5\u30fc\u30b9",
+    "1029": "\u8abf\u3079",
+    "103": "\u3044\u3066",
+    "1030": "\u30de\u30f3",
+    "1031": "\u7d4c",
+    "1032": "\u4f11",
+    "1033": "\u305c",
+    "1034": "\u6e29",
+    "1035": "\u304c\u51fa\u3066",
+    "1036": "\u5348\u524d",
+    "1037": "\u898b\u305b",
+    "1038": "\u4ee3\u8868",
+    "1039": "\u76f8\u624b",
+    "104": "\u65e5\u672c",
+    "1040": "\u53f3",
+    "1041": "\u6c0f",
+    "1042": "\u6bce",
+    "1043": "\u5bb6\u65cf",
+    "1044": "\u3085",
+    "1045": "\u683c",
+    "1046": "\u305f\u304f\u3055\u3093",
+    "1047": "\u7236",
+    "1048": "\u96f2",
+    "1049": "\u30aa\u30fc",
+    "105": "\u9593",
+    "1050": "\u8a00\u308f\u308c",
+    "1051": "\u8cc7",
+    "1052": "\u96e2",
+    "1053": "\u898f",
+    "1054": "\u5e74\u524d",
+    "1055": "\u3048\u3063",
+    "1056": "\u4eca\u5e74",
+    "1057": "\u9a13",
+    "1058": "\u653e",
+    "1059": "\u9752",
+    "106": "\u4eca",
+    "1060": "\u5929\u6c17",
+    "1061": "\u3044\u308d\u3093\u306a",
+    "1062": "\u4f8b\u3048\u3070",
+    "1063": "\u5c4a",
+    "1064": "\u30d0\u30a4",
+    "1065": "\u8b77",
+    "1066": "\u5d0e",
+    "1067": "\u5b50\u3055\u3093",
+    "1068": "\u307b\u304b",
+    "1069": "\u304a\u308a\u307e\u3059",
+    "107": "\u751f",
+    "1070": "\u5ba4",
+    "1071": "\u3069\u3046\u3044\u3046",
+    "1072": "\u7d39\u4ecb",
+    "1073": "\u5b57",
+    "1074": "\u660e\u65e5",
+    "1075": "\u3055\u308c\u3066\u3044\u307e\u3059",
+    "1076": "\u72b6",
+    "1077": "\u6620\u50cf",
+    "1078": "\u307e\u3063\u305f",
+    "1079": "\u3084\u306f\u308a",
+    "108": "\u3061\u3087\u3063\u3068",
+    "1080": "\u30a9",
+    "1081": "\u7b11",
+    "1082": "\u30aa\u30ea\u30f3\u30d4\u30c3\u30af",
+    "1083": "\u73fe\u5834",
+    "1084": "\u30c0\u30fc",
+    "1085": "\u8a3c",
+    "1086": "\u5e2b",
+    "1087": "\u4eca\u5f8c",
+    "1088": "\u76db",
+    "1089":
+##### enactic/avista-base/preprocessor_config.json
+{
+  "auto_map": {
+    "AutoFeatureExtractor": "feature_extraction_avhubert.AVHubertFeatureExtractor",
+    "AutoProcessor": "processing_avhubert.AVHubertProcessor"
+  },
+  "feature_extractor_type": "AVHubertFeatureExtractor",
+  "image_crop_size": 88,
+  "landmark_indices": [
+    5,
+    411,
+    199,
+    187
+  ],
+  "max_sample_size": null,
+  "min_detection_confidence": 0.5,
+  "min_tracking_confidence": 0.5,
+  "normalize": true,
+  "processor_class": "AVHubertProcessor",
+  "refine_landmarks": false,
+  "sr": 16000,
+  "stack_order_audio": 4,
+  "static_image_mode": false,
+  "transforms": [
+    {
+      "training": "True",
+      "transforms_type": "ToImage"
+    },
+    {
+      "size": "(88, 88)",
+      "training": "True",
+      "transforms_type": "CenterCrop"
+    },
+    {
+      "dtype": "torch.float32",
+      "scale": "True",
+      "training": "True",
+      "transforms_type": "ToDtype"
+    },
+    {
+      "inplace": "False",
+      "mean": "[0.421]",
+      "std": "[0.165]",
+      "training": "True",
+      "transforms_type": "Normalize"
+    }
+  ]
+}
+##### enactic/avista-base/tokenizer_config.json
+{
+  "added_tokens_decoder": {
+    "0": {
+      "content": "<unk>",
+      "lstrip": false,
+      "normalized": false,
+      "rstrip": false,
+      "single_word": false,
+      "special": true
+    },
+    "3000": {
+      "content": "<s>",
+      "lstrip": false,
+      "normalized": false,
+      "rstrip": false,
+      "single_word": false,
+      "special": true
+    },
+    "3001": {
+      "content": "</s>",
+      "lstrip": false,
+      "normalized": false,
+      "rstrip": false,
+      "single_word": false,
+      "special": true
+    },
+    "3002": {
+      "content": "<pad>",
+      "lstrip": false,
+      "normalized": false,
+      "rstrip": false,
+      "single_word": false,
+      "special": true
+    }
+  },
+  "auto_map": {
+    "AutoProcessor": "processing_avhubert.AVHubertProcessor"
+  },
+  "bos_token": "<s>",
+  "clean_up_tokenization_spaces": true,
+  "eos_token": "</s>",
+  "extra_special_tokens": {},
+  "model_max_length": 1000000000000000019884624838656,
+  "pad_token": "<pad>",
+  "padding_side": "right",
+  "processor_class": "AVHubertProcessor",
+  "tokenizer_class": "PreTrainedTokenizerFast",
+  "unk_token": "<unk>"
+}
+##### enactic/japanese-avhubert-base/README.md
+---
+library_name: transformers
+tags:
+- AVSR
+- AVHuBERT
+language:
+- ja
+pipeline_tag: feature-extraction
+license: apache-2.0
+---
+# `reazon-research/japanese-avhubert-base`
+This is a Japanese AVHuBERT (Audio-Visual Hidden Unit BERT) model pretrained in the last iteration.
+AVHuBERT is a self-supervised model for AVSR (Audio-Visual Speech Recognition), robust for a noisy environment by leveraging both audio and visual inputs.
+This model is pretrained on approximately 2,250h of Japanese audio-visual dataset.
+## Usage
+Please install dependencies first.
+```bash
+$ pip install git+https://github.com/reazon-research/ReazonSpeech.git#subdirectory=pkg/avsr
+```
+### Using `transformers` directly
+```python
+from transformers import AutoFeatureExtractor, AutoModel
+extractor = AutoFeatureExtractor.from_pretrained("reazon-research/japanese-avhubert-base", trust_remote_code=True)
+model = AutoModel.from_pretrained("reazon-research/japanese-avhubert-base", trust_remote_code=True)
+inputs = extractor(raw_audio="path/to/audio", raw_video="path/to/video")
+# If mouth extraction is not performed, you can add `extract_mouth=True`
+inputs = extractor(raw_audio="path/to/audio", raw_video="path/to/video", extract_mouth=True)
+outputs = model(**inputs)
+```
+### Using `reazonspeech.avsr` package
+If you do not want to use `trust_remote_code`, please install `reazonspeech.avsr`.
+```python
+from reazonspeech.avsr import AVHubertFeatureExtractor, AVHubertModel
+extractor = AVHubertFeatureExtractor.from_pretrained("reazon-research/japanese-avhubert-base")
+model = AVHubertModel.from_pretrained("reazon-research/japanese-avhubert-base")
+inputs = extractor(raw_audio="path/to/audio", raw_video="path/to/video")
+# If mouth extraction is not performed, you can add `extract_mouth=True`
+inputs = extractor(raw_audio="path/to/audio", raw_video="path/to/video", extract_mouth=True)
+outputs = model(**inputs)
+```
+## Citation
+```
+@misc{reazon-research/japanese-avhubert-base,
+  title={japanese-avhubert-base},
+  author={Sasaki, Yuta},
+  url = {https://huggingface.co/reazon-research/japanese-avhubert-base},
+  year = {2025}
+}
+@article{shi2022avhubert,
+    author  = {Bowen Shi and Wei-Ning Hsu and Kushal Lakhotia and Abdelrahman Mohamed},
+    title = {Learning Audio-Visual Speech Representation by Masked Multimodal Cluster Prediction},
+    journal = {arXiv preprint arXiv:2201.02184}
+    year = {2022}
+}
+@article{shi2022avsr,
+    author  = {Bowen Shi and Wei-Ning Hsu and Abdelrahman Mohamed},
+    title = {Robust Self-Supervised Audio-Visual Speech Recognition},
+    journal = {arXiv preprint arXiv:2201.01763}
+    year = {2022}
+}
+```
+## License
+[Apache License 2.0](https://choosealicense.com/licenses/apache-2.0/)
+##### enactic/japanese-avhubert-base/config.json
+{
+  "activation_dropout": 0.0,
+  "activation_fn": "gelu",
+  "apply_mask": null,
+  "architectures": [
+    "AVHubertModel"
+  ],
+  "attention_dropout": 0.1,
+  "audio_dropout": 0.5,
+  "audio_feat_dim": 104,
+  "auto_map": {
+    "AutoConfig": "configuration_avhubert.AVHubertConfig",
+    "AutoModel": "modeling_avhubert.AVHubertModel"
+  },
+  "conv_bias": false,
+  "conv_dim": [
+    512,
+    512,
+    512,
+    512,
+    512,
+    512,
+    512
+  ],
+  "conv_kernel": [
+    10,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "conv_pos": 128,
+  "conv_pos_groups": 16,
+  "conv_stride": [
+    5,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "ctc_loss_reduction": "mean",
+  "ctc_loss_weight": 0.3,
+  "ctc_zero_infinity": false,
+  "decoder_activation_dropout": 0.0,
+  "decoder_attention_dropout": 0.1,
+  "decoder_attention_heads": 4,
+  "decoder_dropout": 0.1,
+  "decoder_embed_dim": 768,
+  "decoder_ffn_embed_dim": 3072,
+  "decoder_layerdrop": 0.0,
+  "decoder_layers": 6,
+  "decoder_learned_pos": false,
+  "decoder_normalize_before": false,
+  "do_stable_layer_norm": true,
+  "dropout": 0.1,
+  "dropout_features": 0.1,
+  "dropout_input": 0.1,
+  "encoder_attention_heads": 12,
+  "encoder_embed_dim": 768,
+  "encoder_ffn_embed_dim": 3072,
+  "encoder_layerdrop": 0.05,
+  "encoder_layers": 12,
+  "extractor_mode": "default",
+  "feature_grad_mult": 0.1,
+  "final_dim": 256,
+  "final_dropout": 0.0,
+  "freeze_base_model": false,
+  "freeze_feature_encoder": false,
+  "id2label": {
+    "0": "LABEL_0",
+    "1": "LABEL_1",
+    "2": "LABEL_2",
+    "3": "LABEL_3",
+    "4": "LABEL_4",
+    "5": "LABEL_5",
+    "6": "LABEL_6",
+    "7": "LABEL_7",
+    "8": "LABEL_8",
+    "9": "LABEL_9",
+    "10": "LABEL_10",
+    "11": "LABEL_11",
+    "12": "LABEL_12",
+    "13": "LABEL_13",
+    "14": "LABEL_14",
+    "15": "LABEL_15",
+    "16": "LABEL_16",
+    "17": "LABEL_17",
+    "18": "LABEL_18",
+    "19": "LABEL_19",
+    "20": "LABEL_20",
+    "21": "LABEL_21",
+    "22": "LABEL_22",
+    "23": "LABEL_23",
+    "24": "LABEL_24",
+    "25": "LABEL_25",
+    "26": "LABEL_26",
+    "27": "LABEL_27",
+    "28": "LABEL_28",
+    "29": "LABEL_29",
+    "30": "LABEL_30",
+    "31": "LABEL_31",
+    "32": "LABEL_32",
+    "33": "LABEL_33",
+    "34": "LABEL_34",
+    "35": "LABEL_35",
+    "36": "LABEL_36",
+    "37": "LABEL_37",
+    "38": "LABEL_38",
+    "39": "LABEL_39",
+    "40": "LABEL_40",
+    "41": "LABEL_41",
+    "42": "LABEL_42",
+    "43": "LABEL_43",
+    "44": "LABEL_44",
+    "45": "LABEL_45",
+    "46": "LABEL_46",
+    "47": "LABEL_47",
+    "48": "LABEL_48",
+    "49": "LABEL_49",
+    "50": "LABEL_50",
+    "51": "LABEL_51",
+    "52": "LABEL_52",
+    "53": "LABEL_53",
+    "54": "LABEL_54",
+    "55": "LABEL_55",
+    "56": "LABEL_56",
+    "57": "LABEL_57",
+    "58": "LABEL_58",
+    "59": "LABEL_59",
+    "60": "LABEL_60",
+    "61": "LABEL_61",
+    "62": "LABEL_62",
+    "63": "LABEL_63",
+    "64": "LABEL_64",
+    "65": "LABEL_65",
+    "66": "LABEL_66",
+    "67": "LABEL_67",
+    "68": "LABEL_68",
+    "69": "LABEL_69",
+    "70": "LABEL_70",
+    "71": "LABEL_71",
+    "72": "LABEL_72",
+    "73": "LABEL_73",
+    "74": "LABEL_74",
+    "75": "LABEL_75",
+    "76": "LABEL_76",
+    "77": "LABEL_77",
+    "78": "LABEL_78",
+    "79": "LABEL_79",
+    "80": "LABEL_80",
+    "81": "LABEL_81",
+    "82": "LABEL_82",
+    "83": "LABEL_83",
+    "84": "LABEL_84",
+    "85": "LABEL_85",
+    "86": "LABEL_86",
+    "87": "LABEL_87",
+    "88": "LABEL_88",
+    "89": "LABEL_89",
+    "90": "LABEL_90",
+    "91": "LABEL_91",
+    "92": "LABEL_92",
+    "93": "LABEL_93",
+    "94": "LABEL_94",
+    "95": "LABEL_95",
+    "96": "LABEL_96",
+    "97": "LABEL_97",
+    "98": "LABEL_98",
+    "99": "LABEL_99"
+  },
+  "initializer_range": 0.02,
+  "input_modality": "image",
+  "label2id": {
+    "LABEL_0": 0,
+    "LABEL_1": 1,
+    "LABEL_10": 10,
+    "LABEL_11": 11,
+    "LABEL_12": 12,
+    "LABEL_13": 13,
+    "LABEL_14": 14,
+    "LABEL_15": 15,
+    "LABEL_16": 16,
+    "LABEL_17": 17,
+    "LABEL_18": 18,
+    "LABEL_19": 19,
+    "LABEL_2": 2,
+    "LABEL_20": 20,
+    "LABEL_21": 21,
+    "LABEL_22": 22,
+    "LABEL_23": 23,
+    "LABEL_24": 24,
+    "LABEL_25": 25,
+    "LABEL_26": 26,
+    "LABEL_27": 27,
+    "LABEL_28": 28,
+    "LABEL_29": 29,
+    "LABEL_3": 3,
+    "LABEL_30": 30,
+    "LABEL_31": 31,
+    "LABEL_32": 32,
+    "LABEL_33": 33,
+    "LABEL_34": 34,
+    "LABEL_35": 35,
+    "LABEL_36": 36,
+    "LABEL_37": 37,
+    "LABEL_38": 38,
+    "LABEL_39": 39,
+    "LABEL_4": 4,
+    "LABEL_40": 40,
+    "LABEL_41": 41,
+    "LABEL_42": 42,
+    "LABEL_43": 43,
+    "LABEL_44": 44,
+    "LABEL_45": 45,
+    "LABEL_46": 46,
+    "LABEL_47": 47,
+    "LABEL_48": 48,
+    "LABEL_49": 49,
+    "LABEL_5": 5,
+    "LABEL_50": 50,
+    "LABEL_51": 51,
+    "LABEL_52": 52,
+    "LABEL_53": 53,
+    "LABEL_54": 54,
+    "LABEL_55": 55,
+    "LABEL_56": 56,
+    "LABEL_57": 57,
+    "LABEL_58": 58,
+    "LABEL_59": 59,
+    "LABEL_6": 6,
+    "LABEL_60": 60,
+    "LABEL_61": 61,
+    "LABEL_62": 62,
+    "LABEL_63": 63,
+    "LABEL_64": 64,
+    "LABEL_65": 65,
+    "LABEL_66": 66,
+    "LABEL_67": 67,
+    "LABEL_68": 68,
+    "LABEL_69": 69,
+    "LABEL_7": 7,
+    "LABEL_70": 70,
+    "LABEL_71": 71,
+    "LABEL_72": 72,
+    "LABEL_73": 73,
+    "LABEL_74": 74,
+    "LABEL_75": 75,
+    "LABEL_76": 76,
+    "LABEL_77": 77,
+    "LABEL_78": 78,
+    "LABEL_79": 79,
+    "LABEL_8": 8,
+    "LABEL_80": 80,
+    "LABEL_81": 81,
+    "LABEL_82": 82,
+    "LABEL_83": 83,
+    "LABEL_84": 84,
+    "LABEL_85": 85,
+    "LABEL_86": 86,
+    "LABEL_87": 87,
+    "LABEL_88": 88,
+    "LABEL_89": 89,
+    "LABEL_9": 9,
+    "LABEL_90": 90,
+    "LABEL_91": 91,
+    "LABEL_92": 92,
+    "LABEL_93": 93,
+    "LABEL_94": 94,
+    "LABEL_95": 95,
+    "LABEL_96": 96,
+    "LABEL_97": 97,
+    "LABEL_98": 98,
+    "LABEL_99": 99
+  },
+  "label_rate": 25,
+  "latent_temp": [
+    2,
+    0.5,
+    0.999995
+  ],
+  "layer_norm_first": true,
+  "logit_temp": 0.1,
+  "loss_weights": [
+    10.0
+  ],
+  "mask_channel_length": 10,
+  "mask_channel_min_space": 1,
+  "mask_channel_other": 0.0,
+  "mask_channel_prob": 0.0,
+  "mask_channel_selection": "static",
+  "mask_length_audio": 10,
+  "mask_length_image": 5,
+  "mask_min_space": 1,
+  "mask_other": 0.0,
+  "mask_prob_audio": 0.8,
+  "mask_prob_image": 0.3,
+  "mask_selection": "static",
+  "masking_type": "input",
+  "max_target_positions": 2048,
+  "modality_copy": 0.0,
+  "modality_dropout": 0.5,
+  "modality_fuse": "concat",
+  "modality_switch": 0.0,
+  "model_type": "avhubert",
+  "no_mask_channel_overlap": false,
+  "no_mask_overlap": false,
+  "no_scale_embedding": true,
+  "no_token_positiona
+##### configuration_avhubert.py 6750
+from transformers import HubertConfig, PretrainedConfig
+class AVHubertConfig(PretrainedConfig):
+    model_type: str = "avhubert"
+    def __init__(
+        self,
+        label_rate: int = 100,
+        encoder_layers: int = 12,
+        encoder_embed_dim: int = 768,
+        encoder_ffn_embed_dim: int = 3072,
+        encoder_attention_heads: int = 12,
+        activation_fn: str = "gelu",
+        dropout: float = 0.1,
+        attention_dropout: float = 0.1,
+        activation_dropout: float = 0.0,
+        encoder_layerdrop: float = 0.0,
+        dropout_input: float = 0.0,
+        conv_dim: tuple[int, ...] = (512, 512, 512, 512, 512, 512, 512),
+        conv_stride: tuple[int, ...] = (5, 2, 2, 2, 2, 2, 2),
+        conv_kernel: tuple[int, ...] = (10, 3, 3, 3, 3, 2, 2),
+        conv_bias: bool = False,
+        conv_pos: int = 128,
+        conv_pos_groups: int = 16,
+        resnet_relu_type: str = "prelu",
+        audio_feat_dim: int = 104,
+        modality_fuse: str = "concat",
+        decoder_embed_dim: int = 768,
+        decoder_ffn_embed_dim: int = 3072,
+        decoder_layers: int = 6,
+        decoder_layerdrop: float = 0.0,
+        decoder_attention_heads: int = 4,
+        decoder_learned_pos: bool = False,
+        decoder_normalize_before: bool = False,
+        no_token_positional_embeddings: bool = False,
+        decoder_dropout: float = 0.1,
+        decoder_attention_dropout: float = 0.1,
+        decoder_activation_dropout: float = 0.0,
+        max_target_positions: int = 2048,
+        share_decoder_input_output_embed: bool = False,
+        no_scale_embedding: bool = True,
+        sample_rate: int = 25,
+        num_labels: int = 100,
+        initializer_range: float = 0.02,
+        do_stable_layer_norm: bool = False,
+        vocab_size: int | None = None,
+        freeze_feature_encoder: bool = False,
+        freeze_base_model: bool = False,
+        ctc_loss_reduction: str = "mean",
+        ctc_zero_infinity: bool = False,
+        ctc_loss_weight: float = 0.3,
+        special_ids: list[int] | None = None,
+        use_cache: bool = True,
+        **kwargs,
+    ):
+        kwargs.setdefault("is_encoder_decoder", True)
+        super().__init__(**kwargs)
+        self.label_rate = label_rate
+        self.encoder_layers = encoder_layers
+        self.encoder_embed_dim = encoder_embed_dim
+        self.encoder_ffn_embed_dim = encoder_ffn_embed_dim
+        self.encoder_attention_heads = encoder_attention_heads
+        self.activation_fn = activation_fn
+        self.dropout = dropout
+        self.attention_dropout = attention_dropout
+        self.activation_dropout = activation_dropout
+        self.encoder_layerdrop = encoder_layerdrop
+        self.dropout_input = dropout_input
+        self.conv_dim = conv_dim
+        self.conv_kernel = conv_kernel
+        self.conv_stride = conv_stride
+        self.conv_bias = conv_bias
+        self.conv_pos = conv_pos
+        self.conv_pos_groups = conv_pos_groups
+        self.resnet_relu_type = resnet_relu_type
+        self.audio_feat_dim = audio_feat_dim
+        self.modality_fuse = modality_fuse
+        self.decoder_embed_dim = decoder_embed_dim
+        self.decoder_ffn_embed_dim = decoder_ffn_embed_dim
+        self.decoder_layers = decoder_layers
+        self.decoder_layerdrop = decoder_layerdrop
+        self.decoder_attention_heads = decoder_attention_heads
+        self.decoder_learned_pos = decoder_learned_pos
+        self.decoder_normalize_before = decoder_normalize_before
+        self.no_token_positional_embeddings = no_token_positional_embeddings
+        self.decoder_dropout = decoder_dropout
+        self.decoder_attention_dropout = decoder_attention_dropout
+        self.decoder_activation_dropout = decoder_activation_dropout
+        self.max_target_positions = max_target_positions
+        self.share_decoder_input_output_embed = share_decoder_input_output_embed
+        self.no_scale_embedding = no_scale_embedding
+        self.sample_rate = sample_rate
+        self.num_labels = num_labels
+        self.initializer_range = initializer_range
+        self.do_stable_layer_norm = do_stable_layer_norm
+        self.vocab_size = vocab_size
+        self.freeze_feature_encoder = freeze_feature_encoder
+        self.freeze_base_model = freeze_base_model
+        self.ctc_loss_reduction = ctc_loss_reduction
+        self.ctc_zero_infinity = ctc_zero_infinity
+        self.ctc_loss_weight = ctc_loss_weight
+        self.special_ids = special_ids
+        self.use_cache = use_cache
+    @property
+    def encoder_config(self) -> HubertConfig:
+        return HubertConfig(
+            hidden_size=self.encoder_embed_dim,
+            num_hidden_layers=self.encoder_layers,
+            num_attention_heads=self.encoder_attention_heads,
+            intermediate_size=self.encoder_ffn_embed_dim,
+            hidden_act=self.activation_fn,
+            hidden_dropout=self.dropout,
+            activation_dropout=self.activation_dropout,
+            attention_dropout=self.attention_dropout,
+            layerdrop=self.encoder_layerdrop,
+            conv_dim=self.conv_dim,
+            conv_kernel=self.conv_kernel,
+            conv_stride=self.conv_stride,
+            conv_bias=self.conv_bias,
+            num_conv_pos_embeddings=self.conv_pos,
+            num_conv_pos_embedding_groups=self.conv_pos_groups,
+            feat_extract_activation="gelu",
+            do_stable_layer_norm=self.do_stable_layer_norm,
+            max_position_embeddings=self.max_target_positions,
+            learned_pos=self.decoder_learned_pos,
+            share_input_output_embed=self.share_decoder_input_output_embed,
+        )
+    @property
+    def decoder_config(self) -> HubertConfig:
+        return HubertConfig(
+            hidden_size=self.decoder_embed_dim,
+            num_hidden_layers=self.decoder_layers,
+            num_attention_heads=self.decoder_attention_heads,
+            intermediate_size=self.decoder_ffn_embed_dim,
+            hidden_act=self.activation_fn,
+            hidden_dropout=self.decoder_dropout,
+            activation_dropout=self.decoder_activation_dropout,
+            attention_dropout=self.decoder_attention_dropout,
+            layerdrop=self.decoder_layerdrop,
+            conv_dim=self.conv_dim,
+            conv_kernel=self.conv_kernel,
+            conv_stride=self.conv_stride,
+            conv_bias=self.conv_bias,
+            num_conv_pos_embeddings=self.conv_pos,
+            num_conv_pos_embedding_groups=self.conv_pos_groups,
+            feat_extract_activation="gelu",
+            do_stable_layer_norm=self.do_stable_layer_norm,
+            max_position_embeddings=self.max_target_positions,
+            learned_pos=self.decoder_learned_pos,
+            share_input_output_embed=self.share_decoder_input_output_embed,
+        )
+##### configuration_resnet.py 409
+from transformers import PretrainedConfig
+class ResEncoderConfig(PretrainedConfig):
+    model_type = "modified_resnet"
+    def __init__(
+        self,
+        relu_type="prelu",
+        frontend_nout=64,
+        backend_out=512,
+        **kwargs,
+    ):
+        self.relu_type = relu_type
+        self.frontend_nout = frontend_nout
+        self.backend_out = backend_out
+        super().__init__(**kwargs)
+##### decoder.py 47679
+class FlashAttentionKwargs(TypedDict, total=False):
+class SinusoidalPositionalEmbedding(nn.Module):
+    def __init__(self, config) -> None:
+    def _init_sinusoidal_embedding(self, embeddings: torch.Tensor) -> None:
+    def forward(
+class LearnedPositionalEmbedding(nn.Embedding):
+    def __init__(self, num_embeddings: int, embedding_dim: int):
+    def forward(
+def eager_attention_forward(
+class AVHubertAttention(nn.Module):
+    def __init__(
+    def forward(
+class AVHubertDecoderLayer(nn.Module):
+    def __init__(self, config: HubertConfig, layer_idx: Optional[int] = None):
+    def forward(
+class AVHubertDecoderLayerStableLayerNorm(nn.Module):
+    def __init__(self, config: HubertConfig, layer_idx: Optional[int] = None):
+    def forward(
+class AVHubertDecoder(nn.Module):
+    def __init__(self, config):
+    def forward(
+    def _update_causal_mask(
+    def _prepare_4d_causal_attention_mask_with_cache_position(
+    def _update_cross_attn_mask(
+class AVHubertDecoderStableLayerNorm(nn.Module):
+    def __init__(self, config):
+    def forward(
+    def _update_causal_mask(
+    def _prepare_4d_causal_attention_mask_with_cache_position(
+    def _update_cross_attn_mask(
+##### feature_extraction_avhubert.py 13528
+from pathlib import Path
+import cv2
+import librosa
+import mediapipe as mp
+import numpy as np
+import requests
+import torch
+import torch.nn.functional as F
+import torchvision.transforms.v2 as transforms
+from numpy.typing import NDArray
+from packaging.version import Version
+from python_speech_features import logfbank
+from transformers import FeatureExtractionMixin
+from transformers.feature_extraction_utils import BatchFeature
+use_legacy_mp = False
+if Version(mp.__version__) <= Version("0.10.21"):
+    mp_face_mesh = mp.solutions.face_mesh
+    use_legacy_mp = True
+else:
+    BaseOptions = mp.tasks.BaseOptions
+    FaceLandmarker = mp.tasks.vision.FaceLandmarker
+    FaceLandmarkerOptions = mp.tasks.vision.FaceLandmarkerOptions
+    VisionRunningMode = mp.tasks.vision.RunningMode
+class AVHubertFeatureExtractor(FeatureExtractionMixin):
+    model_input_names = ["input_values", "pixel_values"]
+    def __init__(
+        self,
+        max_sample_size: int | None = None,
+        normalize: bool = True,
+        stack_order_audio: int = 4,
+        image_crop_size: int = 88,
+        image_mean: float = 0.421,
+        image_std: float = 0.165,
+        sr: int = 16_000,
+        static_image_mode: bool = False,
+        refine_landmarks: bool = False,
+        min_detection_confidence: float = 0.5,
+        min_tracking_confidence: float = 0.5,
+        landmark_indices: tuple[int, ...] = (5, 411, 199, 187),  # (top, right, bottom, left) of mouth
+        **kwargs,
+    ) -> None:
+        super().__init__(**kwargs)
+        self.max_sample_size = max_sample_size
+        self.normalize = normalize
+        self.stack_order_audio = stack_order_audio
+        self.image_crop_size = image_crop_size
+        self.transforms = transforms.Compose(
+            [
+                transforms.ToImage(),
+                transforms.CenterCrop(image_crop_size),
+                transforms.ToDtype(torch.float32, scale=True),
+                transforms.Normalize([image_mean], [image_std]),
+            ]
+        )
+        self.sr = sr
+        self.static_image_mode = static_image_mode
+        self.refine_landmarks = refine_landmarks
+        self.min_detection_confidence = min_detection_confidence
+        self.min_tracking_confidence = min_tracking_confidence
+        self.landmark_indices = landmark_indices
+    def _load_video(self, video: str | NDArray[np.uint8], extract_mouth: bool = False) -> torch.FloatTensor:
+        """Input video must be in RGB format if type is numpy array."""
+        if isinstance(video, str):
+            cap = cv2.VideoCapture(video)
+            frames = []
+            for _ in range(int(cap.get(cv2.CAP_PROP_FRAME_COUNT))):
+                ret, frame = cap.read()
+                if not ret:
+                    break
+                if not extract_mouth:  # Already extracted mouth
+                    frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+                else:
+                    frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            frames_np = np.stack(frames, axis=0)
+        else:
+            frames_np = video
+            if not extract_mouth:  # Already extracted mouth
+                frames_np = np.stack([cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) for frame in frames_np], axis=0)
+        if extract_mouth:
+            frames_np = self._extract_mouth_legacy(frames_np) if use_legacy_mp else self._extract_mouth(frames_np)
+        return torch.from_numpy(frames_np).unsqueeze(dim=1)
+    def _extract_mouth(self, frames: NDArray[np.uint8]) -> NDArray[np.uint8]:
+        mouth_frames = []
+        top_idx, right_idx, bottom_idx, left_idx = self.landmark_indices
+        model_path = Path.home() / ".cache" / "reazonspeech" / "mediapipe---models--face_landmarker.task"
+        model_path.parent.mkdir(parents=True, exist_ok=True)
+        if not model_path.exists():
+            with open(model_path, "wb") as f:
+                f.write(requests.get("https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task").content)
+        with FaceLandmarker.create_from_options(
+            FaceLandmarkerOptions(
+                base_options=BaseOptions(model_asset_path=model_path.as_posix()),
+                running_mode=VisionRunningMode.IMAGE,
+                num_faces=1,
+                min_face_detection_confidence=self.min_detection_confidence,
+                min_tracking_confidence=self.min_tracking_confidence,
+            )
+        ) as face_mesh:
+            for frame in frames:
+                res = face_mesh.detect(
+                    mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
+                )
+                if res.face_landmarks is None or len(res.face_landmarks) == 0:
+                    mouth_frames.append(np.zeros([self.image_crop_size, self.image_crop_size], dtype=np.uint8))
+                    continue
+                landmarks = res.face_landmarks[0]
+                top = landmarks[top_idx]
+                left = landmarks[left_idx]
+                right = landmarks[right_idx]
+                bottom = landmarks[bottom_idx]
+                H, W = frame.shape[:2]
+                xmax = max(top.x, left.x, right.x, bottom.x)
+                ymax = max(top.y, left.y, right.y, bottom.y)
+                xmin = min(top.x, left.x, right.x, bottom.x)
+                ymin = min(top.y, left.y, right.y, bottom.y)
+                patch_size = max((xmax - xmin) * W, (ymax - ymin) * H)  # To extract square region
+                half = int(patch_size / 2)
+                y_center = int(ymin * H) + int(((ymax - ymin) / 2) * H)
+                x_center = int(xmin * W) + int(((xmax - xmin) / 2) * W)
+                lip = frame[
+                    y_center - half : y_center + half,
+                    x_center - half : x_center + half,
+                    :,
+                ]
+                try:
+                    lip = cv2.resize(lip, (self.image_crop_size, self.image_crop_size))
+                except Exception:
+                    lip = np.zeros([self.image_crop_size, self.image_crop_size, 3], dtype=np.uint8)
+                mouth_frames.append(cv2.cvtColor(lip, cv2.COLOR_RGB2GRAY))
+        return np.stack(mouth_frames, axis=0)
+    def _extract_mouth_legacy(self, frames: NDArray[np.uint8]) -> NDArray[np.uint8]:
+        mouth_frames = []
+        top_idx, right_idx, bottom_idx, left_idx = self.landmark_indices
+        with mp_face_mesh.FaceMesh(
+            static_image_mode=self.static_image_mode,
+            max_num_faces=1,
+            refine_landmarks=self.refine_landmarks,
+            min_detection_confidence=self.min_detection_confidence,
+            min_tracking_confidence=self.min_tracking_confidence,
+        ) as face_mesh:
+            for frame in frames:
+                res = face_mesh.process(frame)
+                if res.multi_face_landmarks is None or len(res.multi_face_landmarks) == 0:
+                    mouth_frames.append(np.zeros([self.image_crop_size, self.image_crop_size], dtype=np.uint8))
+                    continue
+                landmarks = res.multi_face_landmarks[0].landmark
+                top = landmarks[top_idx]
+                left = landmarks[left_idx]
+                right = landmarks[right_idx]
+                bottom = landmarks[bottom_idx]
+                H, W = frame.shape[:2]
+                xmax = max(top.x, left.x, right.x, bottom.x)
+                ymax = max(top.y, left.y, right.y, bottom.y)
+                xmin = min(top.x, left.x, right.x, bottom.x)
+                ymin = min(top.y, left.y, right.y, bottom.y)
+                patch_size = max((xmax - xmin) * W, (ymax - ymin) * H)  # To extract square region
+                half = int(patch_size / 2)
+                y_center = int(ymin * H) + int(((ymax - ymin) / 2) * H)
+                x_center = int(xmin * W) + int(((xmax - xmin) / 2) * W)
+                lip = frame[
+                    y_center - half : y_center + half,
+                    x_center - half : x_center + half,
+                    :,
+                ]
+                try:
+                    lip = cv2.resize(lip, (self.image_crop_size, self.image_crop_size))
+                except Exception:
+                    lip = np.zeros([self.image_crop_size, self.image_crop_size, 3], dtype=np.uint8)
+                mouth_frames.append(cv2.cvtColor(lip, cv2.COLOR_RGB2GRAY))
+        return np.stack(mouth_frames, axis=0)
+    def _load_audio(self, audio: str | NDArray[np.float32]) -> torch.FloatTensor:
+        def stacker(feats, stack_order):
+            feat_dim = feats.shape[1]
+            if len(feats) % stack_order != 0:
+                res = stack_order - len(feats) % stack_order
+                res = np.zeros([res, feat_dim]).astype(feats.dtype)
+                feats = np.concatenate([feats, res], axis=0)
+            feats = feats.reshape((-1, stack_order, feat_dim)).reshape(-1, stack_order * feat_dim)
+            return feats
+        sr = None
+        if isinstance(audio, str):
+            audio, sr = librosa.load(audio, sr=16_000)
+        if sr is None:
+            sr = self.sr
+        fbank = logfbank(audio, samplerate=sr).astype(np.float32)
+        fbank = stacker(fbank, self.stack_order_audio)
+        return torch.from_numpy(fbank)
+    def _align_time_steps(
+        self, audio: list[torch.FloatTensor], video: list[torch.FloatTensor]
+    ) -> tuple[list[torch.FloatTensor], list[torch.FloatTensor]]:
+        aligned_indices = []
+        for sample_audio, sample_video in zip(audio, video):
+            diff = len(sample_audio) - len(sample_video)
+            if diff != 0:
+                aligned_indices.append(
+                    torch.arange(0, len(sample_audio)).float() * len(sample_video) / len(sample_audio)
+                )
+            else:
+                aligned_indices.append(torch.arange(0, len(sample_audio)))
+        return (
+            audio,
+            [
+                sample[torch.clamp(torch.floor(indices), max=sample.shape[0] - 1).long()]
+                for sample, indices in zip(video, aligned_indices)
+            ],
+        )
+    def __call__(
+        self,
+        raw_audio: NDArray[np.float32] | str | list[NDArray[np.float32]] | list[str] | None = None,
+        raw_video: NDArray[np.uint8] | str | list[NDArray[np.uint8]] | list[str] | None = None,
+        extract_mouth: bool = False,
+        **kwargs,
+    ) -> BatchFeature:
+        if not isinstance(raw_audio, list):
+            raw_audio = [raw_audio]
+        if not isinstance(raw_video, list):
+            raw_video = [raw_video]
+        audio = [self._load_audio(sample) if sample is not None else None for sample in raw_audio]
+        video = [self._load_video(sample, extract_mouth) if sample is not None else None for sample in raw_video]
+        for batch_idx in range(len(audio)):
+            sample_a = audio[batch_idx]
+            sample_v = video[batch_idx]
+            assert sample_a is not None or sample_v is not None
+            if sample_a is None:
+                sample_a = torch.zeros((sample_v.shape[0], 26 * self.stack_order_audio))
+                audio[batch_idx] = sample_a
+            elif sample_v is None:  # 25 fps
+                sample_v = torch.zeros((sample_a.shape[0], 1, self.image_crop_size, self.image_crop_size))
+                video[batch_idx] = sample_v
+        audio, video = self._align_time_steps(audio, video)
+        max_length = max(len(data) for data in audio)
+        input_values = []
+        pixel_values = []
+        padding_mask = []
+        for feat_audio, feat_video in zip(audio, video):
+            remainder_length = max_length - len(feat_audio)
+            audio_remainder = torch.zeros(
+                size=(remainder_length,) + feat_audio.size()[1:],
+                dtype=feat_audio.dtype,
+            )
+            video_remainder = torch.zeros(
+                size=(remainder_length,) + feat_video.size()[1:],
+                dtype=feat_video.dtype,
+            )
+            feat_audio = torch.cat((feat_audio, audio_remainder))
+##### modeling_avhubert.py 17605
+class AVHubertOutput(ModelOutput):
+class AudioFeatureExtractor(nn.Module):
+    def __init__(self, input_dim: int, output_dim: int) -> None:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+class VideoFeatureExtractor(nn.Module):
+    def __init__(self, config: ResEncoderConfig, output_dim: int) -> None:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+class AVHubertPreTrainedModel(PreTrainedModel):
+    def _init_weights(self, module):
+    def _get_feat_extract_output_lengths(self, input_lengths: torch.LongTensor | int):
+        def _conv_out_length(input_length, kernel_size, stride):
+class AVHubertModel(AVHubertPreTrainedModel):
+    def __init__(self, config: AVHubertConfig, **kwargs):
+    def forward_mask(self, features: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+    def forward(
+class AVHubertForConditionalGeneration(AVHubertPreTrainedModel, GenerationMixin):
+    def __init__(
+    def freeze_feature_encoder(self):
+    def freeze_base_model(self):
+    def get_encoder(self):
+    def forward(
+    def _get_generation_mode(
+    def prepare_inputs_for_generation(
+##### modeling_resnet.py 5599
+def conv3x3(in_planes, out_planes, stride=1):
+def downsample_basic_block(inplanes, outplanes, stride):
+def downsample_basic_block_v2(inplanes, outplanes, stride):
+class BasicBlock(nn.Module):
+    def __init__(self, inplanes, planes, stride=1, downsample=None, relu_type="relu"):
+    def forward(self, x):
+class ResNet(nn.Module):
+    def __init__(
+    def _make_layer(self, block, planes, blocks, stride=1):
+    def forward(self, x):
+class ResEncoder(PreTrainedModel):
+    def __init__(self, config: ResEncoderConfig):
+    def forward(self, x):
+    def threeD_to_2D_tensor(self, x):
+##### processing_avhubert.py 5056
+import warnings
+from contextlib import contextmanager
+import numpy as np
+from transformers import ProcessorMixin
+class AVHubertProcessor(ProcessorMixin):
+    r"""
+    Constructs a AVHubert processor which wraps a AVHubert feature extractor and a AVHubert CTC tokenizer into a single
+    processor.
+    [`AVHubertProcessor`] offers all the functionalities of [`AVHubertFeatureExtractor`] and [`PreTrainedTokenizer`].
+    See the docstring of [`~AVHubertProcessor.__call__`] and [`~AVHubertProcessor.decode`] for more information.
+    Args:
+        feature_extractor (`AVHubertFeatureExtractor`):
+            An instance of [`AVHubertFeatureExtractor`]. The feature extractor is a required input.
+        tokenizer ([`PreTrainedTokenizer`]):
+            An instance of [`PreTrainedTokenizer`]. The tokenizer is a required input.
+    """
+    feature_extractor_class = "AutoFeatureExtractor"
+    tokenizer_class = "PreTrainedTokenizerFast"
+    def __init__(self, feature_extractor, tokenizer):
+        super().__init__(feature_extractor, tokenizer)
+        self.current_processor = self.feature_extractor
+        self._in_target_context_manager = False
+    def __call__(
+        self,
+        raw_audio: np.ndarray | str | list[np.ndarray] | list[str] | None = None,
+        raw_video: np.ndarray | str | list[np.ndarray] | list[str] | None = None,
+        text: str | list[str] | None = None,
+        **kwargs,
+    ):
+        """
+        When used in normal mode, this method forwards all its arguments to AVHubertFeatureExtractor's
+        [`~AVHubertFeatureExtractor.__call__`] and returns its output. If used in the context
+        [`~AVHubertProcessor.as_target_processor`] this method forwards all its arguments to PreTrainedTokenizer's
+        [`~PreTrainedTokenizer.__call__`]. Please refer to the docstring of the above two methods for more information.
+        """
+        is_batched = isinstance(raw_audio, list)
+        # For backward compatibility
+        if self._in_target_context_manager:
+            return self.current_processor(raw_audio, raw_video, text)
+        if raw_audio is None and raw_video is None and text is None:
+            raise ValueError("You need to specify either an `raw_audio`, `raw_video` or `text` input to process.")
+        if raw_audio is not None or raw_video is not None:
+            inputs = self.feature_extractor(raw_audio, raw_video, **kwargs)
         if text is not None:
             if "return_tensors" not in kwargs.keys():
                 kwargs["return_tensors"] = "pt"
@@ -58,3 +1455,5 @@
         yield
         self.current_processor = self.feature_extractor
         self._in_target_context_manager = False
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

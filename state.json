@@ -162,11 +162,7 @@
   1,
   3
  ],
- "lab": {
-  "name": "look2",
-  "run": true,
-  "from": []
- },
+ "lab": null,
  "lab2": null,
  "lab3": null,
  "v": null,
