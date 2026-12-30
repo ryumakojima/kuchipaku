@@ -31,7 +31,7 @@ def groups():
     return {g: [p for p in ps if p["src"].startswith("http") or p["text"] in text.get(p["src"], p["text"])][:115 if i == 0 else 60] for i, (g, ps) in enumerate(G.items())}
 
 def main():
-    sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1 'transformers>=4.50,<5' mediapipe python_speech_features sentencepiece deepspeed"); sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
+    sh(f"{sys.executable} -m pip install -q openai-whisper einops linear-attention-transformer==0.19.1 'transformers==4.53.3' mediapipe python_speech_features sentencepiece deepspeed"); sh(f"[ -d {W}/multivsr ] || git clone -q --depth 1 https://github.com/Sindhu-Hegde/multivsr {W}/multivsr")
     S = [f for f in glob.glob(f"{INPUT}/**/kuchipaku_state.bin", recursive=True) if "kuchipaku-n" not in f]
     with tarfile.open(max(S, key=os.path.getmtime)) as t: t.extractall(W, filter="data")
     for f in glob.glob(f"{INPUT}/**/crops.bin", recursive=True):
