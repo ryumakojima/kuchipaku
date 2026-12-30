@@ -1,6 +1,6 @@
 // 口の映像（96×96、25fps）→ 日本語。すべてこの端末の中で計算する
 const LAYERS = 12, HEADS = 12, DIM = 64, SIZE = 96 * 96 * 3, BATCH = 8;
-let ort, S = {}, meta, tokens, ban, gpu = false, keepUsual = null;
+let count = 0, ort, S = {}, meta, tokens, ban, gpu = false, keepUsual = null;
 const post = (type, x = {}) => postMessage({ type, ...x });
 
 async function load() {
@@ -46,6 +46,7 @@ async function load() {
   await store(read).catch(e => console.warn(e));
   if (keepUsual && keepUsual.version === meta.version) for (const [k, v] of keepUsual.map) usual.has(k) || usual.set(k, v);
   if (chars) gather();
+  await said("readonly", s => s.getAll()).then(a => { samples = a; post("known", { n: a.length }); setTimeout(recall, 800); }).catch(e => console.warn(e));
   post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing });
 }
 const testFrames = () => Float32Array.from({ length: BATCH * 5 * SIZE }, (_, i) => (i * 37 % 256) / 255);
@@ -106,8 +107,9 @@ async function finish(j) {
   }
   const top = got.map(g => g.texts[0] || ""), texts = [top.join("")];      // ほかの候補は、1か所だけ入れかえたもの
   for (let k = 1; k < 7 && texts.length < 7; k++) for (let i = got.length - 1; i >= 0 && texts.length < 7; i--) if (got[i].texts[k]) { const t = top.map((x, q) => q === i ? got[i].texts[k] : x).join(""); if (!texts.includes(t)) texts.push(t); }
-  j.over = true; setTimeout(weigh, 500);
-  post("result", { texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, near: j.debug ? got.map(g => ({ raw: g.raw, near: g.near })) : null, ms: performance.now() - j.t0 });
+  j.over = true; setTimeout(weigh, 500); setTimeout(recall, 600);
+  if (cuts.length === 1) { const [a, b] = cuts[0]; recent.set(j.id, f.slice(Math.max(0, a - 2) * 512, Math.min(j.done, b + 2) * 512)); if (recent.size > 20) recent.delete(recent.keys().next().value); }
+  post("result", { id: cuts.length === 1 ? j.id : null, texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, near: j.debug ? got.map(g => ({ raw: g.raw, near: g.near })) : null, ms: performance.now() - j.t0 });
 }
 const empty = () => new ort.Tensor("float32", new Float32Array(0), [LAYERS, 2, 1, HEADS, 0, DIM]);
 function follow(present, live) {               // 残した候補のぶんだけ、途中の計算を引きつぐ
@@ -200,7 +202,54 @@ function weigh() {                             // 空いているときに、文
 }
 async function match(cross) {                  // 一覧の文を、口の動きに合う順に。fit = 合い具合
   if (!tree) return [];
-  return (await choose(cross, tree, WIDE, GAP)).map(d => ({ text: d.p.text, tier: d.p.tier, s: d.s, fit: d.s - RULE.a * (usual.get(d.p.key)?.at(-1) ?? each * d.p.size) + TIER[d.p.tier] })).sort((a, b) => b.fit - a.fit);
+  const got = (await choose(cross, tree, WIDE, GAP)).map(d => ({ text: d.p.text, key: d.p.key, tier: d.p.tier, s: d.s, fit: d.s - RULE.a * (usual.get(d.p.key)?.at(-1) ?? each * d.p.size) + TIER[d.p.tier] }));
+  alike(cross, got); return got.sort((a, b) => b.fit - a.fit);
+}
+
+// ---- この人の口の見本: コピーした文の口の動きを覚えておき、次に同じ文を言ったときに直接くらべる。この端末の中だけに残す ----
+const ME = { line: .6, w: 10, least: 8, max: 300, each: 5 };      // line = これより似ていれば点を足す、w = 足す強さ、least = これだけ覚えるまでは使わない
+let db = null, samples = []; const recent = new Map();             // recent = 録ったばかりの口の動き（番号 → 特徴）
+const said = async (mode, f) => {
+  db ||= new Promise((ok, ng) => { const q = indexedDB.open("kuchipaku", 1); q.onupgradeneeded = () => q.result.createObjectStore("said", { keyPath: "id", autoIncrement: true }); q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); });
+  const q = f((await db).transaction("said", mode).objectStore("said")); return new Promise((ok, ng) => { q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); });
+};
+function sight(cross) {                        // 口の動き → 1コマ768個の数字（読み取り部分の1段目が見ているもの）
+  const [, , , H, T, D] = cross.dims, at = SIDE * H * T * D, v = new Float32Array(T * H * D);
+  for (let h = 0; h < H; h++) for (let t = 0; t < T; t++) v.set(cross.data.subarray(at + (h * T + t) * D, at + (h * T + t + 1) * D), t * H * D + h * D);
+  return v;
+}
+const SIDE = 0, N = 768;                      // 0 = 注意の鍵（K）、1 = 値（V）。Kのほうが当たりが良かった
+async function seen(p) { p.v ||= sight((await S.encoder.run({ feats: new ort.Tensor("float32", Float32Array.from(p.f, x => x * p.k), [1, p.f.length / 512, 512]) })).cross); }
+function recall() {                            // 空いているときに、覚えた口の動きを使える形にしておく
+  chain = chain.then(async () => { const p = samples.find(p => !p.v); if (!p || job && !job.over) return; await seen(p); setTimeout(recall, 30); }).catch(e => console.warn(e));
+}
+async function remember(pairs) {
+  for (const { id, text } of pairs) {
+    const f = recent.get(id), key = plain(text); recent.delete(id); if (!f || key.length < 2 || key.length > 24) continue;
+    let top = 0; for (const x of f) top = Math.max(top, Math.abs(x));
+    const p = { key, text, k: top / 32767, f: Int16Array.from(f, x => Math.round(x / top * 32767)), at: Date.now() }; p.id = await said("readwrite", s => s.add(p)); samples.push(p); await seen(p);
+    const same = samples.filter(q => q.key === key), old = [...same.slice(0, Math.max(0, same.length - ME.each)), ...samples.slice(0, Math.max(0, samples.length - ME.max))];
+    for (const q of new Set(old)) { samples.splice(samples.indexOf(q), 1); await said("readwrite", s => s.delete(q.id)); }
+  }
+  post("known", { n: samples.length });
+}
+function alike(cross, got) {                   // 覚えた口の動きと似ているぶん、点を足す
+  const on = samples.filter(p => p.v); if (on.length < ME.least || !got.length) return;
+  const now = sight(cross), mean = new Float32Array(N); let c = 0;
+  for (const v of [now, ...on.map(p => p.v)]) { for (let i = 0; i < v.length; i++) mean[i % N] += v[i]; c += v.length / N; }
+  for (let i = 0; i < N; i++) mean[i] /= c;
+  const unit = v => { const o = new Float32Array(v.length); for (let a = 0; a < v.length; a += N) { let n = 0; for (let i = 0; i < N; i++) { const x = v[a + i] - mean[i]; o[a + i] = x; n += x * x; } n = Math.sqrt(n) || 1; for (let i = 0; i < N; i++) o[a + i] /= n; } return o; };
+  const q = unit(now), by = new Map(); for (const p of on) by.has(p.key) ? by.get(p.key).push(p) : by.set(p.key, [p]);
+  for (const d of got) { const near = by.get(d.key); if (!near) continue; d.far = Math.min(...near.map(p => warp(q, unit(p.v)))); d.fit += ME.w * Math.max(0, ME.line - d.far); }
+}
+function warp(a, b) {                          // 時間の伸び縮みを許した距離（0 = 同じ）
+  const n = a.length / N, m = b.length / N; let P = new Float64Array(m + 1).fill(1e9), R; P[0] = 0;
+  for (let i = 0; i < n; i++) {
+    R = new Float64Array(m + 1).fill(1e9);
+    for (let j = 0; j < m; j++) { let d = 1; for (let k = 0, x = i * N, y = j * N; k < N; k++) d -= a[x + k] * b[y + k]; R[j + 1] = Math.min(P[j] + 2 * d, P[j + 1] + d, R[j] + d); }
+    P = R;
+  }
+  return P[m] / (n + m);
 }
 function text(q) {
   const bytes = q.filter(i => i < tokens.length).flatMap(i => [...tokens[i]]);
@@ -211,7 +260,9 @@ onmessage = ({ data: m }) => {
   const run = f => chain = chain.then(f).catch(e => { console.error(e); post("error", { message: String(e && e.message || e) }); });
   if (m.type === "load") run(load);
   if (m.type === "list") { if (m.usual) keepUsual = m.usual; run(() => plant(m.texts).catch(e => console.warn(e))); }
-  if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], move: [], done: 0, t0: 0, ...m.opt }; }
+  if (m.type === "learn") run(() => remember(m.pairs).catch(e => console.warn(e)));
+  if (m.type === "forget") run(async () => { samples = []; await said("readwrite", s => s.clear()).catch(e => console.warn(e)); post("known", { n: 0 }); });
+  if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], move: [], done: 0, t0: 0, id: ++count, ...m.opt }; }
   if (m.type === "frames" && job) { const j = job; for (const f of m.frames) j.frames.push(f); if (S.decoder) run(() => pump(j)); }
   if (m.type === "stop" && job) { const j = job; j.t0 = performance.now(); run(() => finish(j)); }
   if (m.type === "cancel" && job) { job.dead = true; job = null; setTimeout(weigh, 500); }
