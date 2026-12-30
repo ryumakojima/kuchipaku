@@ -14,13 +14,13 @@ def name_of(t, ext): return re.sub(r"[^\w\-]+", "_", t.rsplit(".", 1)[0])[:70] +
 
 def ask(k):
     import requests
-    for n in range(6):
+    for n in range(7):
         try:
             r = requests.post(A, data={"action": "query", "format": "json", "formatversion": 2, **k}, headers=H, timeout=60)
             if r.status_code == 200:
                 j = r.json()
-                if "error" in j: say("だめ:", str(k)[:120], j["error"].get("info", "")[:120]); return {}
-                return j
+                if "error" not in j: return j
+                if "busy" not in j["error"].get("info", ""): say("だめ:", str(k.get("gsrsearch"))[:60], j["error"].get("info", "")[:120]); return {}
         except Exception as e: print("もう一度:", str(e)[:80], flush=True)
         time.sleep(5 * 2 ** n)
     return {}
@@ -32,10 +32,10 @@ def take(found, r, q):
         v = (p.get("videoinfo") or [{}])[0]; m = v.get("extmetadata", {}); g = lambda n: plain(str(m.get(n, {}).get("value", "")))
         if v.get("duration"): found.setdefault(p["title"][5:], {"sec": round(v["duration"]), "h": v.get("height", 0), "lic": g("LicenseShortName"), "who": g("Artist")[:40], "desc": g("ImageDescription")[:300], "cats": g("Categories")[:400], "ext": v.get("url", "x.webm").split("?")[0].rsplit(".", 1)[-1], "q": q})
 
-def search(found, q, most=1000):
+def search(found, q, most=6000):
     off = n = 0
     while off is not None and off < most:
-        r = ask({"generator": "search", "gsrnamespace": 6, "gsrsearch": q, "gsrlimit": 50, "gsroffset": off, **INFO}); n += len(r.get("query", {}).get("pages", [])); take(found, r, q); off = r.get("continue", {}).get("gsroffset"); time.sleep(.3)
+        r = ask({"generator": "search", "gsrnamespace": 6, "gsrsearch": q, "gsrlimit": 50, "gsroffset": off, **INFO}); n += len(r.get("query", {}).get("pages", [])); take(found, r, q); off = r.get("continue", {}).get("gsroffset"); time.sleep(2)
     return n
 
 def have():
@@ -64,7 +64,9 @@ def main():
     good = {t: x for t, x in ja.items() if x["kind"] == "それ以外" and not NG.search(t) and (TALK.search(t + x["desc"]) or re.search("Interview|Lecture|speaking|Wikitongues", t + x["cats"], re.I))}
     say("候補（会見以外で、話していそう）:", h(list(good.values()))); print("   作者:", collections.Counter(x["who"] for x in good.values()).most_common(20), flush=True)
     json.dump(good, open(f"{OUT}/find.json", "w"), ensure_ascii=False)
-    for t, x in sorted(good.items(), key=lambda z: -z[1]["sec"])[:220]: print(f"候補 {x['sec'] / 60:.0f}分 {t[:80]} | {x['who'][:20]} | {x['lic'][:12]} | {x['desc'][:60]}", flush=True)
-    rest = [t for t, x in ja.items() if x["kind"] == "それ以外" and t not in good]; print("外したもの（見落としの確認用）:", " / ".join(t[:40] for t in rest[:40]), flush=True); say("全部おわり")
+    for t, x in sorted(good.items(), key=lambda z: (z[1]["who"], z[0])): print(f"候補|{x['sec'] / 60:.0f}|{x['who'][:12]}|{t}", flush=True)
+    rest = {t: x for t, x in ja.items() if x["kind"] == "それ以外" and t not in good}
+    for w, n in collections.Counter(x["who"] for x in rest.values()).most_common(60): q = [t for t, x in rest.items() if x["who"] == w]; print(f"外|{n}本 {sum(rest[t]['sec'] for t in q) / 60:.0f}分|{w}|" + " / ".join(t[:40] for t in q[:4]), flush=True)
+    json.dump(ja, open(f"{OUT}/all.json", "w"), ensure_ascii=False); say("全部おわり")
 
 if __name__ == "__main__": main()
