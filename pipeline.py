@@ -130,9 +130,9 @@ def lab(s, key="lab"):
         elif not WAIT.search(out): s[key] = None
         return
     c, out = kaggle("status", name); print(out)
-    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{t['name']}.txt")
+    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{t['name'] if t['name'] != 'talk' else key}.txt")
     if c or not re.search("COMPLETE|ERROR|CANCEL", out.upper()): return
-    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
+    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{t['name'] if t['name'] != 'talk' else key}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
 
 
 def push_extra(s):

@@ -175,5 +175,33 @@
  "v": null,
  "w": null,
  "p": null,
- "q": null
+ "q": null,
+ "talk0": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "talk1": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "talk2": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "talk3": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ }
 }

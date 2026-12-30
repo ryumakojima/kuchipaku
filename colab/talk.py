@@ -1,15 +1,26 @@
-"""会見以外の動画（colab/talk.json の一覧）から、1人が正面で話している場面を切り出す（CPUだけ。4台で手分け）
+"""会見以外の動画から、1人が正面で話している場面を切り出す（CPUだけ。4台で手分け）
 切り出し方は takes.py と同じで、動画の選び方だけがちがう"""
 import hashlib, json, os, re, subprocess, time
 FILES_ = __FILES__; SLOT = "__SLOT__"; R = os.environ.get("REPO", "/tmp/repo")
 if not os.path.exists(R): subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/ryumakojima/kuchipaku", R], check=True)
 code = open(f"{R}/colab/takes.py", encoding="utf-8").read().replace("__FILES__", "{}", 1).replace("__PARTS__", "4", 1).replace("__PART__", SLOT[-1], 1)
 exec(compile(code.rsplit('if __name__ == "__main__"', 1)[0], "takes.py", "exec"), globals())
-LIST = json.load(open(f"{R}/colab/talk.json", encoding="utf-8"))
+MOST = 25      # スーツ旅行は本数がとても多いので、1台あたりここまで（1人に偏らせない）
+WHO = {"Suit Travel": "", "料理研究家リュウジ": "", "高木 豊": "", "i☆Ris": "^(?!.*(MV|Music|LIVE|ライブ|予告|感謝の気持ち)).*", "デジタル庁": "", "助けあいジャパン": "", "matvlive": "", "Latenscurtis": "", "Wadakuramon": "", "Hindoujin": "", "マイナビニュース": "", "OurPlanet-TV": "",
+       "海上自衛隊": "艦Tube|退職自衛官|職場紹介|ワークライフ|カイジ|聞いて|採用|紹介|教育隊|特別編", "首相官邸": "トークルーム|第[0-9０-９]+話|最終話|対談|車座|骨太|お願い|解説", "崇城大学": "教授|TV", "Harada": ""}      # 作者 → 使う題名
+EXTRA = ['2021航空業界を目指すあなたへ～高校生のための特別セミナー～.webm', "Sakurai & Harada- A Special Talk - Sakurai Special- Ep. 3 - Harada's Bar.webm", 'Use Cases for Wikidata Author and Book Data.webm', '①鮫島國三講師 漢詩を楽しむ会.webm', '【SOJO TV】２分半でワカル！授業料０円！？特待生制度「ミライク」って？.webm', '堀部典子准教授-崇城大学 情報学部 情報学科.webm', '岩上孝二教授-崇城大学 芸術学部 デザイン学科.webm', '東康二教授-崇城大学 工学部 建築学科.webm', '武谷浩之教授-崇城大学 生物生命学部 応用生命科学科.webm', '長濱一弘教授-崇城大学 生物生命学部 応用微生物工学科.webm']
+
+def chosen():
+    """colab/find2.py が作った一覧（all.json）から、会見以外で話している動画を選ぶ"""
+    J = json.load(open(max(glob.glob(os.environ.get("INPUT", "/kaggle/input") + "/**/all.json", recursive=True), key=os.path.getmtime), encoding="utf-8")); T = set(EXTRA)
+    for t, x in J.items():
+        w = next((w for w in WHO if w in x["who"]), None)
+        if w and x["kind"] != "会見" and x["sec"] >= 60 and re.search(WHO[w], t) and not re.search("Music Video|shorts|卒業式|表彰式|予告", t, re.I): T.add(t)
+    return T, {t for t, x in J.items() if "Suit Travel" in x["who"]}
 
 def titles():
     import requests
-    T = sorted(t for t in LIST if int(hashlib.md5(t.encode()).hexdigest(), 16) % PARTS == PART); held = set(re.findall(r"v=([\w-]{11})", open(f"{W}/heldout.txt").read())); rows = []; skip = 0
+    h = lambda t: int(hashlib.md5(t.encode()).hexdigest(), 16); L, many = chosen(); T = sorted((t for t in L if h(t) % PARTS == PART), key=h); T = [t for t in T if t not in many] + [t for t in T if t in many][:MOST]; held = set(re.findall(r"v=([\w-]{11})", open(f"{W}/heldout.txt").read())); rows = []; skip = 0
     for i in range(0, len(T), 20):
         q = {"action": "query", "format": "json", "titles": "|".join("File:" + t for t in T[i:i+20]), "prop": "videoinfo|extlinks", "viprop": "url|size|extmetadata", "ellimit": "max"}
         for n in range(7):
