@@ -33,7 +33,7 @@ def points(m, X, M, texts, k, grad):
     for y, i in zip(Y, I): y[:len(i)] = torch.tensor(i)
     Y = Y.to(k.DEV); inp, o = Y[:, :-1].clamp(min=0), Y[:, 1:].clone(); o[:, :n0] = -100; tm = ((Y[:, None, :-1] != -100) & k._dl.subsequent_mask(L - 1).to(k.DEV)).long()
     with k.amp(): e, mk = m.encode(X, M)
-    out, C = [], 2 if grad else 8                                          # 学習では、記憶をおさえるため映像2本ぶんずつ計算し直す
+    out, C = [], 2 if grad else 3                                          # 学習では、記憶をおさえるため映像2本ぶんずつ計算し直す
     def nll(h, y): return F.cross_entropy(m.generator.proj(h).float(), y, reduction="none")
     for a in range(0, len(X), C):
         b, J = len(X[a:a + C]), len(I)
@@ -41,7 +41,12 @@ def points(m, X, M, texts, k, grad):
         with k.amp(): h = checkpoint(dec, e[a:a + C], mk[a:a + C], use_reentrant=False) if grad else dec(e[a:a + C], mk[a:a + C])
         y = o.repeat(b, 1); on = y != -100; h, y = h[on], y[on]; l = [checkpoint(nll, h[q:q + 1500], y[q:q + 1500], use_reentrant=False) if grad else nll(h[q:q + 1500], y[q:q + 1500]) for q in range(0, len(h), 1500)]
         who = torch.arange(b * J, device=y.device)[:, None].expand(-1, L - 1)[on]; out.append(-torch.zeros(b * J, device=y.device).index_add(0, who, torch.cat(l)).view(b, J))
-    return torch.cat(out)
+    light(m); return torch.cat(out)
+
+def light(m):
+    """元モデルは注意の重みを覚えたままにするので、消して記憶を空ける"""
+    for q in m.modules():
+        if getattr(q, "attn", None) is not None and not hasattr(q.attn, "parameters"): q.attn = None
 
 def test_set(G, chat):
     """確認: YouTubeの人の短い文・ふつうの文、会見の人の短い文。それぞれ、ほかの文とチャットの文の中から選ぶ"""
@@ -93,7 +98,7 @@ def loop():
         sc.unscale_(opt); nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(.998, (it + 1) / (it + 10)))
         tot = [a + b_ for a, b_ in zip(tot, (l0.item(), l1.item(), l2.item(), 1))]; d = (time.time() - t0) / 60 / MIN
         if time.time() - last > EVERY * 60 or d >= 1:
-            swap(); v, ce = exam(m, T, mid, k), ce_of(m, G, k); s_ = total(v, ce); good = s_ < best; bad = 0 if good else bad + 1; H = {a: p.detach().half().cpu() for a, p in zip(names, ps)}; torch.save(H, f"{W}/last_{TAG}.pt")
+            s = l = l0 = l1 = l2 = X = pr = None; opt.zero_grad(set_to_none=True); light(m); torch.cuda.empty_cache(); swap(); v, ce = exam(m, T, mid, k), ce_of(m, G, k); light(m); torch.cuda.empty_cache(); s_ = total(v, ce); good = s_ < best; bad = 0 if good else bad + 1; H = {a: p.detach().half().cpu() for a, p in zip(names, ps)}; torch.save(H, f"{W}/last_{TAG}.pt")
             if good: best = s_; torch.save(H, f"{W}/best_{TAG}.pt")
             swap(); say(f"{it}回 学習 書く{tot[0] / tot[3]:.3f} 選ぶ{tot[1] / tot[3]:.3f} 映像{tot[2] / tot[3]:.3f} 確認", v, ce, "← 最良" if good else "", f"{torch.cuda.max_memory_reserved() / 2**30:.1f}GB" if k.DEV == "cuda" else ""); tot = [0, 0, 0, 0]; last = time.time()
 
