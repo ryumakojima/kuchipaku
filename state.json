@@ -178,28 +178,28 @@
  "q": null,
  "talk0": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "talk1": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "talk2": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "talk3": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
