@@ -28,7 +28,7 @@ def tidy(out):
         try: out = "".join(c if ord(c) < 256 else "?" for c in out).encode("latin-1").decode("utf-8", "replace")
         except UnicodeError: pass
     lines = [l.rstrip()[:300] for l in re.split(r"[\r\n]+", out)]
-    return "\n".join(l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen[ _]modules|PYDEVD_|SyntaxWarning|^W0000|^I0000|NbConvertApp", l))
+    return "\n".join(l for l in lines if l.strip() and not re.search(r"\.{5,}|\d+%\s*\[|frozen[ _]modules|PYDEVD_|SyntaxWarning|^W0000|^I0000|NbConvertApp|^INFO: \[|LiteRT|litert", l))
 
 
 def peek(name, seconds=60, to="now.txt"):
