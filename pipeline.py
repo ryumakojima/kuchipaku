@@ -320,7 +320,7 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
-    for key in ("lab", "lab2", "lab3", "v", "w", "p"):
+    for key in ("lab", "lab2", "lab3", "v", "w", "p", "q"):
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)

@@ -1,5 +1,5 @@
 """一覧から選ぶ学習をしたモデル（kuchipaku-p）を、ページと同じ計算で確かめる（CPUだけ）"""
-import glob, json, math, os, random, subprocess, sys, tarfile, time
+import glob, json, math, os, random, shutil, subprocess, sys, tarfile, time
 FILES = __FILES__
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); T0 = time.time()
 os.makedirs(W, exist_ok=True); sh = lambda c: subprocess.run(c, shell=True, check=True); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
@@ -27,21 +27,26 @@ def main():
     import torch.nn.functional as F
     # ---- 新しいモデル（kuchipaku-p）と今のモデル。出やすさを、どちらのモデルで計算するのがよいか
     with tarfile.open([f for f in glob.glob(f"{INPUT}/**/kuchipaku_state.bin", recursive=True) if "kuchipaku-p" in f][0]) as t: t.extract("data/model.pt", f"{W}/new", filter="data")
-    m2 = k.load_reader(f"{W}/new/data/model.pt").eval(); m1 = m; z = cutup(tr); some = [c["feats"][0].float() for c in rnd.sample([c for c in z if 45 <= len(c["feats"][0]) <= 90], 8)]; usual = [k.clean(t) for t in USUAL.split()]; other = list(dict.fromkeys(pool)); rnd.shuffle(other)
+    N_ = torch.load(f"{W}/new/data/model.pt", map_location="cpu", weights_only=False); O_ = torch.load(f"{B}/model.pt", map_location="cpu", weights_only=False); q0 = json.load(open([f for f in glob.glob(f"{INPUT}/**/summary.json", recursive=True) if "kuchipaku-p" in f][0]))["mix"]; assert q0; say("元の混ぜ方", q0)
+    def mixed(q):                                           # 学習した変化を q 倍だけ入れたモデル（kuchipaku-p は q0 倍で保存されている）
+        d = {a: (O_["state_dict"][a].float() + (v.float() - O_["state_dict"][a].float()) * (q / q0)).half() if v.is_floating_point() else v for a, v in N_["state_dict"].items()}; f = f"{W}/mix{q}.pt"; torch.save({**N_, "state_dict": d}, f); return f
+    m1 = m; NEW = {q: k.load_reader(mixed(q)).eval() for q in (.65, 1.)}; z = cutup(tr); some = [c["feats"][0].float() for c in rnd.sample([c for c in z if 45 <= len(c["feats"][0]) <= 90], 8)]; usual = [k.clean(t) for t in USUAL.split()]; other = list(dict.fromkeys(pool)); rnd.shuffle(other)
     def by(model, f, T):
         nonlocal m; keep = (m, Q.W, Q.b); m = model; Q.W, Q.b = model.generator.proj.weight.detach().float()[Q.ids], model.generator.proj.bias.detach().float()[Q.ids]
         try: return lips(f, T)
         finally: m, Q.W, Q.b = keep
     def head(c): n = rnd.randint(5, 8); f = c["feats"][0]; return c if len(c["text"]) <= 9 else {**c, "text": c["text"][:n], "feats": [f[:round(len(f) * n / len(c["text"])) + 3]]}
-    X = cutup(va)[:115]
-    for g, x in {"短い文": [head(c) for c in X], "ふつうの文": X[:40]}.items():
+    X = cutup(va)[:80]
+    for g, x in {"短い文": [head(c) for c in X], "ふつうの文": X[:30]}.items():
         T = list(dict.fromkeys([c["text"] for c in x] + usual + ([t[:rnd.randint(5, 8)] for t in other[:60]] if "短" in g else other[:60]))); T = [t for t in T if all(i in at for i in k.tok.encode(k.spell(t)))]; idx = {t: i for i, t in enumerate(T)}; x = [c for c in x if c["text"] in idx]
-        P1, P2 = (torch.tensor([by(q, f, T) for f in some]).mean(0) for q in (m1, m2)); say(g, "出やすさの差（新−今）", [round(v, 2) for v in (P2 - P1).quantile(torch.tensor([.1, .5, .9])).tolist()]); S1, S2 = [], []
+        P1 = torch.tensor([by(m1, f, T) for f in some]).mean(0); P = {q: torch.tensor([by(n, f, T) for f in some]).mean(0) for q, n in NEW.items()}; say(g, "出やすさの差（新−今）", {q: [round(v, 2) for v in (p - P1).quantile(torch.tensor([.1, .5, .9])).tolist()] for q, p in P.items()}); S1, S2 = [], {q: [] for q in NEW}
         for i, c in enumerate(x):
-            f = c["feats"][0]; S1.append(by(m1, f, T)); S2.append(by(m2, f, T))
+            f = c["feats"][0]; S1.append(by(m1, f, T)); [S2[q].append(by(n, f, T)) for q, n in NEW.items()]
             if i % 20 == 19 or i == len(x) - 1:
-                y = torch.tensor([idx[c["text"]] for c in x[:i + 1]]); a, b = torch.tensor(S1), torch.tensor(S2); show = lambda M: f"{100 * (M.argmax(1) == y).float().mean():.0f}%（損失{F.cross_entropy(M, y):.2f}）"; say(g, i + 1, "文 / 一覧", len(T), "今のモデル", show(a - .85 * P1), " | 新: 出やすさは今のモデル", show(b - .85 * P1), " 新しいモデル", show(b - .85 * P2), " 強さ.7", show(b - .7 * P2), " 1.0", show(b - P2), " 引かない", show(b))
-        top = lambda S, P: (S - .85 * P).max(1).values; say(g, "1番の点の中央値 今", round(top(torch.tensor(S1), P1).median().item(), 1), "新（出やすさは新しいモデル）", round(top(torch.tensor(S2), P2).median().item(), 1), "新（今のモデル）", round(top(torch.tensor(S2), P1).median().item(), 1))
+                y = torch.tensor([idx[c["text"]] for c in x[:i + 1]]); a = torch.tensor(S1); show = lambda M: f"{100 * (M.argmax(1) == y).float().mean():.0f}%（損失{F.cross_entropy(M, y):.2f}）"; say(g, i + 1, "文 / 一覧", len(T), "今のモデル", show(a - .85 * P1), *[f" | {q}: 出やすさ今 {show((b := torch.tensor(S2[q])) - .85 * P1)} 新 {show(b - .85 * P[q])} 新・強さ1 {show(b - P[q])}" for q in NEW])
+        top = lambda S, p: round((torch.tensor(S) - .85 * p).max(1).values.median().item(), 1); say(g, "1番の点の中央値 今", top(S1, P1), {q: top(S2[q], P[q]) for q in NEW})
+    shutil.copy(f"{W}/mix0.65.pt", f"{B}/model.pt"); open(f"{B}/model.pt.txt", "a", encoding="utf-8").write("\n一覧から選ぶ学習を 0.65 倍で入れたもの\n")
+    with tarfile.open(f"{OUT}/kuchipaku_state.bin", "w") as t: t.add(B, "data")
     say("全部おわり")
 
 class Quick:
