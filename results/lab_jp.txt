@@ -1,60 +1,15 @@
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bfc0170c0, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bfc0356d0, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bf8005c50, name=CpuAccelerator
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0c00003440, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bfc078350, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bfc11a830, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0c00003440, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bfc078350, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bfc11a830, name=CpuAccelerator
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0c84068820, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bf8003720, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bf8113bf0, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0c84068820, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bf8003720, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bf8113bf0, name=CpuAccelerator
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bfc0170e0, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0c8406e100, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0c841133c0, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0bfc0170e0, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0c8406e100, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7b0c841133c0, name=CpuAccelerator
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bf8003b20, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bf80ec850, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
-INFO: [environment.cc:36] Creating LiteRT environment with options
-INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7b0bf820a8a0, name=CpuAccelerator
-INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
-INFO: [compiled_model.cc:1292] Flatbuffer model initialized directly from incoming litert model.
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+[2分] {'学習に使っていない動画': 115, '会見など': 60}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+{"stream_name":"stdout","time":154.90180143,"data":"[3分] �
