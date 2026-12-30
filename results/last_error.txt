@@ -1,47 +1,47 @@
 Kaggleの実行が止まりました（ERROR）
 
-19,"data":"    return self._call_impl(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285444617,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
-,{"stream_name":"stderr","time":206.285446765,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
-,{"stream_name":"stderr","time":206.285449074,"data":"    return forward_call(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285451248,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 249, in forward\n"}
-,{"stream_name":"stderr","time":206.285453503,"data":"    x = layer(x, memory, src_mask, tgt_mask)\n"}
-,{"stream_name":"stderr","time":206.285455722,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
-,{"stream_name":"stderr","time":206.285458052,"data":"    return self._call_impl(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285460287,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
-,{"stream_name":"stderr","time":206.285462478,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
-,{"stream_name":"stderr","time":206.28546478,"data":"    return forward_call(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.28546695,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 265, in forward\n"}
-,{"stream_name":"stderr","time":206.285469215,"data":"    x = self.sublayer[0](x, lambda x: self.self_attn(x, x, x, tgt_mask))\n"}
-,{"stream_name":"stderr","time":206.285471484,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
-,{"stream_name":"stderr","time":206.28547378,"data":"    return self._call_impl(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285475952,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
-,{"stream_name":"stderr","time":206.285478125,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
-,{"stream_name":"stderr","time":206.285480423,"data":"    return forward_call(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285482597,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 172, in forward\n"}
-,{"stream_name":"stderr","time":206.285484845,"data":"    return x + self.dropout(sublayer(self.norm(x)))\n"}
-,{"stream_name":"stderr","time":206.285487073,"data":"                                     ~~~~~~~~~^^^\n"}
-,{"stream_name":"stderr","time":206.285491447,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
-,{"stream_name":"stderr","time":206.285495912,"data":"    return self._call_impl(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285498165,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
-,{"stream_name":"stderr","time":206.28550041,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
-,{"stream_name":"stderr","time":206.28550271,"data":"    return forward_call(*args, **kwargs)\n"}
-,{"stream_name":"stderr","time":206.285504856,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 158, in forward\n"}
-,{"stream_name":"stderr","time":206.285507095,"data":"    return self.a_2 * (x - mean) / (std + self.eps) + self.b_2\n"}
-,{"stream_name":"stderr","time":206.285509317,"data":"           ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":206.285511796,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 14.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.23 GiB is allocated by PyTorch, and 184.73 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
-,{"stream_name":"stderr","time":208.548667058,"data":"Traceback (most recent call last):\n"}
-,{"stream_name":"stderr","time":208.54932983,"data":"  File \"/kaggle/src/script.py\", line 123, in \u003cmodule\u003e\n"}
-,{"stream_name":"stderr","time":208.549345085,"data":"    if __name__ == \"__main__\": loop() if sys.argv[1:] == [\"loop\"] else main()\n"}
-,{"stream_name":"stderr","time":208.549350263,"data":"                                                                       ~~~~^^\n"}
-,{"stream_name":"stderr","time":208.549354616,"data":"  File \"/kaggle/src/script.py\", line 102, in main\n"}
-,{"stream_name":"stderr","time":208.549358338,"data":"    F_ = [f for t in SET for x in (\"best\", \"last\") if os.path.exists(f := f\"{W}/{x}_{t}.pt\")]; assert F_, \"学習が進みませんでした\"\n"}
-,{"stream_name":"stderr","time":208.549363376,"data":"                                                                                                      ^^\n"}
-,{"stream_name":"stderr","time":208.549367029,"data":"AssertionError: 学習が進みませんでした\n"}
-,{"stream_name":"stderr","time":210.885445112,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":210.885474504,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":211.095856136,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":211.095883036,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":211.836226682,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
-,{"stream_name":"stderr","time":212.867692643,"data":"[NbConvertApp] Writing 734074 bytes to __results__.html\n"}
+":"stderr","time":967.592301434,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592305016,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":967.592308696,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":967.59231226,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 267, in forward\n"}
+,{"stream_name":"stderr","time":967.592321601,"data":"    x = self.sublayer[1](x, lambda x: self.src_attn(x, m, m, src_mask))\n"}
+,{"stream_name":"stderr","time":967.592324617,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":967.592327074,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":967.59232938,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592332298,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":967.592349991,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":967.59235378,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 172, in forward\n"}
+,{"stream_name":"stderr","time":967.592357933,"data":"    return x + self.dropout(sublayer(self.norm(x)))\n"}
+,{"stream_name":"stderr","time":967.59236224,"data":"                            ~~~~~~~~^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592366186,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 267, in \u003clambda\u003e\n"}
+,{"stream_name":"stderr","time":967.59237031,"data":"    x = self.sublayer[1](x, lambda x: self.src_attn(x, m, m, src_mask))\n"}
+,{"stream_name":"stderr","time":967.592374554,"data":"                                      ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592378608,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":967.592382372,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":967.592385825,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.59238931,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":967.592393064,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":967.592396477,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 232, in forward\n"}
+,{"stream_name":"stderr","time":967.592409189,"data":"    x, self.attn = attention(query, key, value, mask=mask,\n"}
+,{"stream_name":"stderr","time":967.592412896,"data":"                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592416469,"data":"                             dropout=self.dropout)\n"}
+,{"stream_name":"stderr","time":967.592419922,"data":"                             ^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.592423388,"data":"  File \"/tmp/kuchi/multivsr/models.py\", line 205, in attention\n"}
+,{"stream_name":"stderr","time":967.592450208,"data":"    return torch.matmul(p_attn, value), p_attn\n"}
+,{"stream_name":"stderr","time":967.592454584,"data":"           ~~~~~~~~~~~~^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":967.59246231,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 66.81 MiB is free. Including non-PyTorch memory, this process has 14.49 GiB memory in use. Of the allocated memory 12.61 GiB is allocated by PyTorch, and 1.75 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stderr","time":969.07709532,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":969.077852386,"data":"  File \"/kaggle/src/script.py\", line 128, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":969.077905054,"data":"    if __name__ == \"__main__\": loop() if sys.argv[1:] == [\"loop\"] else main()\n"}
+,{"stream_name":"stderr","time":969.077910912,"data":"                                                                       ~~~~^^\n"}
+,{"stream_name":"stderr","time":969.077915008,"data":"  File \"/kaggle/src/script.py\", line 107, in main\n"}
+,{"stream_name":"stderr","time":969.077919074,"data":"    F_ = [f for t in SET for x in (\"best\", \"last\") if os.path.exists(f := f\"{W}/{x}_{t}.pt\")]; assert F_, \"学習が進みませんでした\"\n"}
+,{"stream_name":"stderr","time":969.077924971,"data":"                                                                                                      ^^\n"}
+,{"stream_name":"stderr","time":969.077929275,"data":"AssertionError: 学習が進みませんでした\n"}
+,{"stream_name":"stderr","time":971.706515674,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":971.70655479,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":971.996232779,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":971.996265066,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":972.816521732,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":974.030955916,"data":"[NbConvertApp] Writing 737947 bytes to __results__.html\n"}
 ]
