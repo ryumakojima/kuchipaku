@@ -3,63 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f5f9">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0c101a" media="(prefers-color-scheme:dark)">
 <meta name="description" content="声を出さずに口を動かすと、日本語の文字になります">
-<title>口パク入力</title>
+<title>Kuchipack</title>
 <style>
-:root{--paper:#f3f5f9;--tray:#cdd4e0;--key:#fff;--ink:#1a2352;--soft:#5b658c;--lip:#d42a50}
+/* 色と文字は ryumakojima.com/kuchipack にそろえる */
+@font-face{font-family:Engraved;src:url(lib/engraved.otf);font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:KuchiMaru;src:url(lib/maru-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:KuchiMaru;src:url(lib/maru-500.woff2);font-weight:500;font-display:swap}
+:root{--bg:#fff;--card:#eaeaea;--key:#fff;--press:#f1f4f9;--ink:#101627;--muted:#545f73;--line:#dce1e9;--blue:#2159ed;--on-blue:#fff;--lens:#101627;--lip:#e0312f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c101a;--card:#1d2537;--key:#2b3348;--press:#38425c;--ink:#f3f6ff;--muted:#b6bfd4;--line:#2b3348;--blue:#88adff;--on-blue:#0c101a;--lens:#060912;--lip:#ff5c52;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--ink);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.6 KuchiMaru,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto}
-header{display:flex;align-items:baseline;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 0}
-h1{font-size:17px;margin:0}
-#ai{flex:1;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
-#open{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px;cursor:pointer}
-dialog{width:min(100%,520px);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:max(14px,env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));background:var(--paper);color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) 20px 0}
+h1{margin:0;font:400 28px/1.2 Engraved,KuchiMaru,sans-serif;letter-spacing:-.045em}
+h1 a{display:flex;align-items:center;min-height:48px;color:inherit;text-decoration:none}
+#open,#forget{border:0;background:none;color:var(--blue);font:inherit;font-size:15px;padding:8px 0;min-height:48px;cursor:pointer}
+h1 a:hover{color:var(--blue)}
+#open:hover,#forget:hover{text-decoration:underline;text-underline-offset:4px}
+dialog{width:min(100%,520px);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:max(14px,env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);color:inherit}
 dialog[open]{display:flex;flex-direction:column;gap:10px}
-dialog h2{font-size:21px;margin:0}
-dialog p{margin:0;font-size:15px;color:var(--soft)}
-dialog textarea{background:var(--key);border:1px solid #b4bdce;border-radius:6px;font-size:18px;line-height:1.9;padding:8px 14px}
-#forget{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}
-#shut{min-height:50px;border:0;border-radius:6px;background:var(--ink);color:#fff;font:inherit}
-textarea{flex:1;min-height:90px;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;font-size:26px;line-height:1.55;padding:14px 20px}
-textarea::placeholder{color:#7d86a6}
-#cands{display:flex;gap:0;min-height:48px;overflow-x:auto;background:var(--tray);border-bottom:1px solid #b4bdce;scrollbar-width:none}
-#cands button{flex:none;border:0;border-right:1px solid #b4bdce;background:none;color:inherit;font:inherit;padding:0 18px;min-height:48px;white-space:nowrap}
-#cands button[aria-pressed=true]{background:var(--key)}
-#tray{background:var(--tray);padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:12px}
-#mouth{position:relative;display:block;width:min(100%,46dvh);aspect-ratio:1.18;margin:0 auto;padding:0;border:13px solid var(--ink);border-radius:5px;background:var(--ink);overflow:hidden;cursor:pointer;touch-action:manipulation;transition:border-color .12s}
+dialog h2{font-size:25px;font-weight:400;line-height:1.3;margin:0}
+dialog p{margin:0;font-size:15px;color:var(--muted)}
+dialog textarea{border:1px solid var(--line);border-radius:10px;font-size:18px;line-height:1.9;padding:8px 14px}
+#shut{min-height:50px;border:0;border-radius:10px;background:var(--blue);color:var(--on-blue);font:inherit;font-weight:500;cursor:pointer}
+textarea{flex:1;min-height:90px;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;font-size:26px;line-height:1.55;padding:10px 20px}
+textarea::placeholder{color:var(--muted);opacity:.8}
+#tray{background:var(--card);border-radius:14px 14px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#cands{display:flex;gap:8px;min-height:60px;margin:0 -14px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
+#cands:empty{min-height:14px;padding:0}
+#cands button{flex:none;border:0;border-radius:10px;background:var(--key);color:inherit;font:inherit;padding:0 16px;min-height:48px;white-space:nowrap;cursor:pointer}
+#cands button[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+#mouth{position:relative;display:block;width:min(100%,46dvh);aspect-ratio:1.18;margin:0 auto;padding:0;border:4px solid var(--lens);border-radius:14px;background:var(--lens);color:#fff;overflow:hidden;cursor:pointer;touch-action:manipulation;transition:border-color .12s}
 #mouth canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mouth[data-s=rec]{border-color:var(--lip)}
 #mouth[data-s=read] canvas{opacity:.35}
-#say{position:absolute;inset:auto 0 0;padding:9px 12px;background:rgba(26,35,82,.86);color:#fff;font:inherit;font-size:16px;line-height:1.45}
-#mouth[data-s=off] #say{inset:0;display:grid;place-content:center;gap:6px;background:var(--ink);font-size:21px}
-#say small{display:block;font-size:14px;opacity:.85}
+#say{position:absolute;inset:auto 0 0;padding:9px 12px 12px;background:rgba(16,22,39,.84);font:inherit;font-size:16px;line-height:1.45}
+#mouth:is([data-s=off],[data-s=load],[data-s=err]) #say{inset:0;display:grid;place-content:center;gap:6px;padding:12px 20px;font-size:21px}
+#mouth[data-s=off] #say{background:var(--lens)}
+#say small{display:block;font-size:14px;opacity:.85;word-break:auto-phrase;text-wrap:balance}
+#say b{display:block;font:400 clamp(64px,13dvh,104px)/1 Engraved,sans-serif;letter-spacing:-.045em}
 #bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
-.keys{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.9fr;gap:7px}
-.keys button{min-height:48px;border:0;border-radius:6px;background:var(--key);color:inherit;font:inherit;box-shadow:0 1px 0 #929db5}
-.keys button:active{background:#e3e8f1}
-#copy{background:var(--ink);color:#fff;box-shadow:0 1px 0 #0c1233}
-#copy:active{background:#2c3872}
-button:focus-visible,textarea:focus-visible{outline:3px solid #4f7cff;outline-offset:-3px}
+#mouth[data-s=load] #bar{height:10px;background:#88adff}
+.keys{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.9fr;gap:8px}
+.keys button{min-height:48px;border:0;border-radius:10px;background:var(--key);color:inherit;font:inherit;cursor:pointer}
+.keys button:active{background:var(--press)}
+#copy{background:var(--blue);color:var(--on-blue);font-weight:500}
+#copy:active{background:var(--blue);opacity:.85}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea:focus-visible{outline:0}
+dialog textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-1px}
 @media (max-height:620px){textarea{font-size:21px;min-height:60px;padding-block:8px}.keys button{min-height:42px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>口パク入力</h1><span id="ai" role="status"></span><button id="open">よく使う文</button></header>
+  <header><h1><a href="https://ryumakojima.com/kuchipack/?lang=ja">Kuchipack</a></h1><button id="open">よく使う文</button></header>
   <textarea id="out" aria-label="入力した文" placeholder="声を出さずに口を動かすと、ここに文字が出ます"></textarea>
-  <div id="cands" aria-label="ほかの候補"></div>
   <div id="tray">
+    <div id="cands" aria-label="ほかの候補"></div>
     <button id="mouth" data-s="off"><canvas id="view" width="472" height="400"></canvas><span id="say">口を映す<small></small></span><i id="bar"></i></button>
     <div class="keys"><button id="del">消す</button><button data-k="、">、</button><button data-k="。">。</button><button data-k="？">？</button><button id="copy">コピー</button></div>
   </div>
 </main>
 <dialog id="words" aria-labelledby="wt">
   <h2 id="wt">よく使う文</h2>
-  <p>ここにある文は、当たりやすくなります。1行に1つ。コピーした文は自動で入り、そのときの口の動きも覚えて、使うほど当たりやすくなります。覚えたものは、この端末の中だけに残ります。</p>
+  <p>ここにある文は、認識されやすくなります。1行に1つ。コピーした文は自動で入り、そのときの口の動きも覚えて、使うほど認識されやすくなります。覚えたものは、この端末の中だけに残ります。</p>
   <textarea id="list" aria-label="よく使う文" spellcheck="false"></textarea>
   <button id="forget" hidden></button>
   <button id="shut" autofocus>閉じる</button>
@@ -76,28 +89,32 @@ if (navigator.serviceWorker && !crossOriginIsolated) {              // 初回だ
 }
 
 // ---- AI ----
-const ai = new Worker("worker.js", { type: "module" }); let ready = false, noModel = false, half0 = 1.05, down0 = 0;       // 切り抜く範囲。学習時の構図に合わせる
+const ai = new Worker("worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0;       // 切り抜く範囲。学習時の構図に合わせる
 ai.onmessage = ({ data: m }) => ({
-  load() { $("ai").textContent = `AIを読み込み中 ${Math.floor(100 * m.got / m.total)}%`; },
-  ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } $("ai").textContent = ""; idle(); },
-  nomodel() { noModel = true; $("ai").textContent = "AIは学習中"; idle(); },
+  load() { got = m.got / m.total; idle(); },
+  ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } idle(); },
+  nomodel() { noModel = true; idle(); },
   progress() { bar(m.done / m.total); },
   part() { state("read", m.text); },
   result() { window.last = m; show(m.texts); if (m.id && m.texts.length) spoken.push({ id: m.id, text: m.texts[0] }); },
   known() { $("forget").hidden = !m.n; $("forget").textContent = `覚えた口の動きを消す（${m.n}回ぶん）`; },
   usual() { try { localStorage.usual = JSON.stringify(m); } catch {} },
-  error() { $("ai").textContent = "AIが止まりました。ページを開き直してください"; console.error(m.message); state("on", "読み取れませんでした"); },
+  error() { console.error(m.message); rec = null; bar(0); state("err", ready ? "AIが止まりました" : "AIを読み込めませんでした", "ページを開き直してください"); },
 })[m.type]();
 
 fetch("m/meta.json", { method: "HEAD", cache: "no-cache" }).then(r => r.ok, () => false).then(ok => {
-  if (st === "off") state("off", "口を映す", ok ? "AIを読み込みます（約400MB、最初の1回だけ）" : "AIは学習中。いまはカメラの映り方だけ試せます");
+  if (st === "off") state("off", "口を映す", ok ? "初回のみ、モデルデータ（約400MB）を読み込みます" : "AIは学習中。いまはカメラの映り方だけ試せます");
 });
 
 // ---- 画面 ----
 let st = "off";
 function state(s, text, small = "") { st = mouth.dataset.s = s; $("say").replaceChildren(text, ...(small ? [Object.assign(document.createElement("small"), { textContent: small })] : [])); $("say").hidden = !text; }
 const bar = x => { $("bar").style.transform = `scaleX(${x})`; };
-function idle() { if (st === "off" || st === "rec" || st === "read") return; bar(0); state("on", seen ? "押して、口パクする" : "顔を映してください"); }
+function loading() {                                                // 読み込みの進み具合を、カメラの上に大きく出す
+  if (st !== "load") { state("load", ""); $("say").hidden = false; $("say").replaceChildren(Object.assign(document.createElement("span"), { id: "what" }), Object.assign(document.createElement("b"), { id: "pct" }), Object.assign(document.createElement("small"), { id: "note" })); }
+  const done = got >= 1; $("pct").textContent = `${Math.floor(100 * got)}%`; $("what").textContent = done ? "AIを準備しています" : "AIを読み込んでいます"; $("note").textContent = done ? "もうすぐ使えます" : "このままお待ちください"; bar(got);
+}
+function idle() { if (["off", "rec", "read", "err"].includes(st)) return; if (!ready && !noModel) return loading(); bar(0); state("on", seen ? "押して、口パクする" : "顔を映してください"); }
 let ins = null;                                                    // 直前に入れた文の範囲
 function put(t, replace) {
   const [a, b] = replace && ins ? ins : [out.selectionStart, out.selectionEnd];
@@ -243,7 +260,7 @@ function press() {
   if (st === "rec") return stop();
   if (st !== "on" || !seen) return;
   if (noModel) return state("on", "AIの学習が終わると、ここで文字になります");
-  if (!ready) return state("on", "AIの読み込みが終わるまで待ってください");
+  if (!ready) return;
   start(); down = performance.now();
 }
 mouth.addEventListener("click", e => { if (!e.detail) press(); });              // キーボード操作
