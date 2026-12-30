@@ -1,3 +1,7 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
 gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
 diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
@@ -8,9 +12,9 @@ A new version of the following files was downloaded from https://huggingface.co/
 - processing_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-{"stream_name":"stdout","time":183.486260725,"data":"[3分] �
+[3分] 入力の形 {'input_values': (1, 117, 104), 'pixel_values': (1, 117, 1, 88, 88), 'padding_mask': (1, 117)}
 [7分] 学習に使っていない動画 口が見つからなかったコマ 0.8%
-{"stream_name":"stdout","time":433.334561998,"data":"[7分] �
+[7分] 入力の形 {'input_values': (1, 75, 104), 'pixel_values': (1, 75, 1, 88, 88), 'padding_mask': (1, 75)}
 [9分] 会見など 口が見つからなかったコマ 0.2%
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
 - configuration_avhubert.py
@@ -58,3 +62,35 @@ A new version of the following files was downloaded from https://huggingface.co/
 [10分] enactic/avista-large 479M
 [10分] avista-large 無音として だめ: KeyError(None)
 [10分] avista-large 音なしとして だめ: RuntimeError('mat1 and mat2 must have the same dtype, but got Long and Float')
+[112分] == いま {'学習に使っていない動画': '58.2%', '会見など': '80.6%'} ぴったり {'学習に使っていない動画': '4%', '会見など': '0%'}
+学習に使っていない動画 {"正解": "ですかごめんなさい失礼しますごめんなさい", "いま": "けど受け取らせますですからみんな受け取らせ"}
+学習に使っていない動画 {"正解": "こに行くのここどこに行くのここどこに行くの", "いま": "こんにちはこんにちはこんにちはこんにちは"}
+学習に使っていない動画 {"正解": "やって解いていって分からなくなったら基本書", "いま": "やって取り付けて分からなければならない基本"}
+学習に使っていない動画 {"正解": "何かを頼むするとき何かを頼むするとき何かを", "いま": "何か女の人に受け取らせ"}
+学習に使っていない動画 {"正解": "見づらくなる点pだけを見るのpは直線c上に", "いま": "見つけるけど完璧な意味のpは直接地域にお"}
+学習に使っていない動画 {"正解": "くといいんじゃないかなっていう参考書ですね", "いま": "なるといじゃないかなという作業をちょっとで"}
+学習に使っていない動画 {"正解": "った方がいいかなという形ですねなるほど", "いま": "やった方がいいかなっていう形で"}
+学習に使っていない動画 {"正解": "ねこのような積分をうまく計算するためには", "いま": "でこのような積分をうまく計算するためには"}
+学習に使っていない動画 {"正解": "今日のテーマとポイントを確認しよう今日のテ", "いま": "今日のテーマとポイントを確認しよう今日のテ"}
+学習に使っていない動画 {"正解": "がいいかな点が直線上にあればとを係数に", "いま": "がいいかな中点が直接答えればのインテグラス"}
+学習に使っていない動画 {"正解": "いた時ちょっとびっくりしたんですけどなんか", "いま": "ちょっと勉強したりするけどそれを使って"}
+学習に使っていない動画 {"正解": "モニターに集中するのでとても焦点化されると", "いま": "いた技術の重要で当然物価の存在が与えると"}
+学習に使っていない動画 {"正解": "業ではソビエトのリーダーであったケレンスキ", "いま": "るのでまあソビエトのリーダーであった経緯"}
+学習に使っていない動画 {"正解": "んどんどんどんどんどんどんどんどんどんどん", "いま": "よろしくお願いを"}
+会見など {"正解": "実現していきたいと考えております公務員制", "いま": "に対してしっかりと考えておりますコミュニ"}
+会見など {"正解": "と官房長官で", "いま": "地の株主を買って"}
+会見など {"正解": "ためにも成長する経済により企業収益の改善", "いま": "今でも現在上昇経済について学校教育委員会設"}
+会見など {"正解": "し通常に近い経済社会活動を一日も早く", "いま": "とし水素規制経済社会活動を一日も早く"}
+会見など {"正解": "決定をされましたけれども", "いま": "でございますけれども"}
+会見など {"正解": "おいても厳しい", "いま": "おいてもこの厳しい"}
+会見など {"正解": "率の上昇もよく", "いま": "現実の状況を利用し"}
+会見など {"正解": "ばよいでしょうか国がどこまで負担してく", "いま": "それでは今回の質問に答えていきたいと思い"}
+会見など {"正解": "しっかり出すことだというふうに思ってお", "いま": "いただきたいところがあるというふうに思っ"}
+会見など {"正解": "いきます次に入院などで必要される方々への", "いま": "できますそれに入院などの経験で強者の方々"}
+会見など {"正解": "ありますこうした中で成立いたしました給食", "いま": "ありますそして中で生活しましたように"}
+会見など {"正解": "切れ目なく危機管理投資を推進していきます", "いま": "切り目です切り替えなどを強調していきます"}
+会見など {"正解": "えでしょうかそうですねこれは皆さんご承知", "いま": "そうですねこれはプレゼントとして"}
+会見など {"正解": "懸命に行動するウクライナの人々を断固たる", "いま": "現場に報告する不安な取り組みを行う"}
+[112分] 全部おわり
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
