@@ -1,14 +1,86 @@
-{"stream_name":"stdout","time":635.956835782,"data":"学習に使っていない動画 {\"正解\": \"がいいかな点が直線上にあればとを係数に\", \"avista-base\": \"現場の実�
-{"stream_name":"stdout","time":635.956839542,"data":"会見など {\"正解\": \"実現していきたいと考えております�
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+[2分] {'学習に使っていない動画': 115, '会見など': 60}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- configuration_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[2026-12-30 15:13:40,840] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_resnet.py
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_avhubert.py
+- modeling_resnet.py
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[2分] avista-base v_wave 試し: どう考えておりますか 正解: 実現していきたいと考えております公務員制
+[2分] avista-base v_zero 試し: どう考えておりますか 正解: 実現していきたいと考えております公務員制
+[2分] avista-base v_bool 試し: どう考えておりますか 正解: 実現していきたいと考えております公務員制
+[3分] avista-base v_none だめ                               ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 178, in forward
+    features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista-base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 46, in forward
+    x = self.proj(x)  # [B, T, F]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
+[8分] avista-base 学習に使っていない動画 おわり
+[11分] avista-base 会見など おわり
+[11分] == avista-base {'学習に使っていない動画': '98.9%', '会見など': '103.6%'} ぴったり {'学習に使っていない動画': '0%', '会見など': '0%'}
+学習に使っていない動画 {"正解": "ですかごめんなさい失礼しますごめんなさい", "avista-base": "委員の方からお話を伺いたいと思います"}
+学習に使っていない動画 {"正解": "こに行くのここどこに行くのここどこに行くの", "avista-base": "いろいろな意味でいろいろな議論がありました"}
+学習に使っていない動画 {"正解": "やって解いていって分からなくなったら基本書", "avista-base": "いろいろな議論があってはならないと思うんです"}
+学習に使っていない動画 {"正解": "何かを頼むするとき何かを頼むするとき何かを", "avista-base": "いろいろな問題がございました"}
+学習に使っていない動画 {"正解": "見づらくなる点pだけを見るのpは直線c上に", "avista-base": "いわゆるエネルギーは非常に重要でございます"}
+学習に使っていない動画 {"正解": "くといいんじゃないかなっていう参考書ですね", "avista-base": "大変重要な課題だと思います"}
+学習に使っていない動画 {"正解": "った方がいいかなという形ですねなるほど", "avista-base": "そういうふうに思います"}
+学習に使っていない動画 {"正解": "ねこのような積分をうまく計算するためには", "avista-base": "このような責務を今果たしております"}
+学習に使っていない動画 {"正解": "今日のテーマとポイントを確認しよう今日のテ", "avista-base": "裁判員も多い我が国のいろいろなものを"}
+学習に使っていない動画 {"正解": "がいいかな点が直線上にあればとを係数に", "avista-base": "現場の実態が非常に重要であれば非常にいい要因だというふうに思います"}
+会見など {"正解": "実現していきたいと考えております公務員制", "avista-base": "どう考えておりますか"}
 会見など {"正解": "と官房長官で", "avista-base": "私の質問を終わりたいと思います"}
 会見など {"正解": "ためにも成長する経済により企業収益の改善", "avista-base": "二十四年度から二十四年度までの間において"}
-{"stream_name":"stdout","time":635.956851222,"data":"会見など {\"正解\": \"し通常に近い経済社会活動を一日も早く\", \"avista-base\": \"私の地�
+会見など {"正解": "し通常に近い経済社会活動を一日も早く", "avista-base": "私の地元の皆さんや地方にも"}
 会見など {"正解": "決定をされましたけれども", "avista-base": "どうもありがとうございましたけれども"}
 会見など {"正解": "おいても厳しい", "avista-base": "どうもありがとうございました"}
 会見など {"正解": "率の上昇もよく", "avista-base": "御承知のとおりでございます"}
-{"stream_name":"stdout","time":635.956891802,"data":"会見など {\"正解\": \"ばよいでしょうか国がどこまで負�
+会見など {"正解": "ばよいでしょうか国がどこまで負担してく", "avista-base": "どうもありがとうございました"}
 会見など {"正解": "しっかり出すことだというふうに思ってお", "avista-base": "お願いをしたいというふうに思っております"}
-{"stream_name":"stdout","time":635.956900032,"data":"会見など {\"正解\": \"いきます次に�
+会見など {"正解": "いきます次に入院などで必要される方々への", "avista-base": "そういう意味でいろいろな議論が重なる課題であろう"}
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - processing_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
@@ -30,9 +102,9 @@ A new version of the following files was downloaded from https://huggingface.co/
 - modeling_resnet.py
 - decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-{"stream_name":"stdout","time":659.179207,"data":"[11分] avista-large v_wave 試し: と考えております 正解: 実現していきたいと考えております�
-{"stream_name":"stdout","time":662.619902237,"data":"[11分] avista-large v_zero 試し: しっかりと考えております 正解: 実現していきたいと考えております�
-{"stream_name":"stdout","time":666.263265798,"data":"[11分] avista-large v_bool 試し: しっかりと考えております 正解: 実現していきたいと考えております�
+[11分] avista-large v_wave 試し: と考えております 正解: 実現していきたいと考えております公務員制
+[11分] avista-large v_zero 試し: しっかりと考えております 正解: 実現していきたいと考えております公務員制
+[11分] avista-large v_bool 試し: しっかりと考えております 正解: 実現していきたいと考えております公務員制
 [11分] avista-large v_none だめ                             ~~~~~~~^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
@@ -58,3 +130,37 @@ A new version of the following files was downloaded from https://huggingface.co/
            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
 [20分] avista-large 学習に使っていない動画 おわり
+[24分] avista-large 会見など おわり
+[24分] == avista-large {'学習に使っていない動画': '92.1%', '会見など': '94.8%'} ぴったり {'学習に使っていない動画': '0%', '会見など': '0%'}
+学習に使っていない動画 {"正解": "ですかごめんなさい失礼しますごめんなさい", "avista-base": "委員の方からお話を伺いたいと思います", "avista-large": "委員の皆様にお願いをいたします"}
+学習に使っていない動画 {"正解": "こに行くのここどこに行くのここどこに行くの", "avista-base": "いろいろな意味でいろいろな議論がありました", "avista-large": "二年四年四十年を超える"}
+学習に使っていない動画 {"正解": "やって解いていって分からなくなったら基本書", "avista-base": "いろいろな議論があってはならないと思うんです", "avista-large": "大臣にお伺いをさせていただきたいと思います"}
+学習に使っていない動画 {"正解": "何かを頼むするとき何かを頼むするとき何かを", "avista-base": "いろいろな問題がございました", "avista-large": "いろいろな御懸念をいただきました"}
+学習に使っていない動画 {"正解": "見づらくなる点pだけを見るのpは直線c上に", "avista-base": "いわゆるエネルギーは非常に重要でございます", "avista-large": "いずれにしましても米国の武器の輸出が進んでいるというのは"}
+学習に使っていない動画 {"正解": "くといいんじゃないかなっていう参考書ですね", "avista-base": "大変重要な課題だと思います", "avista-large": "だからおっしゃるとおりだ"}
+学習に使っていない動画 {"正解": "った方がいいかなという形ですねなるほど", "avista-base": "そういうふうに思います", "avista-large": "大臣のお考えをお伺いしたいと思います"}
+学習に使っていない動画 {"正解": "ねこのような積分をうまく計算するためには", "avista-base": "このような責務を今果たしております", "avista-large": "このような責務をうまく計算するため"}
+学習に使っていない動画 {"正解": "今日のテーマとポイントを確認しよう今日のテ", "avista-base": "裁判員も多い我が国のいろいろなものを", "avista-large": "テーマのポイントを確認して日本は"}
+学習に使っていない動画 {"正解": "がいいかな点が直線上にあればとを係数に", "avista-base": "現場の実態が非常に重要であれば非常にいい要因だというふうに思います", "avista-large": "であればあるいは消費税増税があれば地方自治体は地方に対する"}
+会見など {"正解": "実現していきたいと考えております公務員制", "avista-base": "どう考えておりますか", "avista-large": "と考えております"}
+会見など {"正解": "と官房長官で", "avista-base": "私の質問を終わりたいと思います", "avista-large": "官房長官ありがとうございました"}
+会見など {"正解": "ためにも成長する経済により企業収益の改善", "avista-base": "二十四年度から二十四年度までの間において", "avista-large": "平成二十四年度の改正により"}
+会見など {"正解": "し通常に近い経済社会活動を一日も早く", "avista-base": "私の地元の皆さんや地方にも", "avista-large": "その時点でその時点で発生した活動を一日も早く"}
+会見など {"正解": "決定をされましたけれども", "avista-base": "どうもありがとうございましたけれども", "avista-large": "でございますけれども"}
+会見など {"正解": "おいても厳しい", "avista-base": "どうもありがとうございました", "avista-large": "においても厳しい"}
+会見など {"正解": "率の上昇もよく", "avista-base": "御承知のとおりでございます", "avista-large": "関連の長首相と協議"}
+会見など {"正解": "ばよいでしょうか国がどこまで負担してく", "avista-base": "どうもありがとうございました", "avista-large": "こういうことでございます"}
+会見など {"正解": "しっかり出すことだというふうに思ってお", "avista-base": "お願いをしたいというふうに思っております", "avista-large": "問題があるというふうに思っております"}
+会見など {"正解": "いきます次に入院などで必要される方々への", "avista-base": "そういう意味でいろいろな議論が重なる課題であろう", "avista-large": "三月二十二日の田中議員長になる"}
+[24分] 比較用（前の回で測ったいまのモデル）: 学習に使っていない動画 58.2% / 会見など 80.6%
+学習に使っていない動画 {"正解": "いた時ちょっとびっくりしたんですけどなんか", "avista-base": "まさにおっしゃったとおりだと思います", "avista-large": "弁護人なんですけれども"}
+学習に使っていない動画 {"正解": "モニターに集中するのでとても焦点化されると", "avista-base": "いろいろな思いもございます", "avista-large": "こういうものがどんどん上がっていく"}
+学習に使っていない動画 {"正解": "業ではソビエトのリーダーであったケレンスキ", "avista-base": "今四名の委員がいらっしゃる", "avista-large": "例えばその前の委員会であった"}
+学習に使っていない動画 {"正解": "んどんどんどんどんどんどんどんどんどんどん", "avista-base": "大臣どうぞよろしくお願いいたします", "avista-large": "大臣どうもありがとうございました"}
+会見など {"正解": "ありますこうした中で成立いたしました給食", "avista-base": "どうもありがとうございました", "avista-large": "お答えいただきたいというふうに思います"}
+会見など {"正解": "切れ目なく危機管理投資を推進していきます", "avista-base": "どうもありがとうございました", "avista-large": "改めての質疑を終了させていただきます"}
+会見など {"正解": "えでしょうかそうですねこれは皆さんご承知", "avista-base": "どうもありがとうございました", "avista-large": "質問ですが今おっしゃるとおり"}
+会見など {"正解": "懸命に行動するウクライナの人々を断固たる", "avista-base": "いろいろな不安の要因の意味を行う中で", "avista-large": "まずこの強いウクライナの意気込みを申し上げます"}
+[24分] 全部おわり
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
