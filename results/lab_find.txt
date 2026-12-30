@@ -50,3 +50,8 @@
 {"stream_name":"stdout","time":18.499785347,"data":"   それ以外 0.0分 食品企業経営�
 [0分] haswbstatement:P407=Q5287 10 本 / 合計 10
 [0分] incategory:"Videos in Japanese" 115 本 / 合計 119
+[2分] deepcat:"Videos in Japanese" 1604 本 / 合計 1567
+[2分] deepcat:"Japanese-language videos" 0 本 / 合計 1567
+[2分] deepcat:"Interviews in Japanese" 0 本 / 合計 1567
+[2分] deepcat:"Videos of people speaking Japanese" 0 本 / 合計 1567
+[2分] deepcat:"WIKITONGUES videos in Japanese" 0 本 / 合計 1567
