@@ -9,24 +9,24 @@
    それ以外 7.7分 新型コロナウイルス_ワクチン接種記録システム_VRS_の第3回自治体向け説明会_2021年4月21日開催_.webm
    それ以外 7.6分 新型コロナウイルス_ワクチン接種記録システムの第2回自治体向け説明会_2021年3月10日開催_.webm
    それ以外 3.5分 _LAST_解説_kazuya_explanation_movie_.webm
-   役所のメッセージなど 2.6分 石破総理_医療_介護_障害福祉関係者との生産性向上等に関する車座対話.webm
+{"stream_name":"stdout","time":18.499389851,"data":"   役所のメッセージなど 2.6分 石破総理_医療_介護_障害福祉関係�
    役所のメッセージなど 2.0分 今年一年を振り返っての岸田総理からのメッセージ.webm
-   役所のメッセージなど 1.9分 新型コロナワクチン接種推進担当_河野大臣からのワクチン接種記録システムについてのメッセージ.webm
-   役所のメッセージなど 1.9分 新型コロナワクチン接種推進担当_河野大臣から武田_モデルナ社ワクチンについてのメッセージ.webm
-   役所のメッセージなど 1.8分 新型コロナワクチン接種推進担当_河野大臣からのメッセージ.webm
+{"stream_name":"stdout","time":18.499400751,"data":"   役所のメッセージなど 1.9分 新型コロナワクチン接種推進�
+{"stream_name":"stdout","time":18.499410316,"data":"   役所のメッセージなど 1.9分 新型コロナワクチン接種推進�
+{"stream_name":"stdout","time":18.499416478,"data":"   役所のメッセージなど 1.8分 新型コロナワクチン接種推進�
    それ以外 1.7分 骨太の教室.webm
    役所のメッセージなど 1.7分 _Digi田_デジデン_甲子園_開幕にあたっての総理メッセージ.webm
-   役所のメッセージなど 1.6分 新型コロナワクチン接種推進担当_河野大臣からのワクチンの効果_有効性についてのメッセージ.webm
-   それ以外 1.6分 第１話_外交_ＡＰＥＣ_菅議長_成果報告.webm
+{"stream_name":"stdout","time":18.499436004,"data":"   役所のメッセージなど 1.6分 新型コロナワクチン接種推進�
+{"stream_name":"stdout","time":18.499441819,"data":"   それ以外 1.6分 第１話_外交_ＡＰＥＣ_�
    役所のメッセージなど 1.6分 デジタル改革Idea_Box_平井大臣からのお願い.webm
-   役所のメッセージなど 1.5分 新型コロナワクチン接種推進担当_河野大臣からのワクチンの副反応についてのメッセージ.webm
-   役所のメッセージなど 1.5分 _３回目接種_堀内ワクチン接種推進担当大臣と河野前大臣からのメッセージ.webm
+{"stream_name":"stdout","time":18.499453274,"data":"   役所のメッセージなど 1.5分 新型コロナワクチン接種推進�
+{"stream_name":"stdout","time":18.49947109,"data":"   役所のメッセージなど 1.5分 _３回目接種_堀�
    役所のメッセージなど 1.4分 建設業団体との賃上げ等に関する車座対話_石破総理.webm
-   それ以外 1.3分 _採用情報_若手職員へのインタビュー.webm
-   役所のメッセージなど 1.3分 _私が解説します_外国人の受入れ_秩序ある共生のための総合的対応策_小野田大臣_-shorts.webm
+{"stream_name":"stdout","time":18.499482349,"data":"   それ以外 1.3分 _採用�
+{"stream_name":"stdout","time":18.499558197,"data":"   役所のメッセージなど 1.3分 _私が解説します_外国人の受�
    役所のメッセージなど 1.2分 _希望の同盟へ_米国連邦議会上下両院合同会議_安倍総理演説_平成27年4月29日.webm
-   役所のメッセージなど 1.1分 _3回目接種_オミクロン株への効果は_堀内ワクチン接種推進担当大臣と脇田_国立感染症研究所長からのメッセージ.webm
-   役所のメッセージなど 1.1分 ワクチン接種推進担当_堀内大臣からのメッセージ.webm
+{"stream_name":"stdout","time":18.499615005,"data":"   役所のメッセージなど 1.1分 _3回目接種_オミクロン株への効果は_堀�
+{"stream_name":"stdout","time":18.499622337,"data":"   役所のメッセージなど 1.1分 ワクチン接種推進�
    役所のメッセージなど 1.0分 新型コロナワクチン3回目接種についての岸田総理からのメッセージ.webm
    役所のメッセージなど 0.9分 価格転嫁_賃上げ等のチャレンジを進める中小企業を応援する車座対話_石破総理.webm
    役所のメッセージなど 0.7分 第26話_非核特使_創設から1年_広島_長崎で総理に活動報告会.webm
@@ -37,321 +37,16 @@
    それ以外 0.5分 骨太の教室_日本の成長編②.webm
    役所のメッセージなど 0.5分 3_11をむかえて_安倍総理のメッセージ_-_平成25年3月11日.webm
    役所のメッセージなど 0.4分 NISA_金融経済教育車座対話_岸田総理.webm
-   それ以外 0.4分 民生_児童委員との車座対話_令和4年5月12日.webm
+{"stream_name":"stdout","time":18.499681972,"data":"   それ以外 0.4分 民生_�
    役所のメッセージなど 0.4分 岸田総理_物価やくらしに関する車座対話ー令和5年10月16日.webm
    役所のメッセージなど 0.3分 ニューヨーク証券取引所_総理演説_平成29年9月20日.webm
    それ以外 0.3分 介護現場の職員との車座対話_令和4年5月19日.webm
    役所のメッセージなど 0.2分 _奄美大島_徳之島_沖縄島北部及び西表島_世界自然遺産登録に当たっての総理メッセージ_令和3年7月26日.webm
    それ以外 0.2分 社会的起業家との車座対話_令和4年4月27日.webm
    それ以外 0.2分 第１９話_原発の直近から埼玉の避難所へ_双葉町の皆さんとの対話.webm
-   役所のメッセージなど 0.2分 _若者_女性にも選ばれる地方_に関する車座対話_石破総理.webm
+{"stream_name":"stdout","time":18.4997693,"data":"   役所のメッセージなど 0.2分 _若�
    役所のメッセージなど 0.1分 石破総理_トラックドライバー等との車座対話.webm
    役所のメッセージなど 0.1分 _新卒採用業務説明会_デジタル庁の業務_求める人材像について.webm
-   それ以外 0.0分 食品企業経営者との車座対話_令和4年3月10日.webm
+{"stream_name":"stdout","time":18.499785347,"data":"   それ以外 0.0分 食品企業経営�
 [0分] haswbstatement:P407=Q5287 10 本 / 合計 10
 [0分] incategory:"Videos in Japanese" 115 本 / 合計 119
-[1分] deepcat:"Videos in Japanese" 1000 本 / 合計 1033
-[1分] deepcat:"Japanese-language videos" 0 本 / 合計 1033
-[1分] deepcat:"Interviews in Japanese" 0 本 / 合計 1033
-[1分] deepcat:"Videos of people speaking Japanese" 0 本 / 合計 1033
-[1分] deepcat:"WIKITONGUES videos in Japanese" 0 本 / 合計 1033
-[1分] Wikitongues Japanese 23 本 / 合計 1056
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'speaking Japanese filetype:video', 'gsrlimit': 50, 'gsroffset': Search is currently too busy. Please try again later.
-[1分] speaking Japanese 0 本 / 合計 1056
-[1分] Japanese interview 126 本 / 合計 1179
-[1分] Japanese lecture 10 本 / 合計 1188
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'インタビュー filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': Search is currently too busy. Please try again later.
-[1分] インタビュー 0 本 / 合計 1188
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '講演 filetype:video', 'gsrlimit': 50, 'gsroffset': 50, 'prop': 'v Search is currently too busy. Please try again later.
-[1分] 講演 50 本 / 合計 1236
-[1分] 講義 37 本 / 合計 1249
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '対談 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 対談 0 本 / 合計 1249
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '対話 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 対話 0 本 / 合計 1249
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '解説 filetype:video', 'gsrlimit': 50, 'gsroffset': 100, 'prop': ' Search is currently too busy. Please try again later.
-[1分] 解説 100 本 / 合計 1312
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '説明 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 説明 0 本 / 合計 1312
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'トーク filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'v Search is currently too busy. Please try again later.
-[1分] トーク 0 本 / 合計 1312
-[1分] 語る 39 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '体験談 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'v Search is currently too busy. Please try again later.
-[1分] 体験談 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '証言 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 証言 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '自己紹介 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': ' Search is currently too busy. Please try again later.
-[1分] 自己紹介 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'スピーチ filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': ' Search is currently too busy. Please try again later.
-[1分] スピーチ 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '朗読 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 朗読 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '落語 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 落語 0 本 / 合計 1346
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '授業 filetype:video', 'gsrlimit': 50, 'gsroffset': 50, 'prop': 'v Search is currently too busy. Please try again later.
-[1分] 授業 50 本 / 合計 1381
-[1分] セミナー 37 本 / 合計 1417
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '方言 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 方言 0 本 / 合計 1417
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'レビュー filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': ' Search is currently too busy. Please try again later.
-[1分] レビュー 0 本 / 合計 1417
-[1分] 作り方 15 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '使い方 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'v Search is currently too busy. Please try again later.
-[1分] 使い方 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '選手 コメント filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop' Search is currently too busy. Please try again later.
-[1分] 選手 コメント 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '作家 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 作家 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '監督 インタビュー filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'pro Search is currently too busy. Please try again later.
-[1分] 監督 インタビュー 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '教授 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 教授 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '先生 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 先生 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '学生 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 学生 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '社長 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 社長 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'ニュース 解説 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop' Search is currently too busy. Please try again later.
-[1分] ニュース 解説 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'ウィキペディア filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop' Search is currently too busy. Please try again later.
-[1分] ウィキペディア 0 本 / 合計 1426
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'ウィキメディア filetype:video', 'gsrlimit': 50, 'gsroffset': 100, 'pro Search is currently too busy. Please try again later.
-[1分] ウィキメディア 100 本 / 合計 1525
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '動画 話 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': ' Search is currently too busy. Please try again later.
-[1分] 動画 話 0 本 / 合計 1525
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': 'こんにちは filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop':  Search is currently too busy. Please try again later.
-[1分] こんにちは 0 本 / 合計 1525
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '日記 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 日記 0 本 / 合計 1525
-[1分] だめ: {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': '紹介 filetype:video', 'gsrlimit': 50, 'gsroffset': 0, 'prop': 'vi Search is currently too busy. Please try again later.
-[1分] 紹介 0 本 / 合計 1525
-[1分] まだ使っていない 会見: 59 本 12.0 時間
-[1分] まだ使っていない 役所のメッセージなど: 120 本 7.7 時間
-[1分] まだ使っていない それ以外: 773 本 137.6 時間
-[1分] 候補（会見以外で、話していそう）: 241 本 33.3 時間
-   作者: [('Simpleshow Japan', 35), ('防衛省 海上自衛隊 公式チャンネル', 32), ('首相官邸', 20), ('とある中国人のむいむい', 14), ('サンワサプライ株式会社', 13), ('料理研究家リュウジのバズレシピ', 12), ('デジタル庁ニュース', 11), ('Sapporo International University', 8), ('崇城大学｜Sojo University', 7), ('Suit Travel', 6), ('hirune5656', 5), ('助けあいジャパン情報発信本部', 4), ('Honey
-候補 102分 どっこい生きてる 1951年 Dokkoi ikiteru.webm | 古典邦画集PD | Public domai | どっこい生きてる 1951年制作 今井正監督 出演者 河原崎長十郎 中村翫右衛門 木村功 飯田蝶子 河原崎長十郎の主催す
-候補 101分 Use Cases for Wikidata Author and Book Data.webm | Wadakuramon | CC BY-SA 4.0 | ウィキデータの作家・図書データ利用事例とデータの作り方（図書館総合展2026オンラインフォーラム）
-候補 89分 WLF2025 Forum - Wikimedia World.webm | Latenscurtis | CC BY-SA 4.0 | 図書館総合展2025のフォーラム「世界中の知識をつなぐウィキメディアの世界」の記録画像。会場はパシフィコ横浜、講演者は門
-候補 87分 映画「支那の夜」(上海之夜) full version 長谷川一夫・ 李香蘭 1940年-民國29年-昭和15年.webm | 九朵紅睡蓮9redlotuses | Public domai | 今年(2020年)は李香蘭生誕100年です。この映画は今から80年前、李香蘭さんが20歳の時、日本の東宝映画と中華民國上
-候補 64分 ①鮫島國三講師 漢詩を楽しむ会.webm | Hindoujin | CC0 | 「漢詩を楽しむ会」講義
-候補 35分 デジタル改革Idea Box オープン対話.webm | デジタル庁 | CC BY 4.0 | デジタル改革Idea Box オープン対話
-候補 32分 中小トラック事業者との車座対話等-令和5年9月28日.webm | 首相官邸 | CC BY 3.0 | 令和５年９月２８日、岸田総理は、都内で中小トラック事業者の視察を行った後、車座対話を行いました。 その後、本日の車座対話
-候補 31分 武谷浩之教授-崇城大学 生物生命学部 応用生命科学科.webm | 崇城大学｜Sojo University | CC BY 3.0 | ＜夢ナビライブ2016＞ 生物生命学部 応用生命科学科 武谷浩之教授 ★講義テーマ★ カロリー過多の線虫の運命
-候補 29分 東康二教授-崇城大学 工学部 建築学科.webm | 崇城大学｜Sojo University | CC BY 3.0 | ＜夢ナビライブ2016＞ 工学部 建築学科 東康二教授 ★講義テーマ★ 巨大地震にも耐える建築をめざして
-候補 29分 岩上孝二教授-崇城大学 芸術学部 デザイン学科.webm | 崇城大学｜Sojo University | CC BY 3.0 | ＜夢ナビライブ2016＞ 芸術学部 デザイン学科 岩上孝二教授 ★講義テーマ★ デザインの謎解き
-候補 29分 堀部典子准教授-崇城大学 情報学部 情報学科.webm | 崇城大学｜Sojo University | CC BY 3.0 | ＜夢ナビライブ2016＞ 情報学部 情報学科 堀部典子准教授 ★講義テーマ★ 人口知能を持つ農業サポートシステムの実現
-候補 28分 Sakurai & Harada- A Special Talk - Sakurai Special- Ep. 3 - Harada's Bar.webm | Harada's Bar | CC BY 3.0 | Masahiro Sakurai &amp; Katsuhiro Harada: A Special Talk! [Ep
-候補 28分 船の中で携帯使ったら700万円を請求されそうになった話【1906上海】6-4-101.webm | Suit Travel | CC BY 3.0 | 2019年６月４日 動画の通りですが、海外ローミングであるということに気づかず、またそれをあまり意識せず船内でんわを使っ
-候補 27分 【激闘】レアグッズ見事獲得！i☆Ris本人がオンクレやってみた！【DMMオンクレ】.webm | i☆Ris 公式チャンネル ♪ | CC BY 3.0 | i☆Risメンバーが、現在コラボ実施中のDMMオンクレを実際にチャレンジしました！！ 可愛いアクスタやアクキー、グループ
-候補 26分 長濱一弘教授-崇城大学 生物生命学部 応用微生物工学科.webm | 崇城大学｜Sojo University | CC BY 3.0 | ＜夢ナビライブ2016＞ 生物生命学部 応用微生物工学科 長濱一弘教授 ★講義テーマ★ めざせ錬金術師 微生物の数だけ夢
-候補 26分 Harada speaks about some struggles of TEKKEN development for the first time.／原田が | Harada's Bar | CC BY 3.0 | Harada speaks about some struggles of TEKKEN development for
-候補 26分 【東京→沖縄日帰り】JALで行く美ら海水族館＆沖縄そばの旅 7-4-101.webm | Suit Travel | CC BY 3.0 | 2019年７月４日 沖縄便は早朝から深夜まで多数の運行があるため、意外と日帰りで行くことができます。今回はJAL、ANA
-候補 26分 おのださんが使ってるカメラで撮影してみた！ 6-5-101.webm | Suit Travel | CC BY 3.0 | Video from the Suit Travel Youtube channel
-候補 24分 Takahashi Mejin arrives! Getting to the bottom of the arrest incident!!／原田“憧れの人” | Harada's Bar | CC BY 3.0 | After toasting with Takahashi Meijin, Harada jumps straight
-候補 20分 しゃべくり松代 第277回 松代郵便局の活動 (松代テレビ局).ogv | matvlive | CC BY 3.0 | ​松代郵便局は、明治５年に創設され、現在は、窓口のみですが、コミュニティ広場を設け、地域密着の郵便局を目指しています。
-候補 19分 【検証】推しカプ1位の"山芹"がお互いの理解度クイズに挑戦！.webm | i☆Ris 公式チャンネル ♪ | CC BY 3.0 | 大好評発売中の「i☆Ris Coupling Best」にちなんで、ファンの推し「カップリング」投票1位の”山芹”がクイ
-候補 19分 ただの『肉入り味噌汁』じゃない、本当に旨い『豚汁』の作り方【至高の豚汁】『Pork miso soup』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高の豚汁】 是非お試しください！ 今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高の豚汁】 豚バラ 28
-候補 18分 羽生結弦選手 国民栄誉賞表彰式―平成30年7月2日.webm | 首相官邸 | CC BY 4.0 | 羽生結弦選手の国民栄誉賞表彰式
-候補 17分 【360°動画】マリーナ・ベイ・サンズの異常に広いスイートルームを紹介.webm | Suit Travel | CC BY 3.0 | Video from the Suit Travel Youtube channel
-候補 16分 【衝撃】中国の学校生活が日本と違いすぎた。.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 チャンネル登録と高評価、よろしくお願いします。 関連動画 【中国の学校生活】部活な
-候補 16分 本当にマザコンなのか？中国人男性を徹底的に分析！.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 言うまでも無く、全ての中国人男性に当てはまるわけではないので、あくまでもエンタメと
-候補 15分 中華一番のグルメ「卤味」は本当に美味しいのか？【中華食レポ】.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 10年前だったら、牛すじもダメでした。 頑張りましたはい。 ◆ゲスト：イーリンさん
-候補 15分 我が家のカレーがこれになってしまったと何度も言われたほどウマい、市販のルーで作る【至高のカレー】『Ultimate curry rice』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高のカレー】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高のカレー】（3~4
-候補 15分 水族館デート中に〇〇駐車場に感動した中国人.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 Thanks 同伴&amp;浴衣&amp;着付け： 着物コーディネーター・宮寺理美
-候補 15分 【人生の教科書④】ダルビッシュ有を変えた「人生の分岐点」と対戦して嫌な打者・ベストナインについて語ります！.webm | 高木 豊 Takagi Yutaka | CC BY 4.0 | こんにちは！高木豊です！⚾️
-候補 14分 お笑い好きな外国人女子が理解できない日本のお笑いとは？.webm | とある中国人のむいむい | CC BY 3.0 | どうも。話芸好きな中国人、むいむいです。 チャンネル登録＆高評価、よろしくお願いします。 ◆ゲスト：年年ちゃん Twit
-候補 14分 料理研究家が本気で作る「至高のハンバーグ」『Hamburg steak』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | いつかこのレシピでお店をやろうと思ってた程とっておきな美味しいレシピです【至高のハンバーグ】 マジで旨いんで本当にやって
-候補 14分 絶対にボウルを抱えて食いたくなります。主役級に旨いスパサラの作り方【至高のスパゲティサラダ】『Supreme salad spaghetti』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高のスパゲッティサラダ】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高のスパ
-候補 13分 【北陸８】金沢３大名所を紹介 兼六園・ひがし茶屋街・金沢城 9-28-101.webm | Suit Travel | CC BY 3.0 | スーツ公式サイト http://www.su-tudouga.com メニューの１番から、この動画の時系列、前後関係を確
-候補 13分 これ以上のナポリタンを僕は知らない…【至高のナポリタン】『Japanese style pasta Napolitana』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 煮詰めたケチャップの旨味に驚くはず。フォロワーさんのリピート率がすごいので動画にしました。動画内でずっと旨いしか言わなく
-候補 13分 試作回数1000回越え、YouTubeで一番再生された至高のカルボナーラの作り方.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高のカルボナーラ】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高のカルボナー
-候補 13分 Steve speaking English, Mandarin, Spanish, Arabic, Portuguese, Russian, Japanese | Steve Kaufmann, Wiki | CC BY-SA 4.0 | Polyglot Steve Kaufmann of the language platform Lingq share
-候補 13分 2人のBPRアドバイザーが語る 窓口DXを成功に導く「窓口BPR」とは？ 書かないワンストップ窓口-２.webm | デジタル庁ニュース | CC BY 4.0 | ​企画協力：特定非営利活動法人 Digital Government Labs、行政職員デジタルガバメント推進会議 会場
-候補 13分 【i☆Ris 秋のBBQ編始動】第1弾：芹澤優、さんまをさばく。《もはやプロ》.webm | i☆Ris 公式チャンネル ♪ | CC BY 3.0 | 気配斬りとは、、、相手の動いている雰囲気を感じて、斬り合う戦いである、、、 今回はそんな気配斬りにi☆Risメンバー5人
-候補 13分 Mona 1stアルバムリリース記念スペシャルラジオ番組「monaラジ」＃１.webm | HoneyWorks OFFICIAL | CC BY 3.0 | 6月30日にバーティカルシアターアプリ「smash.」にて配信された mona 1stアルバムリリース記念スペシャルラジ
-候補 12分 【簡単！】顔と頭をバランスよく描く方法【クリップスタジオペイント使い方講座】.webm | Shizuki Amakawa | CC BY 3.0 | 次→ https://youtu(.be/xiaKB8LaD6g 前→ https://youtu(.be/18fCGa
-候補 12分 Nobuyuki Sakakibara - Rizin FF Post fights Interview - Part 1 - Gazeta Esportiva | Bruno Massami | CC BY 3.0 | Planeta Octógono - Gazeta Esportiva http://blogs.gazetaespor
-候補 12分 Sakura Gakuin Exclusive Interview with Japanese Station.webm | Japanese Station | CC BY 3.0 | Pada beberapa waktu lalu, tim Japanese Station mendapat kese
-候補 12分 【スーツ】パーカーさんの新幹線動画を解説.webm | Suit Travel | CC BY 3.0 | Video from the Suit Travel Youtube channel
-候補 12分 【職場紹介】海上自衛隊のワークライフバランス ～その他 両立支援制度～.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | その他の両立支援制度について説明しています。 ・親族死亡の場合の特別休暇 ・父母の追悼のための特別休暇 ・隊員が結婚する
-候補 11分 【新型コロナワクチン】YouTuberはるあんさん×池田先生対談【正確な情報がだいじ！】.webm | 首相官邸 | CC BY 3.0 | 現役大学生の料理家YouTuberのはるあんさんが、日米で小児感染症などの診療に従事されている小児科専門医、米国熱帯医学
-候補 11分 いつもの鶏肉が10000倍美味しくなる焼き方教えます【至高のテリヤキチキン】.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高のテリヤキチキン】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高のテリヤキ
-候補 11分 日本人がメンタル病む理由と解決策｜風俗嬢と元AV監督兼男優が議論.webm | 女性向け高収入求人情報VENUS JOB | CC BY 3.0 | 風俗嬢はメンタル病んでいるイメージがある。しかし、ひかるさんを見ているとなんか違う？その理由を聞いてみたら、日本人全体に
-候補 11分 旬のナスは絶対にこれで食べてほしい、ナスがとろける【至高の茄子】.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高の茄子の煮浸し】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高の茄子の煮浸
-候補 11分 自治体の悩みを解決するラーニングコミュニティ デジタル改革共創プラットフォーム.webm | デジタル庁ニュース | CC BY 4.0 | 地方公共団体と国、または地方公共団体同士が直接対話し学び合うオンラインコミュニティ「デジタル改革共創プラットフォーム」。
-候補 11分 【映画レビュー】『るろうに剣心』の真剣佑の中国語が気になった件【ネタバレ】.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 チャンネル登録と高評価、よろしくお願いします。 ◆Radiotalk公式番組『中国
-候補 10分 ４人の神戸市職員が語る「行政×データ利活用」のリアル.webm | デジタル庁ニュース | CC BY 4.0 | 職員が自らデータを分析、可視化し、共有できる仕組みを構築するなど、行政データの利活用に取り組む神戸市。データ利活用を実践
-候補 10分 Kyoji Horiguchi Rizin Media Day Interview - MMA PLUS - Gazeta Esportiva.webm | Bruno Massami | CC BY 3.0 | Planeta Octógono - Gazeta Esportiva MMA PLUS http://blogs.ga
-候補 10分 料理研究家が辿り着いた最高の一皿【至高のペペロンチーノ】『Spaghetti aglio e olio peperoncino』.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高のペペロンチーノ】 めっちゃ簡単なので是非作ってみてください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーー
-候補 10分 【中国人】初めて日本のプールに行ったら、驚きが止まらなかった【文化の違い】.webm | とある中国人のむいむい | CC BY 3.0 | どうも。平泳ぎしかできない中国人、むいむいです。 最後まで動画を観てくれて、ありがとうございます。 チャンネル登録と高評
-候補 10分 料理研究家が本気で世界で一番ウマいと思った最高のトロトロ角煮の作り方がこちらです【至高の角煮】.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 【至高の角煮】 是非お試しください！ ★今回のレシピはこちら↓ ーーーーーーーーーーーーーー 【至高の角煮】 豚バラ60
-候補 10分 【グルメ中国人の食レポ】中国人受け良さそうな沖縄土産はこれにて決定！.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 おすすめのお土産があれば、ぜひコメント欄で教えてください。 チャンネル登録と高評価
-候補 10分 【未来の基盤技術】量子技術が、日本の未来を変える【政策トークルーム⧸量子技術 編】.webm | 首相官邸 | CC BY 4.0 | 様々な立場から政策に携わっている方々に話を伺う「政策トークルーム」。 今回のテーマは、「量子技術」です。
-候補 10分 【一人っ子政策】お兄ちゃんが欲しかった…中国一人っ子世代たちが語る体験談。.webm | とある中国人のむいむい | CC BY 3.0 | どうも。一人っ子中国人のむいむいです。 日本の一人っ子あるあるも是非コメント欄で教えてください。 チャンネル登録と高評価
-候補 10分 中国人、“阿姨”を痛感した瞬間。.webm | とある中国人のむいむい | CC BY 3.0 | どうも。 そろそろ「小姐姐」を卒業し、ベテラン阿姨を目指そうと思っています。 職業：中国人のむいむいです。 最後まで動画
-候補 10分 自治体DXを加速させる デジタル改革共創プラットフォーム.webm | デジタル庁ニュース | CC BY 4.0 | ビジネスチャットツール「Slack」上に作られた行政機関の職員のための対話の場「デジタル改革共創プラットフォーム（以下、
-候補 9分 クソ振りのせいでセクシー映画について語る羽目になった外国人女子たち.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 Poo氏が勝手に始めて勝手に放置した話題がそのまま発散してしまった「完全無計画アド
-候補 9分 【艦Tube】高視聴回数ランキングTOP10.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回は「艦Tube」の高視聴回数トップ１０をランキング形式でご紹介します！ 「艦Tube」が誕生してから、今年で４年目を
-候補 9分 【艦Tube】潜水艦「しょうりゅう」の隊員に聞いてみた.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tube（かんつべ）は、潜水艦「しょうりゅう」の経理員、岩間３曹が登場！潜水艦での仕事の様子を紹介してくれるほか
-候補 9分 【職場紹介】海上自衛隊のワークライフバランス ～妊娠前から出産後まで利用できる制度～.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 妊娠前から出産後まで利用できる制度について説明しています。 ・不妊治療に係る通院等のための特別休暇 ・妊産婦の保健指導及
-候補 9分 「新マイナポータル」 ユーザーの声を聞いて改善を重ね 2024年3月デビュー.webm | デジタル庁ニュース | CC BY 4.0 | 2024年3月、新たにリリースした「マイナポータル新正式版」。さまざま行政サービスの入り口となるマイナポータルの刷新を開
-候補 9分 行政サービスをカード1枚で！ 生活の様々な場面で使えるマイナンバーカード.webm | デジタル庁ニュース | CC BY 4.0 | 図書館カードやタクシーの利用券など、生活の様々な場面でマイナンバーカードが活用されています。より暮らしやすい社会を目指し
-候補 8分 正確な情報で患者を守る マイナ保険証｜マイナンバーカードの健康保険証利用.webm | デジタル庁ニュース | CC BY 4.0 | 健康保険証として利用登録したマイナンバーカードを利用することで、診療情報や飲んでいるお薬の情報を医師が確認することができ
-候補 8分 初潜入。マイナポータル開発の舞台裏へ.webm | デジタル庁ニュース | CC BY 4.0 | 2024年3月、新たにリリースした「マイナポータル新正式版」。その開発現場にカメラが初めて潜入しました。開発に携わったの
-候補 8分 第５話【子育て】 「待機児童解消先取りプロジェクト」始動へ！.webm | 首相官邸 | CC BY 3.0 | 「子ども手当の他に、どんな子育て支援政策があるのか、見えません」という声に、具体例でお応え。村木厚子・特命チーム事務局長
-候補 8分 政府の「ガバメントクラウド」を支える「モダンなアーキテクチャ」とは？.webm | デジタル庁ニュース | CC BY 4.0 | デジタル庁が提供する政府共通のクラウドサービスの利用環境「ガバメントクラウド」。デジタル庁 CCO（チーフクラウドオフィ
-候補 8分 【必見】いつもキレ気味？中国人が良くするリアクションについて解説【中国語】.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 過去一の顔芸回です。それとアイヤーは言わん何回も言うてるからもう聞かんといてチッ。
-候補 8分 梅梅（むいむい）より視聴者の皆さんへ【ご報告】.webm | とある中国人のむいむい | CC BY 3.0 | どうも。今年31歳、絶賛歯の矯正中のむいむいです。 チャンネル登録と高評価、よろしくお願いします。 ◆Radiotalk
-候補 8分 【ドッキリ】来日前に憧れてた”あの人”が中国人の目の前に現れたら？.webm | とある中国人のむいむい | CC BY 3.0 | どうも。職業：中国人のむいむいです。 最後まで動画を観てくれて、ありがとうございます。 吉田さんとのコラボ配信が聞きたい
-候補 8分 日本酒で作る【世界一旨いサッポロ一番塩ラーメン】.webm | 料理研究家リュウジのバズレシピ | CC BY 4.0 | 日本酒のうま味で味わい深い仕上がりになりました！ちょい足しで簡単に出来るので皆さん是非ともやってみてください！ 【世界一
-候補 8分 【【募集・採用】海上幕僚監部で勤務する幹部自衛官に聞いてみた「法務幹部」篇.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 海上幕僚監部に勤務する幹部海上自衛官に、現在の業務やその魅力、入隊理由等を聞いてみました。 今回、ご紹介する隊員は、海上
-候補 8分 【艦Tube】ＳＨ－６０Ｋに乗ってみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tubeでは、海上自衛隊館山航空基地から、哨戒ヘリコプターＳＨ－６０Ｋをご紹介します！ 慣れない耐寒耐水服を着こ
-候補 8分 【艦Tube】特別編 未公開スペシャル.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tubeは未公開スペシャルと題して、発着艦の未公開部分をご覧いただきます！発着艦訓練時の機内の映像を、パイロット
-候補 7分 【艦Tube】八戸航空基地見学ツアーに参加してみた！！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tubeは、八戸にある海上自衛隊八戸航空基地をご紹介！ 普段見れない【あんな場所】から、北国ならではの【あの車両
-候補 7分 挑戦者 宇佐美貴史 TOYO TIRES.webm | TOYO TIRES JAPAN | CC BY 3.0 | 日本が誇る天才の新たな挑戦に向けた決意に迫る――。 2017年夏、TOYO TIRE Europeがスポンサーするドイツ
-候補 7分 ASMR CHEESY CARBO FIRE NOODLES, CHEESE BALL, CHEESE STICKS.webm | Mellawnie ASMR 멜라우니 | CC BY 3.0 | チーズカルボプルダックポックンミョン、チーズスティック、チーズボール チャンネル登録とイイねお願いします。 日本語字幕が
-候補 7分 【職場紹介】海上自衛隊のワークライフバランス ～育児のために利用できる制度～.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 育児のために利用できる制度について説明しています。 ・育児休業 ・子の看護のための特別休暇 ・育児時間 ・育児短時間勤務
-候補 7分 救急搬送時にも！もしもの時に役立つマイナンバーカード｜マイナンバーカードの健康保険証利用.webm | デジタル庁ニュース | CC BY 4.0 | 1分1秒を争う救急の現場。健康保険証として利用登録されたマイナンバーカード活用の実証事業が行われています。 デジタル庁ウ
-候補 7分 WIKITONGUES- Bryan speaking French and English.webm | Wikitongues , Bryan  | CC BY-SA 4.0 | This video was recorded by Bryan Lammens in Brussels, Belgiu
-候補 7分 所要時間を９割削減 実証実験でわかった防災×デジタルの手応え.webm | デジタル庁ニュース | CC BY 4.0 | デジタル庁は2024年2月、神奈川県の協力を得て、避難所運営や避難者支援に関する防災DXの実証実験を神奈川県で実施しまし
-候補 7分 【職場紹介】海上自衛隊のワークライフバランス介護のために利用できる制度 編.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 海上自衛隊が様々な形でサポートするワークライフバランスに関する制度を紹介しています。 介護のために利用できる制度 監修：
-候補 7分 【艦Tube】出港準備！護衛艦のマストに登ってみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | お待たせいたしました！艦Tube（かんつべ）第４回目は艦艇を紹介します。 前回までは、Ｐ－３Ｃ編３部作をご覧いただきまし
-候補 6分 海上自衛隊のワークライフバランス 育児休業等代替要員制度 編.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | #海上自衛隊 #働き方改革 #ワークライフバランス 海上自衛隊が様々な形でサポートするワークライフバランスに関する制度を
-候補 6分 海上自衛隊 活動・隊員 紹介動画.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 日本の平和を守る#海上自衛隊。 今回はその一翼を担う「#いせ」に焦点を当て、それぞれの仕事に向き合い、やりがいを持って任
-候補 6分 【ドクターあおみん】モテる男、モテない男の絶対的特徴とは.webm | シャベチャン【sherbetchanne | CC BY 3.0 | モテる男、モテない男の決定的な違いをドクターあおみんが解説します！ 毎週木、金、土曜日の１８時に動画をアップします チャ
-候補 6分 【艦Tube】「海のスクランブル」体験してみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 北海道から最後にお届けするのはミサイル艇隊の「わかたか」 狙った目標はどこまでも追いかける！ 海の上を疾走するミサイル艇
-候補 6分 WIKITONGUES- Maxime speaking Québecois French.webm | Wikitongues , Maxime | CC BY-SA 4.0 | This video was recorded by Maxime Rioux in Ljubljana, Sloven
-候補 6分 【豊田ルナ】ミスマガ2019グランプリ〝るんちゃん″のルーツに迫る！生まれ故郷・広島を巡る青春グラビア‼【ヤンマガ14号】.webm | 講談社ヤンマガch | CC BY 3.0 | ミスマガ2019自己プロデュースグラビア第2弾！ミスマガジン2019グランプリの現役高校生〝るんちゃん″こと豊田ルナちゃ
-候補 6分 OS☆U - 中区は多文化の街＜ネパール人留学生と語る＞ - 区制110周年記念事業.webm | OS☆U×中区推す推すchannel | CC BY 3.0 | 外国人比率が1割を超える中区で、日本語専門学校のネパール人留学生にお話を伺いました。 OS☆Uは名古屋市中区の広報大使「
-候補 6分 骨太の教室：日本の成長編①.webm | 首相官邸 | CC BY 4.0 | 日本をいかに成長させていくか、杉村太蔵さんが登場。熱い解説と独自の視点で、『骨太方針2026』に込められた日本成長の鍵を
-候補 6分 【カイジのホント】海上自衛隊 射撃員・射管員 紹介ムービー.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 📣「カイジのホント」では、海上自衛隊の採用広報アンバサダー#カイジョウジエイ鯛くん と一緒に、海上自衛隊員とのトークセッ
-候補 6分 【艦Tube】曳船で護衛艦を引いてみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tubeは、横須賀港務隊の曳船が護衛艦「いずも」の出港支援を行う様子をご紹介します！ 曳船は、護衛艦の出入港支援
-候補 5分 How to use Inkscape.webm | Ocdp | CC0 | Inkscapeを用いて、画像を編集する方法を説明した動画
-候補 5分 【海上自衛隊公式広報ビデオ】加速する人的基盤の強化.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 【海上自衛隊公式広報ビデオ】加速する人的基盤の強化 海上自衛官の生活、勤務環境の改善、処遇の向上に関する取組みを詳しく紹
-候補 5分 【艦Tube】広報の取材現場に潜入してみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦Tubeは、護衛艦「やまぎり」で行われた雑誌メディアへの取材協力の様子をお届けします！ 今回海上自衛隊が協力した
-候補 5分 第１４話【平和】 「非核特使」９人、世界一周証言の旅へ.webm | 首相官邸 | CC BY 3.0 | 「先週の施政方針演説に登場した"非核特使"って、何ですか？」という質問にお答え。実はあの演説の前日、感動的な船出があった
-候補 5分 Mandera.webm | Simpleshow Japan | CC BY-SA 4.0 | ネルソン・マンデラの解説動画
-候補 5分 コウシス! LITE -1 「強く推奨バンサクのサングラス ～パスワード使い回しの術～」(ver.1.0.0).webm | OPAP-JP | CC BY 4.0 | あのサングラススパムの被害を食い止めろ！ 自主アニメ『コウシス！LITE』第1話 【正式版】公開！ ※ニコニコ動画版と同
-候補 5分 【カイジのホント】海上自衛隊 固定翼パイロット 紹介ムービー.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 📣「カイジのホント」では、海上自衛隊の採用広報アンバサダー#カイジョウジエイ鯛くん と一緒に、海上自衛隊員とのトークセッ
-候補 5分 【艦Tube】ヘリコプターMCH－１０１で東京上空を飛んでみた！後編.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 前回の艦Tubeは、第１１１航空隊のＭＣＨ－１０１に搭乗し、市ヶ谷ヘリポート着陸までの様子を紹介しました！ 後編は、横須
-候補 5分 第８話【医療】 ＨＴＬＶ－１特命チーム、一気に前進.webm | 首相官邸 | CC BY 3.0 | 他の政治ニュースに注目が集まり、殆ど報道されませんでしたが、昨日はとても大切な政策決定がありました。多くの難病問題にとっ
-候補 5分 「めざましテレビ」イマドキレポーターの色白美少女・染野有来、初登場！グアムで魅せた初水着グラビア！！【ヤンマガ16号】.webm | 講談社ヤンマガch 講談社ヤンマガch | CC BY 3.0 | フジテレビの朝の情報番組「めざましテレビ」のイマドキレポーターを務め、女優としてもNHK大河ドラマや話題作に出演している
-候補 5分 WIKITONGUES- Anass speaking Moroccan Arabic.webm | Wikitongues , Anass  | CC BY-SA 4.0 | This video was recorded and submitted by Anass Sedrati in St
-候補 4分 【JPN】World of Warships えなこの初心者講座！.webm | World of Warships Of | CC BY 3.0 | (non-fiction content such as interviews version) https://wo.
-候補 4分 Wang Jingyu, interviewed by VOA on Feb 27, 2021.ogg | VOA | Public domai | Wang Jingyu, interviewed by VOA on Feb 27, 2021
-候補 4分 まだ僕らを知らない君へ Music Video.webm | THE MICRO HEAD 4N'S | CC BY 3.0 | THE MICRO HEAD 4N’S 初のメジャーレーベルリリースSingle「まだ僕らを知らない君へ」を 6月19日
-候補 4分 最終話【全力】「最後の１日まで」...退任直前の取り組みと、これから.webm | 首相官邸 | CC BY 3.0 | 退任表明会見を終えた後、「自分の責任」と福島に出向いた菅総理。僧侶・玄侑宗久氏(復興構想会議委員)の"あの言葉"を、以前
-候補 4分 祝！2020年東京五輪決定！.webm | 首相官邸 | CC BY 4.0 | IOC総会での東京プレゼンテーションの模様や、そこに至るまでの五輪招致へ向けた安倍総理の取組みをご紹介します。
-候補 4分 【艦Tube】Ｐ－３Ｃで離陸してみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 艦Ｔｕｂｅ（かんつべ）第１回目は、海上自衛隊が誇る哨戒機「Ｐ－３Ｃで離陸してみた！」です。 今回は、千葉県柏市にある下総
-候補 4分 【艦Tube】函館基地に潜入してみた！.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回は、艦Tube初上陸となる北海道から、函館基地隊の様子を紹介します！ 函館基地の概要、掃海艇、機雷処分員の訓練の様子
-候補 4分 星野源、高畑充希のまんじゅう直撃で「あんこまみれ」 意外なあだ名に爆笑も! 映画『引越し大名!』完成披露試写会.webm | マイナビニュース【エンタメ・ホビー】 | CC BY 3.0 | 映画『引越し大名!』(8月30日公開)の完成披露試写会が23日に都内で行われ、星野源、高橋一生、高畑充希、及川光博、小澤
-候補 4分 第１３話【雇用】 「新卒者雇用特命チーム」いよいよ正念場！.webm | 首相官邸 | CC BY 3.0 | 「厳しい内定率の新卒者雇用、どんな手を打っているんですか？」という質問にお答え。年度末が迫り、対策もラストスパートです！
-候補 4分 【完全版pv】累計15万部突破！ 『組長娘と世話係』第２巻記念pv！.webm | [マイクロマガジン社MICRO MAGA | CC BY 3.0 | 【完全版pv】累計15万部突破！ 『組長娘と世話係』第２巻記念pv！
-候補 4分 第２４話【転換】新しい時代をひらく！再生可能エネルギー促進法案.webm | 首相官邸 | CC BY 3.0 | いよいよ１４日から審議入りの再生可能エネルギー促進法案。そもそも、この法律で日本社会のエネルギーの《形》がどう変るのか？
-候補 4分 海上自衛隊のワークライフバランス ワークライフバランス推進のための取組 編.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | ＃海上自衛隊 ＃働き方改革 ＃ワークライフバランス 海上自衛隊が様々な形でサポートするワークライフバランスに関する制度を
-候補 4分 2021航空業界を目指すあなたへ～高校生のための特別セミナー～.webm | 崇城大学｜Sojo University | CC BY 3.0 | 2021航空業界を目指すあなたへ～高校生のための特別セミナー～
-候補 4分 「CHEER DRAGONS ~新たなる伝統~」なつリーダーから無許可で引き継ぐもの♪ いないからいいやwww 元リーダーは観ないようにw.webm | hirune5656 | CC BY 3.0 | #超絶かわいいチアガール モチベーションのひとつなので、もしよろしければチャンネル登録お願いします→ https://w
-候補 4分 第１２話【孤立】 「一人ひとりを包摂する社会」特命チーム スタート！.webm | 首相官邸 | CC BY 3.0 | 「昨日（１／１８）発足した"ホウセツ"の特命チームって、何なの？」という質問にお答え。 単なる"弱者対策"を超えた、新し
-候補 4分 【退職自衛官動画】学校法人向陽学園向陽高等学校 林下 功 様.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 学校法人向陽学園向陽高等学校 校長 林下 功 様 海上自衛隊を定年退職後、援護業務課を通じ再就職をされ、民間企業でご活躍
-候補 4分 WIKITONGUES- Ying speaking Henan Chinese.webm | Wikitongues , Ying L | CC BY-SA 4.0 | This video was submitted by Ying Li from Nanyang City, China
-候補 4分 【退職自衛官動画】学校法人向陽学園向陽高等学校 高山 真砂美 様.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 学校法人向陽学園向陽高等学校 副校長 高山 真砂美 様 海上自衛隊を定年退職後、援護業務課を通じ再就職をされ、民間企業で
-候補 4分 【艦Tube】「自衛隊生活最後に作るカレーライス」.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 今回の艦tubeは、前回お送りした北海道、函館基地隊からの第２弾！ 海上自衛隊ではおなじみ、カレーライスをご紹介！ 余市
-候補 4分 MJ.webm | Simpleshow Japan | CC BY-SA 4.0 | マイケルジャクソンの解説動画
-候補 4分 Simpleshow (JP) simpleshow Photography.webm | Simpleshow Japan | CC BY-SA 4.0 | 「写真撮影のコツ」を動画でシンプルに解説
-候補 4分 Hiwa Kouta - O Nēsan ni Matta Mimi-chan (2019) (without audio variant).webm | Hiwa Kouta (比和コウタ) | CC BY 3.0 | Onē-san ni Natta Mimi-chan (Japanese: お姉さんになったミミちゃん ), also
-候補 3分 Simpleshow (JP) Bhutan GNH 150211.OGV | Simpleshow Japan | CC BY-SA 4.0 | 国民総幸福量の解説動画
-候補 3分 Simpleshow (JP) Bhutan GNH 150211b.ogv | Simpleshow Japan | CC BY-SA 4.0 | 国民総幸福量の解説動画
-候補 3分 Simpleshow (JP) Bhutan GNH 141001.oggtheora.ogv | Simpleshow Japan | CC BY-SA 4.0 | 国民総幸福量をシンプルに解説
-候補 3分 Simpleshow (JP) Bhutan GNH 150209.ogv | Simpleshow Japan | CC BY-SA 4.0 | 国民総幸福量の解説動画
-候補 3分 Simpleshow (JP) Bhutan GNH 150212.ogv | Simpleshow Japan | CC BY-SA 4.0 | 国民総幸福量の解説動画
-候補 3分 【職場紹介】海上自衛隊のワークライフバランス ～海上自衛隊のワークライフバランスについて～.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 海上自衛隊が様々な形でサポートするワークライフバランスに関する制度を紹介しています。 監修：海上幕僚監部人事教育部人事計
-候補 3分 LIP×LIP(CV：内山昂輝・島﨑信長) 映画『この世界の楽しみ方〜Secret Story Film〜』Special特報.webm | HoneyWorks OFFICIAL | CC BY 3.0 | HoneyWorks10周年記念プロジェクト バーチャルアイドル『LIP×LIP』 その知られざる結成秘話が映画化決定！
-候補 3分 第７話【転換】 諫早湾訴訟、判決受け入れを決断.webm | 首相官邸 | CC BY 3.0 | 「方向転換の決断までに、菅さんはこの問題とどう向き合ってきたの？」という質問にお答え。現場を歩いてきた写真の数々と共に語
-候補 3分 【諏訪部順一】新旧スーパーカーを前に、ガチマニアたちの興奮はアンリミテッド！！.webm | リバプール公式YouTubeチャンネル | CC BY 3.0 | ★チャンネル登録お願い致します★ https://www.youtube.com/channel/UCxS40sZNYn
-候補 3分 Zika-virus.webm | Simpleshow Japan | CC BY-SA 4.0 | 「ジカウイルス」の解説動画
-候補 3分 【リトルアーモリー】『ストライクウィッチーズ ROAD to BERLIN』九九式二号二型改 紹介.webm | トミーテック | CC BY 3.0 | ※対象年齢15歳以上の内容を含みます。 TVアニメ『第501統合戦闘航空団 ストライクウィッチーズ ROAD to BE
-候補 3分 Catsontents.webm | Simpleshow Japan | CC BY-SA 4.0 | 【猫動画】解説動画
-候補 3分 Tenji JP.webm | Simpleshow Japan | CC BY-SA 4.0 | 「点字ブロック」の解説動画
-候補 3分 諏訪彩花さんアニ雑団初登場！松井恵理子、松嵜麗と”声優あるある”で大はしゃぎ！｜松井恵理子・松嵜麗の声優アニ雑団♯108｜毎週火曜よる9時から生放送！.webm | AbemaTVアニメch【公式】 | CC BY 3.0 | 毎週火曜よる９時からAbemaTVで放送中！ 人気声優の2人がゆるーくお届けする1時間。ゲーム、アニメ、趣味などを熱く語
-候補 3分 Job Interview.webm | Simpleshow Japan | CC BY-SA 4.0 | 就職面接対策の解説動画
-候補 3分 Visual perception.webm | Simpleshow Japan | CC BY-SA 4.0 | 視覚の解説動画
-候補 3分 WIKITONGUES- Nawal speaking Moroccan Arabic.webm | Wikitongues , Kriste | CC BY-SA 4.0 | This video was recorded by Kristen Tcherneshoff in Morocco,
-候補 3分 【退職自衛官動画】ＢＥＭＡＣ株式会社 川上 智史 様.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 海上自衛隊を定年退職後、援護業務課を通じ再就職をされ、民間企業でご活躍をされてい る方の再就職先の上司の方に、勤務の状況
-候補 3分 【退職自衛官動画】株式会社ＫＡＦＣＯ 那覇空港事業所 給油員 古賀 喜幸 様.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 4.0 | 株式会社ＫＡＦＣＯ 那覇空港事業所 給油員 古賀 喜幸 様 海上自衛隊を退職後、援護業務課を通じ再就職をされ、民間企業で
-候補 3分 Solarsystem.webm | Simpleshow Japan | CC BY-SA 4.0 | 太陽系の解説動画
-候補 3分 イラストレーターlack-珈琲紳士の部屋メンバー特典解説動画.webm | 珈琲紳士の部屋 / lack | CC BY 3.0 | こちらの動画はイラストレーターlackが運営する YouTubeチャンネル「珈琲紳士の部屋」のメンバーシップ特典である
-候補 3分 Simpleshow (jp) simpleshow cancer 151102-1920x1080 1.webm | Simpleshow Japan | CC BY-SA 4.0 | 【癌の解説動画】
-候補 3分 HIV.webm | Simpleshow Japan | CC BY-SA 4.0 | 【HIV】の解説動画
-候補 3分 Simpleshow (JP) simpleshow GlobalWarming 151207-1920x1080 1.webm | Simpleshow Japan | CC BY-SA 4.0 | 【地球温暖化の解説動画】
-候補 3分 Stroke.webm | Simpleshow Japan | CC BY-SA 4.0 | 脳卒中の解説動画
-候補 3分 Fear of flying.webm | Simpleshow Japan | CC BY 3.0 | 「飛行機恐怖症」をシンプルに解説
-候補 3分 Interview with actor producer Robin Nicolle.mpg | Patrick Gillett | CC BY-SA 4.0 | An interview with actor producer Robin Nicolle about his fil
-候補 3分 【退職自衛官動画】日鉄環境エネルギーソリューション 真砂 晋 様.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 日鉄環境エネルギーソリューション株式会社 広島中央事業所 真砂 晋 様 海上自衛隊を定年退職後、援護業務課を通じ再就職を
-候補 3分 Simpleshow (JP) tango 2016-02-03.webm | Simpleshow Japan | CC BY-SA 4.0 | 「タンゴ」を動画でシンプルに解説
-候補 3分 Simpleshow (JP) tango01.webm | Simpleshow Japan | CC BY-SA 4.0 | 「タンゴ」を動画でシンプルに解説
-候補 3分 Simpleshow (JP) tango.webm | Simpleshow Japan | CC BY-SA 4.0 | 「タンゴ」を動画でシンプルに解説
-候補 3分 Simpleshow (JP) タンゴ.webm | Simpleshow Japan | CC BY-SA 4.0 | 「タンゴ」を動画でシンプルに解説
-候補 3分 Simpleshow (JP) tango 2016-02-03-1920x1080 1.webm | Simpleshow Japan | CC BY-SA 4.0 | 「タンゴ」を動画でシンプルに解説
-候補 3分 【TICAD9】ODA（政府開発援助）について解説します！.webm | 首相官邸 | CC BY 4.0 | TICAD9（第9回アフリカ開発会議）まであと2日！ これまでアフリカなどに対して日本が実施してきた、ODA（政府開発援
-候補 3分 Ssj Montessori education.webm | Simpleshow Japan | CC BY-SA 4.0 | 「モンテッソーリ教育」を動画でシンプルに解説
-候補 3分 【SOJO TV】２分半でワカル！授業料０円！？特待生制度「ミライク」って？.webm | 崇城大学｜Sojo University | CC BY 3.0 | 「SOJO TV」は、受験生や保護者、高校の先生方が知って得する情報をギュッとコンパクトに、わかりやすく解説する動画シリ
-候補 2分 William-Shakespeare.webm | Simpleshow Japan | CC BY-SA 4.0 | ウィリアム・シェイクスピアの解説動画
-候補 2分 Marathon.webm | Simpleshow Japan | CC BY-SA 4.0 | マラソントレーニングの解説動画
-候補 2分 Osaka University PR【PV】.webm | 大阪大学 | CC BY-SA 3.0 | 海外向けの大阪大学PVです。 この動画では、大阪大学が様々な相反する要素例えば、GLOBAL／LOCAL、INNOVAT
-候補 2分 뉴 페이스 아시아쿼터! 오가와 케이지로 입단 인터뷰.webm | FC SEOUL | CC BY 3.0 | FC서울에 합류한 케이지로가 팬 여러분들께 처음 전하는 인사를 화면으로 만나보세요. #FC서울 #FCSEOU
-候補 2分 Skateboarding-Street-World-Championship-Tokyo-Japan-2023-12-17 Sora-Shirai-Inter | RuinDig/Yuki Uchida | CC BY 4.0 | 2023年12月17日、東京・ 有明コロシアム でのスケートボードストリート世界選手権2023の決勝戦、男子ストリートで
-候補 2分 【稲川淳二の最凶夜話】8-19発売！！最凶の怪談と共にやってくる「ヤダなぁ～怖いなぁ～」.webm | リバプール公式YouTubeチャンネル | CC BY 3.0 | ★チャンネル登録お願い致します★ https://www.youtube.com/channel/UCxS40sZNYn
-候補 2分 Simpleshow (JP) wiki03.webm | Simpleshow Japan | CC BY-SA 4.0 | 「Wikipedia」を動画でシンプルに解説
-候補 2分 Simpleshow (JP) wiki02.webm | simpleshow Japan | CC BY-SA 4.0 | 「Wikipedia」をシンプルに動画で解説
-候補 2分 Bob dylan.webm | Simpleshow Japan | CC BY-SA 4.0 | 「ボブ・ディラン」の解説動画
-候補 2分 年末年始の感染対策へのご協力のお願い.webm | 首相官邸 | CC BY 3.0 | 年末年始は、忘年会や新年会、帰省、旅行など、多くの方々と会ったり、移動したりする機会がたくさんあります。 感染の再拡大を
-候補 2分 Simpleshow (JP) OpenData.webm | Simpleshow Japan | CC BY-SA 4.0 | 「オープンデータ」を動画でシンプルに解説
-候補 2分 【採用動画】防衛技官「通信電子」.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 防衛技官の職種の一つ「通信電子」の業務に携わっている職員の紹介動画です。 監修：海上幕僚監部人事教育部補任課職員人事管理
-候補 2分 WIKITONGUES- Sanjoy speaking Bengali.webm | Wikitongues | CC BY 3.0 | Bengali, also known as Bangla, is spoken by nearly 200,000,0
-候補 2分 「2021年デジタルの日」ロゴに込めた"想い" ｜ デザインとは？ デジタルとは？.webm | デジタル庁 | CC BY 4.0 | 「デジタルの日」は、「誰一人取り残さない、人にやさしいデジタル化」を実現するため、政府と民間が共同で、定期的にデジタルに
-候補 2分 【解説】珈琲紳士の部屋の入会方法とサイトごとの違い.webm | 珈琲紳士の部屋 / lack | CC BY 3.0 | 基本毎週土曜日21時から放送しております有料イラスト講座放送を視聴するための入会方法解説動画になります。 ■OPENRE
-候補 2分 WIKITONGUES- Scarlett speaking Urdu.webm | Wikitongues | CC BY 3.0 | Get a free Urdu lesson with italki: http://promos.italki.com
-候補 2分 Emoji.webm | Simpleshow Japan | CC BY-SA 4.0 | 絵文字の解説動画
-候補 2分 【募集・採用】海上自衛官２１人のリアルな気持ち 福山潤さん・山村響さんVer.webm | 防衛省 海上自衛隊 公式チャンネル | CC BY 3.0 | 「海上自衛官の職種・職場＝艦艇」と思われがちなところ、実は多種多様な職種や職場があります。 働く海上自衛官が何に魅力を感
-候補 2分 WIKITONGUES- Nila speaking Indonesian.webm | Wikitongues | CC BY 3.0 | Indonesian, known natively as Bahasa Indonesia, is spoken by
-候補 2分 WIKITONGUES- Nimita speaking Bhojpuri.webm | Wikitongues , Hardee | CC BY-SA 4.0 | This video was recorded by Hardeep Singh in Delhi, India, an
-候補 2分 CPR.webm | Simpleshow Japan | CC BY-SA 4.0 | 心肺蘇生法の解説動画
-候補 2分 Mothers Day.webm | Simpleshow Japan | CC BY-SA 4.0 | 「母の日」の解説動画
-候補 2分 Yoga.webm | Simpleshow Japan | CC BY-SA 4.0 | ヨガの解説動画
-候補 2分 マイナポータル｜マイナポータルへログインする方法.webm | デジタル庁 | CC BY 4.0 | マイナポータルにログインすると、自分の情報の確認や行政手続きができます。 詳しくはマイナポータルのサービス紹介サイトをご
-候補 2分 シールが作れるミラクルデコレッタで遊んでみたよ～作り方紹介～.webm | バンダイ公式チャンネル | CC BY 3.0 | いろんなものがシールにできちゃう！ 2018年3月31日（土）発売「シールが作れる ミラクルデコレッタ」の遊び方を人気モ
-候補 2分 WIKITONGUES- Krishna speaking Hindi.webm | Wikitongues, Teddy N | CC BY-SA 4.0 | This video was recorded by Teddy Nee in Taoyuan City, Taiwan
-候補 2分 防衛大学校卒業式－令和4年3月27日.webm | 首相官邸 | CC BY 3.0 | 本日、防衛大学校の卒業式に出席しました。国際社会が時代を画する大きな変化に直面する中、自衛隊のリーダーとなる学生が、何を
-候補 2分 タブレットやパソコンを使った授業にオススメな製品特集.webm | サンワサプライ株式会社 | CC BY 3.0 | 関連製品 PDA-STN26 DG-CAM21 CMS-V58BK MM-BTMSP2 BAG-SCL11BK BAG-
-候補 2分 Bluetoothヘッドセットのペアリング解説 iPhone・Android版 サンワサプライ.webm | サンワサプライ株式会社 | CC BY 3.0 | http://www.sanwa.co.jp/product/syohin.asp?code=MM-BTSH35BK B
-候補 2分 Offsiderule.webm | Simpleshow Japan | CC BY-SA 4.0 | オフサイドルールの解説動画
-候補 2分 白布用アイロンプリント紙 オリジナルTシャツの作り方 JP-TPRTYN-NA6、JP-TPR7-R8.webm | サンワサプライ株式会社 | CC BY 3.0 | JP-TPRTYN https://www.sanwa.co.jp/product/syohin.asp?code=JP
-候補 2分 【阪大PV／研究で世界をハッピーに】：ドーナツを穴だけ残して食べる方法篇（2016）.webm | 大阪大学 | CC BY-SA 3.0 | 受験生向けのPVです。 「研究で世界をハッピーに」をキャッチコピーに、大阪大学で行われる研究の魅力（地道な作業の先にある
-候補 1分 WIKITONGUES- Sara speaking Portuguese.webm | Wikitongues, Guillem | CC BY-SA 4.0 | This video was recorded by Wikitongues volunteer Guillem Bel
-候補 1分 What is Creative Commons? 什麼是創用CC？（日本語）.webm | User:Shangkuanlc | CC BY-SA 3.0 | What is Creative Commons? (Japanese Caption
-候補 1分 マイナンバーカード 「いま」と「これから」.webm | デジタル庁 | CC BY 4.0 | いままで不便に感じていたことがマイナンバーカードで解決できる具体的な内容について、動画をご覧ください。 紹介内容は一例で
-候補 1分 化繊布用アイロンプリント紙 オリジナルTシャツの作り方 JP-TPRTEN-NA6.webm | サンワサプライ株式会社 | CC BY 3.0 | https://www.sanwa.co.jp/product/syohin.asp?code=JP-TPRTEN ナイ
-候補 1分 WIKITONGUES- Daniel speaking Farsi.webm | Wikitongues , Tushar | CC BY-SA 4.0 | This video was recorded in the United States by Tushar Rakhe
-候補 1分 アイロンで貼るコットン布シール オリジナルトートバッグの作り方 JP-NU5-5A5-5A6.webm | サンワサプライ株式会社 | CC BY 3.0 | https://www.sanwa.co.jp/product/syohin.asp?code=JP-NU5 アイロンで
-候補 1分 【いまできること】復興に向け、共に歩んでゆく ～佐藤寿人選手（名古屋グランパスエイト）.webm | 助けあいジャパン情報発信本部 | CC BY 3.0 | 佐藤寿人選手（名古屋グランパスエイト）に復興に向けた想いをお聞きしました。 映像制作：ぶるぼん企画室 「いまできること」
-候補 1分 交流戦は名古屋でこなつお姉さん観れるのかぁ。長谷川巧とのコラボいいなぁww.webm | hirune5656 | CC BY 3.0 | マリンで長谷川巧も観てみたい♪ モチベーションのひとつなので、もしよろしければチャンネル登録お願いします→ https:
-候補 1分 超絶カワイイッ♥M☆Splash!! YUKIちゃん SUZUHAちゃん.webm | hirune5656 | CC BY 3.0 | #超絶かわいいチアガール モチベーションのひとつなので、もしよろしければチャンネル登録お願いします→ https://w
-候補 1分 Skateboarding-Street-World-Championship-Tokyo-Japan-2023-12-17 Yumeka-Oda-Interv | RuinDig/Yuki Uchida | CC BY 4.0 | 2023年12月17日、東京・ 有明コロシアム でのスケートボードストリート世界選手権2023の決勝戦、女子ストリートで
-候補 1分 恥ずかしいので誰かは内緒だけど購入検討中wwwww.webm | hirune5656 | CC BY 3.0 | #超絶かわいいチアガール モチベーションのひとつなので、もしよろしければチャンネル登録お願いします→ https://w
-候補 1分 「未来投資戦略2017－Society 5.0の実現に向けた改革－」―平成29年6月9日.webm | 首相官邸 | CC BY 3.0 | 官邸スタッフです。6月9日、アベノミクスの新しい成長戦略「未来投資戦略2017」が閣議決定されました。キーワードは「So
-候補 1分 【ハニプレ】オリジナルキャラクター紹介PV〜名前が決まったよ編〜.webm | HoneyWorks OFFICIAL | CC BY 3.0 | ＜事前登録受付中┗|∵|┓＞ https://honeyworks-game.com ◆ナレーション クマ丸役：杉田智和
-候補 1分 【いまできること】生まれ育った街に、元気と勇気と夢を～ 槙野智章選手（浦和レッズ）一問一答.webm | 助けあいジャパン情報発信本部 | CC BY 3.0 | 槙野智章選手（浦和レッズ）に復興に向けた想いをお聞きしました。 映像制作：ぶるぼん企画室 「いまできること」 平成30年
-候補 1分 【いまできること】呼び掛けに即答「行かせてもらいます」～西川周作選手（浦和レッズ）一問一答.webm | 助けあいジャパン情報発信本部 | CC BY 3.0 | 西川周作選手（浦和レッズ）に復興に向けた想いをお聞きしました。 映像制作：ぶるぼん企画室 「いまできること」 平成30年
-候補 1分 後輩 藤島投手がイケメンベスト10に入らなかった「入るわけないじゃないですか」www仲の良い小笠原慎之介投手語るwwwww.webm | hirune5656 | CC BY 3.0 | モチベーションのひとつなので、もしよろしければチャンネル登録お願いします→ https://www.youtube.co
-候補 1分 ワイヤレスで最大6台まで増設可能！広い場所でもしっかり声を拾って届ける会議スピーカーフォンセット。オンライン会議や授業にピッタリな小型Bluetoothマイクも | サンワサプライ株式会社 | CC BY 3.0 | Bluetooth会議スピーカーフォン https://www.sanwa.co.jp/product/syohin?c
-候補 1分 【いまできること】多くの選手の協力に感謝～森崎浩司さん（サンフレッチェ広島アンバサダー）一問一答.webm | 助けあいジャパン情報発信本部 | CC BY 3.0 | 森崎浩司さん（サンフレッチェ広島アンバサダー）に復興に向けた想いをお聞きしました。 映像制作：ぶるぼん企画室 「いまでき
-候補 1分 【自由研究】ペーパークロマトグラフィーで、アート作品を作ろう！.webm | バンダイ公式チャンネル | CC BY 3.0 | 山田彩乃先生が自由研究にピッタリのアート作品の作り方を教えてくれる！ http://goo.gl/k1QL2m
-候補 1分 テレワークやWEB会議などに便利！WEBカメラ用卓上スタンド。高さ・角度を調整でき設置場所も自由。スマホも取り付け可能。 CMS-STN1BK.webm | サンワサプライ株式会社 | CC BY 3.0 | WEBカメラ用卓上スタンド https://www.sanwa.co.jp/product/syohin.asp?cod
-候補 1分 海上保安大学校卒業式―平成30年3月24日.webm | 首相官邸 | CC BY 3.0 | 広島県呉市にある海上保安大学校で行われた卒業式・修了式の様子を動画にまとめました。 総理の祝辞とともに、学生たちの厳しい
-候補 1分 Maya Diab interview in Morocco - Oct 28, 2017.webm | Lala Moulati - لالة  | CC BY 3.0 | Maya Diab interview in Morocco -Oct 28, 2017
-外したもの（見落としの確認用）: Rapbattle-shimbashi-japan-june3-2017.ogv / Zokune - Tanuki Musume Ponko (2022) (wit / Kindred Zia - No Matter How Hard It Is,  / Taylor Reynolds - Aki (2017).webm / Piti Yindee - Hank Howell - Bun Hunting  / ブラック企業大賞2016ノミネート企業発表！.ogv / 【自転車旅行】2015 10 11 part1 気仙沼～陸前高田 - 赤い小原木 / 東京オ
-[1分] 全部おわり
-  cells[i][c] = re.sub('\\\\\|', '|', cell)
-  text = re.sub(r'_', '\_', text) # Escape underscores in display text
