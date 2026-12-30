@@ -49,6 +49,9 @@ def main():
     def v_bool(p, f): z = v_zero(p, f); z["padding_mask"] = z["padding_mask"].bool(); return z
     for repo in ("enactic/avista-base", "enactic/avista-large"):
         p = AutoProcessor.from_pretrained(repo, trust_remote_code=True); m = AutoModelForSpeechSeq2Seq.from_pretrained(repo, trust_remote_code=True).eval(); name = repo.split("/")[1]
+        for mod in m.modules():
+            c = getattr(mod, "config", None)
+            if c is not None and getattr(c, "_attn_implementation", None) is None: c._attn_implementation = "eager"
         def run(v, f):
             with torch.no_grad(): o = m.generate(**v(p, f), num_beams=5, max_new_tokens=60)
             return k.clean(p.batch_decode(o, skip_special_tokens=True)[0])
