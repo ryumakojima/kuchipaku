@@ -14,67 +14,43 @@ A new version of the following files was downloaded from https://huggingface.co/
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
 - configuration_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-[2026-12-30 13:18:30,188] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+[2026-12-30 15:07:26,719] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
 - configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
-- decoder.py
+- modeling_resnet.py
+- configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
-- modeling_resnet.py
+- decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
 - modeling_avhubert.py
-- configuration_resnet.py
-- decoder.py
 - modeling_resnet.py
+- decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-[3分] avista-base v_wave だめ tions=output_attentions
+[3分] avista-base v_wave だめ rd_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
     )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
-[3分] avista-base v_zero だめ tions=output_attentions
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
@@ -82,28 +58,30 @@ KeyError: None
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
-[3分] avista-base v_bool だめ tions=output_attentions
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
+[3分] avista-base v_zero だめ rd_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
     )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
@@ -111,13 +89,41 @@ KeyError: None
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
+[3分] avista-base v_bool だめ rd_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
 [3分] avista-base v_none だめ                 ~~~~~~~^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
@@ -196,61 +202,37 @@ A new version of the following files was downloaded from https://huggingface.co/
 - configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
-- decoder.py
+- modeling_resnet.py
+- configuration_resnet.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
-- modeling_resnet.py
+- decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - modeling_avhubert.py
-- configuration_resnet.py
-- decoder.py
 - modeling_resnet.py
+- decoder.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-[3分] avista-large v_wave だめ tions=output_attentions
+[4分] avista-large v_wave だめ call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
     )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
-[3分] avista-large v_zero だめ tions=output_attentions
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
@@ -258,28 +240,30 @@ KeyError: None
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
-[3分] avista-large v_bool だめ tions=output_attentions
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
+[4分] avista-large v_zero だめ call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
     )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
-    return super().__call__(*args, **kwargs)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
-    hidden_states, attn_weights, _ = self.attention(
-                                     ~~~~~~~~~~~~~~^
-        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
@@ -287,14 +271,42 @@ KeyError: None
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
     return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
-    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
-                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
-    return self._global_mapping[key]
-           ~~~~~~~~~~~~~~~~~~~~^^^^^
-KeyError: None
-[3分] avista-large v_none だめ               ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
+[4分] avista-large v_bool だめ call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 889, in forward
+    layer_outputs = layer(
+        hidden_states,
+    ...<10 lines>...
+        cache_position=cache_position,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 439, in forward
+    hidden_states, cross_attn_weights, _ = self.encoder_attn(
+                                           ~~~~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        cache_position=cache_position,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/decoder.py", line 236, in forward
+    key_states = curr_past_key_value.key_cache[self.layer_idx]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamicCache' object has no attribute 'key_cache'
+[4分] avista-large v_none だめ               ~~~~~~~^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
     return self._call_impl(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
@@ -318,7 +330,7 @@ KeyError: None
     return F.linear(input, self.weight, self.bias)
            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
-[3分] モデルのコード
+[4分] モデルのコード
 33 class AVHubertOutput(ModelOutput):
 39 class AudioFeatureExtractor(nn.Module):
 44     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -362,7 +374,7 @@ RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
 330             attention_mask=decoder_attention_mask,
 332             encoder_attention_mask=encoder_attention_mask,
 404     def prepare_inputs_for_generation(
-[3分] 比較用（前の回で測ったいまのモデル）: 学習に使っていない動画 58.2% / 会見など 80.6%
+[4分] 比較用（前の回で測ったいまのモデル）: 学習に使っていない動画 58.2% / 会見など 80.6%
 学習に使っていない動画 {"正解": "いた時ちょっとびっくりしたんですけどなんか"}
 学習に使っていない動画 {"正解": "モニターに集中するのでとても焦点化されると"}
 学習に使っていない動画 {"正解": "業ではソビエトのリーダーであったケレンスキ"}
@@ -371,6 +383,6 @@ RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
 会見など {"正解": "切れ目なく危機管理投資を推進していきます"}
 会見など {"正解": "えでしょうかそうですねこれは皆さんご承知"}
 会見など {"正解": "懸命に行動するウクライナの人々を断固たる"}
-[3分] 全部おわり
+[4分] 全部おわり
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text
