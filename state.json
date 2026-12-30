@@ -163,7 +163,13 @@
   3
  ],
  "lab": null,
- "lab2": null,
+ "lab2": {
+  "name": "phrase8",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-n"
+  ]
+ },
  "lab3": null,
  "v": null,
  "w": null,

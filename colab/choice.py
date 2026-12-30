@@ -7,7 +7,8 @@ W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); OUT = os.environ.setdefault("O
 os.makedirs(W, exist_ok=True); sys.path.insert(0, W); sh = lambda c: subprocess.run(c, shell=True, check=True); TAG = os.environ.get("TAG", ""); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", TAG, *a, flush=True)
 for n, c in FILES.items(): open(f"{W}/{n}", "w", encoding="utf-8").write(c)
 MIN = float(os.environ.get("MIN", 110)); EVERY = float(os.environ.get("EVERY", 12)); A = .85      # A = 出やすさを引く強さ（ページと同じ）
-SET = {"強": dict(lr=2e-5, w=.5, n=16), "弱": dict(lr=1e-5, w=.2, n=16)}
+SET = {"強": dict(lr=1e-5, w=.3, n=16), "弱": dict(lr=4e-6, w=.3, n=16)}
+# 口を見ないときの点（出やすさ）は、学習前のモデルで計算したものに固定する。学習中のモデルで計算すると、そこを下げて点をかせぐだけになって壊れた（12/30）
 
 def load():
     import torch, kuchipaku as k
@@ -54,12 +55,17 @@ def test_set(G, chat):
     rnd = random.Random(7); yt = [p for c in G[list(G)[0]] for p in ([c] if "chars" not in c or not c["chars"] else k.pieces(c))]; pr = [p for g in list(G)[1:] for p in G[g]]; T = {"YT短": [q for c in yt if (q := part(c, rnd.randint(5, 8), rnd))][:115], "YT": yt[:115], "会見短": [q for c in pr if (q := part(c, rnd.randint(5, 8), rnd) if c.get("chars") else c)][:60]}
     return {g: (x, list(dict.fromkeys([c["text"] for c in x] + rnd.sample(chat, 60)))) for g, x in T.items() if x}
 
-def exam(m, T, mid, k):
+BLANK = {}
+def blank(base, mid, texts, k):
+    import torch
+    with torch.no_grad(): return points(base, mid[None].expand(1, 45, -1).to(k.DEV), torch.ones(1, 1, 45, dtype=torch.long, device=k.DEV), texts, k, False)[0]
+
+def exam(m, T, base, mid, k):
     import torch, torch.nn.functional as F
     m.eval(); out = {}
     with torch.no_grad():
         for g, (x, texts) in T.items():
-            pr = points(m, mid[None].expand(1, 45, -1).to(k.DEV), torch.ones(1, 1, 45, dtype=torch.long, device=k.DEV), texts, k, False)[0]; ok = e = 0.
+            pr = BLANK.setdefault(g, blank(base, mid, texts, k)) if g not in BLANK else BLANK[g]; ok = e = 0.
             for a in range(0, len(x), 8):
                 X, M, _ = k.batchify(x[a:a + 8], False); s = points(m, X, M, texts, k, False) - A * pr; y = torch.tensor([texts.index(c["text"]) for c in x[a:a + 8]], device=s.device); e += F.cross_entropy(s, y, reduction="sum").item(); ok += (s.argmax(1) == y).sum().item()
             out[g] = (round(e / len(x), 4), round(100 * ok / len(x), 1))
@@ -73,12 +79,12 @@ def ce_of(m, G, k):
 
 def loop():
     import torch, torch.nn as nn, torch.nn.functional as F, kuchipaku as k
-    S = dict(SET[TAG]); tr, G, chat, _ = load(); T = test_set(G, chat); rnd = random.Random(1); random.seed(1); torch.manual_seed(1); m = k.load_reader(f"{BASE}/model.pt"); mid = torch.cat([c["feats"][0].float() for c in rnd.sample(tr, min(60, len(tr)))]).mean(0)
+    S = dict(SET[TAG]); tr, G, chat, _ = load(); T = test_set(G, chat); rnd = random.Random(1); random.seed(1); torch.manual_seed(1); m = k.load_reader(f"{BASE}/model.pt"); mid = torch.cat([c["feats"][0].float() for c in rnd.sample(tr, min(60, len(tr)))]).mean(0); base = k.load_reader(f"{BASE}/model.pt").eval()
     for q in (m.tgt_embed, m.generator):
         for p in q.parameters(): p.requires_grad_(False)
     names = [a for a, p in m.named_parameters() if p.requires_grad]; ps = [p for p in m.parameters() if p.requires_grad]; opt = torch.optim.AdamW(ps, lr=S["lr"], weight_decay=.01); sc = torch.amp.GradScaler("cuda", enabled=k.DEV == "cuda", init_scale=2.**10); avg = [p.detach().clone() for p in ps]
     Y = [c for c in tr if c["src"].startswith("http")]; by = {}; [by.setdefault(c["src"], []).append(c) for c in tr if not c["src"].startswith("http") and c.get("gain", 9) >= .5]; V = list(by); near = {n: [t for t in chat if abs(len(t) - n) <= 2] or chat for n in range(3, 22)}; say("学習", len(Y), "文 / 会見など", sum(map(len, by.values())), "文", len(V), "本 / 確認", {g: (len(x), len(t)) for g, (x, t) in T.items()})
-    v, c0 = exam(m, T, mid, k), ce_of(m, G, k); best = total(v, c0); say("はじめ", v, c0); t0 = last = time.time(); it = 0; tot = [0, 0, 0, 0]; bad = 0; d = 0
+    v, c0 = exam(m, T, base, mid, k), ce_of(m, G, k); best = total(v, c0); say("はじめ", v, c0); t0 = last = time.time(); it = 0; tot = [0, 0, 0, 0]; bad = 0; d = 0
     def swap():
         for i, p in enumerate(ps): p.data, avg[i] = avg[i], p.data
     while d < 1 and bad < 5:
@@ -88,7 +94,7 @@ def loop():
             if q and len(q["feats"][0]) >= 10 and len(q["text"]) >= 2 and q["text"] not in {x["text"] for x in b}: b.append(q)
         texts = [q["text"] for q in b]; texts += [t for t in rnd.sample(near[n], min(12, len(near[n]))) if t not in texts]; X, M, _ = k.batchify(b, True); B = len(b); y = torch.arange(B, device=k.DEV)
         try:
-            with torch.no_grad(): m.eval(); pr = points(m, mid[None].expand(1, 45, -1).to(k.DEV), torch.ones(1, 1, 45, dtype=torch.long, device=k.DEV), texts, k, False)[0]; m.train()
+            pr = blank(base, mid, texts, k)
             s = points(m, X, M, texts, k, True); size = torch.tensor([len(k.tok.encode(k.spell(t))) + 1 for t in texts[:B]], device=s.device); l0 = -(s[y, y].sum() / size.sum()); l1 = F.cross_entropy(s - A * pr, y); l2 = F.cross_entropy(s[:, :B].T, y); l = l0 + S["w"] * (l1 + l2)
             f = min(1, (it + 1) / 200) * (.5 * (1 + math.cos(math.pi * min(1, d))) + .02); it += 1; opt.param_groups[0]["lr"] = S["lr"] * f
             opt.zero_grad(set_to_none=True); sc.scale(l).backward(); full = False
@@ -98,7 +104,7 @@ def loop():
         sc.unscale_(opt); nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(.998, (it + 1) / (it + 10)))
         tot = [a + b_ for a, b_ in zip(tot, (l0.item(), l1.item(), l2.item(), 1))]; d = (time.time() - t0) / 60 / MIN
         if time.time() - last > EVERY * 60 or d >= 1:
-            s = l = l0 = l1 = l2 = X = pr = None; opt.zero_grad(set_to_none=True); light(m); torch.cuda.empty_cache(); swap(); v, ce = exam(m, T, mid, k), ce_of(m, G, k); light(m); torch.cuda.empty_cache(); s_ = total(v, ce); good = s_ < best; bad = 0 if good else bad + 1; H = {a: p.detach().half().cpu() for a, p in zip(names, ps)}; torch.save(H, f"{W}/last_{TAG}.pt")
+            s = l = l0 = l1 = l2 = X = pr = None; opt.zero_grad(set_to_none=True); light(m); torch.cuda.empty_cache(); swap(); v, ce = exam(m, T, base, mid, k), ce_of(m, G, k); light(m); torch.cuda.empty_cache(); s_ = total(v, ce); good = s_ < best; bad = 0 if good else bad + 1; H = {a: p.detach().half().cpu() for a, p in zip(names, ps)}; torch.save(H, f"{W}/last_{TAG}.pt")
             if good: best = s_; torch.save(H, f"{W}/best_{TAG}.pt")
             swap(); say(f"{it}回 学習 書く{tot[0] / tot[3]:.3f} 選ぶ{tot[1] / tot[3]:.3f} 映像{tot[2] / tot[3]:.3f} 確認", v, ce, "← 最良" if good else "", f"{torch.cuda.max_memory_reserved() / 2**30:.1f}GB" if k.DEV == "cuda" else ""); tot = [0, 0, 0, 0]; last = time.time()
 
@@ -111,14 +117,14 @@ def main():
     else: [go(0, t) for t in SET]
     F_ = [f for t in SET for x in ("best", "last") if os.path.exists(f := f"{W}/{x}_{t}.pt")]; assert F_, "学習が進みませんでした"
     import kuchipaku as k
-    tr, G, chat, cache = load(); T = test_set(G, chat); mid = torch.cat([c["feats"][0].float() for c in random.Random(1).sample(tr, min(60, len(tr)))]).mean(0); m = k.load_reader(f"{BASE}/model.pt"); P = dict(m.named_parameters()); O = {a: p.detach().float().cpu().clone() for a, p in P.items()}
-    old = {g: round(k.score(m, c), 1) for g, c in G.items()}; v0 = exam(m, T, mid, k); c0 = ce_of(m, G, k); say("いまのモデル", v0, c0, old); y = list(G)[0]; best = (total(v0, c0), None, 0, old, v0)
+    tr, G, chat, cache = load(); T = test_set(G, chat); mid = torch.cat([c["feats"][0].float() for c in random.Random(1).sample(tr, min(60, len(tr)))]).mean(0); m, base = k.load_reader(f"{BASE}/model.pt"), k.load_reader(f"{BASE}/model.pt").eval(); P = dict(m.named_parameters()); O = {a: p.detach().float().cpu().clone() for a, p in P.items()}
+    old = {g: round(k.score(m, c), 1) for g, c in G.items()}; v0 = exam(m, T, base, mid, k); c0 = ce_of(m, G, k); say("いまのモデル", v0, c0, old); y = list(G)[0]; best = (total(v0, c0), None, 0, old, v0)
     def put(Z, q):
         with torch.no_grad(): [P[a].copy_(O[a] * (1 - q) + z.float() * q) for a, z in Z.items()]
     for f in F_:
         Z = torch.load(f, weights_only=False)
         for q in (.35, .65, 1):
-            put(Z, q); v, c = exam(m, T, mid, k), ce_of(m, G, k); a = {g: round(k.score(m, x), 1) for g, x in G.items()}; say(os.path.basename(f), q, v, c, a)
+            put(Z, q); v, c = exam(m, T, base, mid, k), ce_of(m, G, k); a = {g: round(k.score(m, x), 1) for g, x in G.items()}; say(os.path.basename(f), q, v, c, a)
             if total(v, c) < best[0] and a[y] <= old[y] + .3: best = (total(v, c), f, q, a, v)
     if best[1]: put(torch.load(best[1], weights_only=False), best[2])
     else: put(O, 1)
