@@ -170,7 +170,7 @@
  "p": null,
  "q": {
   "name": "phrase9",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n",
    "ryumakojima/kuchipaku-p"
