@@ -164,7 +164,7 @@
  ],
  "lab": {
   "name": "look2",
-  "run": false,
+  "run": true,
   "from": []
  },
  "lab2": null,
