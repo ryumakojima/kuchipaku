@@ -118,12 +118,13 @@ def takes(s):
 def lab(s, key="lab"):
     """学習とは別の小さな試験（colab/lm.py など）を、CPUだけのKaggleで動かす。結果は results/lab_名前.txt"""
     t, C, name = s[key], ROOT / "colab", f"{USER}/kuchipaku-{key}"
+    if any(s.get(k) for k in t.get("after", [])): return print(key, "は、ほかの仕事が終わるのを待っています")
     if not t.get("run"):
         code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8"), "longlib.py": (C / "long.py").read_text(encoding="utf-8").replace("__FILES__", "{}", 1)}), 1).replace("__SLOT__", key, 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
         with tempfile.TemporaryDirectory() as d:
             Path(d, "run.py").write_text(code, encoding="utf-8")
             Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": f"kuchipaku-{key}", "code_file": "run.py", "language": "python", "kernel_type": "script",
-                "is_private": True, "enable_gpu": False, "enable_internet": True, "competition_sources": [], "model_sources": [], **src}))
+                "is_private": True, "enable_gpu": bool(t.get("gpu")), "enable_internet": True, **({"machine_shape": "NvidiaTeslaT4"} if t.get("gpu") else {}), "competition_sources": [], "model_sources": [], **src}))
             c, out = kaggle("push", "-p", d)
         print(out)
         if c == 0 and "successfully pushed" in out: t["run"] = True
@@ -324,7 +325,7 @@ def main():
         else: print("順番待ちか、状態を確認できません。次の回を待ちます")
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
-    for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
+    for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3", "daily"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)

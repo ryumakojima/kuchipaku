@@ -203,5 +203,23 @@
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
+ },
+ "daily": {
+  "name": "daily",
+  "run": false,
+  "gpu": true,
+  "after": [
+   "talk0",
+   "talk1",
+   "talk2",
+   "talk3"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-n",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-talk1",
+   "ryumakojima/kuchipaku-talk2",
+   "ryumakojima/kuchipaku-talk3"
+  ]
  }
 }
