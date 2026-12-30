@@ -167,8 +167,5 @@
  "lab3": null,
  "v": null,
  "w": null,
- "p": {
-  "name": "choice",
-  "run": true
- }
+ "p": null
 }
