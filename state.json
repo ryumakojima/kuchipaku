@@ -173,7 +173,7 @@
  },
  "lab3": {
   "name": "find2",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
