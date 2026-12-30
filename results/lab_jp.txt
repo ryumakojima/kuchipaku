@@ -1,60 +1,60 @@
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+[2分] {'学習に使っていない動画': 115, '会見など': 60}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+{"stream_name":"stdout","time":183.486260725,"data":"[3分] �
+[7分] 学習に使っていない動画 口が見つからなかったコマ 0.8%
+{"stream_name":"stdout","time":433.334561998,"data":"[7分] �
+[9分] 会見など 口が見つからなかったコマ 0.2%
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
 - configuration_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-Encountered exception while importing deepspeed: No module named 'deepspeed'
-[8分] enactic/avista-base だめ pretrained
-    model_class = get_class_from_dynamic_module(
-        class_ref, pretrained_model_name_or_path, code_revision=code_revision, **hub_kwargs, **kwargs
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 604, in get_class_from_dynamic_module
-    final_module = get_cached_module_file(
-        repo_id,
-    ...<8 lines>...
-        repo_type=repo_type,
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 427, in get_cached_module_file
-    modules_needed = check_imports(resolved_module_file)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 260, in check_imports
-    raise ImportError(
-    ...<2 lines>...
-    )
-ImportError: This modeling file requires the following packages that were not found in your environment: deepspeed. Run `pip install deepspeed`
+[2026-12-30 10:26:20,673] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_avhubert.py
+- configuration_resnet.py
+- decoder.py
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[9分] enactic/avista-base 162M
+[9分] avista-base 無音として だめ: KeyError(None)
+[9分] avista-base 音なしとして だめ: RuntimeError('mat1 and mat2 must have the same dtype, but got Long and Float')
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - processing_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
 A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
 - configuration_avhubert.py
 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
-Encountered exception while importing deepspeed: No module named 'deepspeed'
-[8分] enactic/avista-large だめ pretrained
-    model_class = get_class_from_dynamic_module(
-        class_ref, pretrained_model_name_or_path, code_revision=code_revision, **hub_kwargs, **kwargs
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 604, in get_class_from_dynamic_module
-    final_module = get_cached_module_file(
-        repo_id,
-    ...<8 lines>...
-        repo_type=repo_type,
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 427, in get_cached_module_file
-    modules_needed = check_imports(resolved_module_file)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/dynamic_module_utils.py", line 260, in check_imports
-    raise ImportError(
-    ...<2 lines>...
-    )
-ImportError: This modeling file requires the following packages that were not found in your environment: deepspeed. Run `pip install deepspeed`
-[8分] enactic/avista-large-plus-v2 だめ
-    ...<10 lines>...
-        _commit_hash=commit_hash,
-    )
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/hub.py", line 322, in cached_file
-    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/hub.py", line 543, in cached_files
-    raise OSError(
-    ...<2 lines>...
-    ) from e
-OSError: You are trying to access a gated repo.
-Make sure to have access to it at https://huggingface.co/enactic/avista-large-plus-v2.
-401 Client Error. (Request ID: Root=1-6b34c834-32cf7c9f5944f9860bc29eb5;c7b62a8f-68cd-4de9-b07d-aa2da16ffadb)
-Cannot access gated repo for url https://huggingface.co/enactic/avista-large-plus-v2/resolve/main/config.json.
-Access to model enactic/avista-large-plus-v2 is restricted. You must have access to it and be authenticated to access it. Please log in.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_avhubert.py
+- configuration_resnet.py
+- decoder.py
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[10分] enactic/avista-large 479M
+[10分] avista-large 無音として だめ: KeyError(None)
+[10分] avista-large 音なしとして だめ: RuntimeError('mat1 and mat2 must have the same dtype, but got Long and Float')
