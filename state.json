@@ -165,7 +165,7 @@
  "lab": null,
  "lab2": {
   "name": "phrase7",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n"
   ]
