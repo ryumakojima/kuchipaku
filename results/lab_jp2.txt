@@ -1,0 +1,376 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+[2分] {'学習に使っていない動画': 115, '会見など': 60}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- configuration_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[2026-12-30 13:18:30,188] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-base:
+- modeling_avhubert.py
+- configuration_resnet.py
+- decoder.py
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[3分] avista-base v_wave だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-base v_zero だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-base v_bool だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-base v_none だめ                 ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 178, in forward
+    features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_base/8b724307cbd07702ece89db6d046f9f9f617e784/modeling_avhubert.py", line 46, in forward
+    x = self.proj(x)  # [B, T, F]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
+[3分] モデルのコード
+33 class AVHubertOutput(ModelOutput):
+39 class AudioFeatureExtractor(nn.Module):
+44     def forward(self, x: torch.Tensor) -> torch.Tensor:
+49 class VideoFeatureExtractor(nn.Module):
+58     def forward(self, x: torch.Tensor) -> torch.Tensor:
+64 class AVHubertPreTrainedModel(PreTrainedModel):
+66     An abstract class to handle weights initialization and a simple interface for downloading and loading pretrained
+70     config_class = AVHubertConfig
+72     main_input_name = "input_values"
+119 class AVHubertModel(AVHubertPreTrainedModel):
+153     def forward_mask(self, features: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+154         extra = attention_mask.size(1) % features.size(1)
+156             attention_mask = attention_mask[:, :-extra]
+157         attention_mask = attention_mask.view(attention_mask.size(0), features.size(1), -1)
+158         attention_mask = attention_mask.all(-1)
+159         return attention_mask
+161     def forward(
+163         input_values: Optional[torch.Tensor] = None,
+165         padding_mask: Optional[torch.Tensor] = None,
+170         if input_values is not None and pixel_values is None:
+171             features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+173         elif input_values is None and pixel_values is not None:
+176         elif input_values is not None and pixel_values is not None:
+177             features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+180             raise ValueError("Either `input_values` or `pixel_values` must be passed")
+191         if padding_mask is not None:
+192             padding_mask = self.forward_mask(features, padding_mask)
+194             padding_mask = torch.zeros(features.size()[:2], dtype=torch.bool, device=features.device)
+204             attention_mask=~padding_mask.bool(),
+216 class AVHubertForConditionalGeneration(AVHubertPreTrainedModel, GenerationMixin):
+217     _supports_cache_class = True
+280     def forward(
+282         input_values: Optional[torch.Tensor] = None,
+284         padding_mask: Optional[torch.Tensor] = None,
+286         decoder_attention_mask: Optional[torch.Tensor] = None,
+298                 input_values=input_values,
+300                 padding_mask=padding_mask,
+320         if padding_mask is None:
+321             encoder_attention_mask = torch.ones(
+327             encoder_attention_mask = ~padding_mask.bool()
+330             attention_mask=decoder_attention_mask,
+332             encoder_attention_mask=encoder_attention_mask,
+404     def prepare_inputs_for_generation(
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_avhubert.py
+- configuration_resnet.py
+- decoder.py
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[3分] avista-large v_wave だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-large v_zero だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-large v_bool だめ tions=output_attentions
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 563, in forward
+    hidden_states, attn_weights, _ = self.attention(
+                                     ~~~~~~~~~~~~~~^
+        hidden_states, attention_mask=attention_mask, output_attentions=output_attentions
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/hubert/modeling_hubert.py", line 336, in forward
+    attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1140, in __getitem__
+    return self._global_mapping[key]
+           ~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: None
+[3分] avista-large v_none だめ               ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/modeling_avhubert.py", line 178, in forward
+    features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/.cache/huggingface/modules/transformers_modules/enactic/avista_hyphen_large/0586987607aee5c91421b2bc0320a7e864582bc3/modeling_avhubert.py", line 46, in forward
+    x = self.proj(x)  # [B, T, F]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mat1 and mat2 must have the same dtype, but got Long and Float
+[3分] モデルのコード
+33 class AVHubertOutput(ModelOutput):
+39 class AudioFeatureExtractor(nn.Module):
+44     def forward(self, x: torch.Tensor) -> torch.Tensor:
+49 class VideoFeatureExtractor(nn.Module):
+58     def forward(self, x: torch.Tensor) -> torch.Tensor:
+64 class AVHubertPreTrainedModel(PreTrainedModel):
+66     An abstract class to handle weights initialization and a simple interface for downloading and loading pretrained
+70     config_class = AVHubertConfig
+72     main_input_name = "input_values"
+119 class AVHubertModel(AVHubertPreTrainedModel):
+153     def forward_mask(self, features: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+154         extra = attention_mask.size(1) % features.size(1)
+156             attention_mask = attention_mask[:, :-extra]
+157         attention_mask = attention_mask.view(attention_mask.size(0), features.size(1), -1)
+158         attention_mask = attention_mask.all(-1)
+159         return attention_mask
+161     def forward(
+163         input_values: Optional[torch.Tensor] = None,
+165         padding_mask: Optional[torch.Tensor] = None,
+170         if input_values is not None and pixel_values is None:
+171             features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+173         elif input_values is None and pixel_values is not None:
+176         elif input_values is not None and pixel_values is not None:
+177             features_audio = self.feature_extractor_audio(input_values)  # [B, F, T]
+180             raise ValueError("Either `input_values` or `pixel_values` must be passed")
+191         if padding_mask is not None:
+192             padding_mask = self.forward_mask(features, padding_mask)
+194             padding_mask = torch.zeros(features.size()[:2], dtype=torch.bool, device=features.device)
+204             attention_mask=~padding_mask.bool(),
+216 class AVHubertForConditionalGeneration(AVHubertPreTrainedModel, GenerationMixin):
+217     _supports_cache_class = True
+280     def forward(
+282         input_values: Optional[torch.Tensor] = None,
+284         padding_mask: Optional[torch.Tensor] = None,
+286         decoder_attention_mask: Optional[torch.Tensor] = None,
+298                 input_values=input_values,
+300                 padding_mask=padding_mask,
+320         if padding_mask is None:
+321             encoder_attention_mask = torch.ones(
+327             encoder_attention_mask = ~padding_mask.bool()
+330             attention_mask=decoder_attention_mask,
+332             encoder_attention_mask=encoder_attention_mask,
+404     def prepare_inputs_for_generation(
+[3分] 比較用（前の回で測ったいまのモデル）: 学習に使っていない動画 58.2% / 会見など 80.6%
+学習に使っていない動画 {"正解": "いた時ちょっとびっくりしたんですけどなんか"}
+学習に使っていない動画 {"正解": "モニターに集中するのでとても焦点化されると"}
+学習に使っていない動画 {"正解": "業ではソビエトのリーダーであったケレンスキ"}
+学習に使っていない動画 {"正解": "んどんどんどんどんどんどんどんどんどんどん"}
+会見など {"正解": "ありますこうした中で成立いたしました給食"}
+会見など {"正解": "切れ目なく危機管理投資を推進していきます"}
+会見など {"正解": "えでしょうかそうですねこれは皆さんご承知"}
+会見など {"正解": "懸命に行動するウクライナの人々を断固たる"}
+[3分] 全部おわり
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
