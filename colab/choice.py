@@ -1,6 +1,6 @@
 """「一覧から選ぶ」のが当たるように、読み取り部分を学習し直す（KaggleのGPU。目は変えない）
 ふつうの学習（正しい文を書く）に加えて、同じくらいの長さのほかの文やチャットの文より、言った文の点が高くなるように直接学習する"""
-import glob, hashlib, json, math, os, random, shutil, subprocess, sys, tarfile, threading, time
+import gc, glob, hashlib, json, math, os, random, shutil, subprocess, sys, tarfile, threading, time
 FILES = __FILES__
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True"); os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); OUT = os.environ.setdefault("OUT", "/kaggle/working"); INPUT = os.environ.setdefault("INPUT", "/kaggle/input"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); BASE = f"{W}/data"; T0 = float(os.environ.setdefault("VIS_T0", str(time.time())))
@@ -33,12 +33,12 @@ def points(m, X, M, texts, k, grad):
     for y, i in zip(Y, I): y[:len(i)] = torch.tensor(i)
     Y = Y.to(k.DEV); inp, o = Y[:, :-1].clamp(min=0), Y[:, 1:].clone(); o[:, :n0] = -100; tm = ((Y[:, None, :-1] != -100) & k._dl.subsequent_mask(L - 1).to(k.DEV)).long()
     with k.amp(): e, mk = m.encode(X, M)
-    out = []
+    out, C = [], 2 if grad else 8                                          # 学習では、記憶をおさえるため映像2本ぶんずつ計算し直す
     def nll(h, y): return F.cross_entropy(m.generator.proj(h).float(), y, reduction="none")
-    for a in range(0, len(X), 8):
-        b, J = len(X[a:a + 8]), len(I)
-        def dec(e1): return m.decoder(m.tgt_embed(inp).repeat(b, 1, 1), e1.repeat_interleave(J, 0), mk[a:a + 8].repeat_interleave(J, 0), tm.repeat(b, 1, 1))
-        with k.amp(): h = checkpoint(dec, e[a:a + 8], use_reentrant=False) if grad else dec(e[a:a + 8])
+    for a in range(0, len(X), C):
+        b, J = len(X[a:a + C]), len(I)
+        def dec(e1, k1): return m.decoder(m.tgt_embed(inp).repeat(len(e1), 1, 1), e1.repeat_interleave(len(inp), 0), k1.repeat_interleave(len(inp), 0), tm.repeat(len(e1), 1, 1))      # あとで計算し直すので、外の a や b は使わない
+        with k.amp(): h = checkpoint(dec, e[a:a + C], mk[a:a + C], use_reentrant=False) if grad else dec(e[a:a + C], mk[a:a + C])
         y = o.repeat(b, 1); on = y != -100; h, y = h[on], y[on]; l = [checkpoint(nll, h[q:q + 1500], y[q:q + 1500], use_reentrant=False) if grad else nll(h[q:q + 1500], y[q:q + 1500]) for q in range(0, len(h), 1500)]
         who = torch.arange(b * J, device=y.device)[:, None].expand(-1, L - 1)[on]; out.append(-torch.zeros(b * J, device=y.device).index_add(0, who, torch.cat(l)).view(b, J))
     return torch.cat(out)
@@ -68,7 +68,7 @@ def ce_of(m, G, k):
 
 def loop():
     import torch, torch.nn as nn, torch.nn.functional as F, kuchipaku as k
-    S = SET[TAG]; tr, G, chat, _ = load(); T = test_set(G, chat); rnd = random.Random(1); random.seed(1); torch.manual_seed(1); m = k.load_reader(f"{BASE}/model.pt"); mid = torch.cat([c["feats"][0].float() for c in rnd.sample(tr, min(60, len(tr)))]).mean(0)
+    S = dict(SET[TAG]); tr, G, chat, _ = load(); T = test_set(G, chat); rnd = random.Random(1); random.seed(1); torch.manual_seed(1); m = k.load_reader(f"{BASE}/model.pt"); mid = torch.cat([c["feats"][0].float() for c in rnd.sample(tr, min(60, len(tr)))]).mean(0)
     for q in (m.tgt_embed, m.generator):
         for p in q.parameters(): p.requires_grad_(False)
     names = [a for a, p in m.named_parameters() if p.requires_grad]; ps = [p for p in m.parameters() if p.requires_grad]; opt = torch.optim.AdamW(ps, lr=S["lr"], weight_decay=.01); sc = torch.amp.GradScaler("cuda", enabled=k.DEV == "cuda", init_scale=2.**10); avg = [p.detach().clone() for p in ps]
@@ -82,10 +82,15 @@ def loop():
             c = rnd.choice(Y) if Y and rnd.random() < .25 or not V else rnd.choice(by[rnd.choice(V)]); q = part(c, n if rnd.random() < .85 else rnd.randint(4, 18), rnd)
             if q and len(q["feats"][0]) >= 10 and len(q["text"]) >= 2 and q["text"] not in {x["text"] for x in b}: b.append(q)
         texts = [q["text"] for q in b]; texts += [t for t in rnd.sample(near[n], min(12, len(near[n]))) if t not in texts]; X, M, _ = k.batchify(b, True); B = len(b); y = torch.arange(B, device=k.DEV)
-        with torch.no_grad(): m.eval(); pr = points(m, mid[None].expand(1, 45, -1).to(k.DEV), torch.ones(1, 1, 45, dtype=torch.long, device=k.DEV), texts, k, False)[0]; m.train()
-        s = points(m, X, M, texts, k, True); size = torch.tensor([len(k.tok.encode(k.spell(t))) + 1 for t in texts[:B]], device=s.device); l0 = -(s[y, y].sum() / size.sum()); l1 = F.cross_entropy(s - A * pr, y); l2 = F.cross_entropy(s[:, :B].T, y); l = l0 + S["w"] * (l1 + l2)
-        f = min(1, (it + 1) / 200) * (.5 * (1 + math.cos(math.pi * min(1, d))) + .02); it += 1; opt.param_groups[0]["lr"] = S["lr"] * f
-        opt.zero_grad(set_to_none=True); sc.scale(l).backward(); sc.unscale_(opt); nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(.998, (it + 1) / (it + 10)))
+        try:
+            with torch.no_grad(): m.eval(); pr = points(m, mid[None].expand(1, 45, -1).to(k.DEV), torch.ones(1, 1, 45, dtype=torch.long, device=k.DEV), texts, k, False)[0]; m.train()
+            s = points(m, X, M, texts, k, True); size = torch.tensor([len(k.tok.encode(k.spell(t))) + 1 for t in texts[:B]], device=s.device); l0 = -(s[y, y].sum() / size.sum()); l1 = F.cross_entropy(s - A * pr, y); l2 = F.cross_entropy(s[:, :B].T, y); l = l0 + S["w"] * (l1 + l2)
+            f = min(1, (it + 1) / 200) * (.5 * (1 + math.cos(math.pi * min(1, d))) + .02); it += 1; opt.param_groups[0]["lr"] = S["lr"] * f
+            opt.zero_grad(set_to_none=True); sc.scale(l).backward(); full = False
+        except torch.cuda.OutOfMemoryError: full = True
+        if full:                                               # 載りきらなかったら、1回の文を減らして続ける
+            s = l = l0 = l1 = l2 = X = None; opt.zero_grad(set_to_none=True); gc.collect(); torch.cuda.empty_cache(); S["n"] -= 2; say("1回の文を減らす", S["n"]); assert S["n"] >= 4; continue
+        sc.unscale_(opt); nn.utils.clip_grad_norm_(ps, 1.); sc.step(opt); sc.update(); torch._foreach_lerp_(avg, [p.data for p in ps], 1 - min(.998, (it + 1) / (it + 10)))
         tot = [a + b_ for a, b_ in zip(tot, (l0.item(), l1.item(), l2.item(), 1))]; d = (time.time() - t0) / 60 / MIN
         if time.time() - last > EVERY * 60 or d >= 1:
             swap(); v, ce = exam(m, T, mid, k), ce_of(m, G, k); s_ = total(v, ce); good = s_ < best; bad = 0 if good else bad + 1; H = {a: p.detach().half().cpu() for a, p in zip(names, ps)}; torch.save(H, f"{W}/last_{TAG}.pt")
