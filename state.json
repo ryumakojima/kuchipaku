@@ -233,28 +233,28 @@
  },
  "hear0": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-talk0"
   ]
  },
  "hear1": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-talk1"
   ]
  },
  "hear2": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-talk2"
   ]
  },
  "hear3": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-talk3"
   ]
