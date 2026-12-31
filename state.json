@@ -173,28 +173,7 @@
  "talk1": null,
  "talk2": null,
  "talk3": null,
- "daily": {
-  "name": "daily",
-  "run": false,
-  "gpu": true,
-  "after": [
-   "hear0",
-   "hear1",
-   "hear2",
-   "hear3"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-n",
-   "ryumakojima/kuchipaku-talk0",
-   "ryumakojima/kuchipaku-talk1",
-   "ryumakojima/kuchipaku-talk2",
-   "ryumakojima/kuchipaku-talk3",
-   "ryumakojima/kuchipaku-hear0",
-   "ryumakojima/kuchipaku-hear1",
-   "ryumakojima/kuchipaku-hear2",
-   "ryumakojima/kuchipaku-hear3"
-  ]
- },
+ "daily": null,
  "mouth": {
   "name": "mouth",
   "run": false,

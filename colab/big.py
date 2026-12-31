@@ -78,14 +78,17 @@ def main():
     def test(name):
         m.eval(); r = {g: [(z["text"], read(z)) for z in x] for g, x in G.items()}
         say(f"== {name}", {g: f"間違い {100 * sum(min(cer(a, b), 9 * len(a)) for a, b in q) / max(1, sum(len(a) for a, _ in q)):.1f}% / 決まり文句 正解{100 * sum(bool(STOCK.search(a)) for a, _ in q) / max(1, len(q)):.0f}% 読み{100 * sum(bool(STOCK.search(b)) for _, b in q) / max(1, len(q)):.0f}%" for g, q in r.items()}); return r
-    old = test("学習前"); say("損失", losses())
+    again = [f for f in (f"{OUT}/big.pt", os.environ.get("RESUME", "")) if f and os.path.exists(f)]      # 途中で切れたら、一番よかった所から続ける
+    if again: m.load_state_dict({a: q.float() for a, q in torch.load(again[0], weights_only=True).items()}); say("前回の続きから")
+    old = test("前回まで" if again else "学習前"); v0 = losses(); say("損失", v0)
     ps = [q for n, q in m.named_parameters() if "feature_extractor_audio" not in n]; [q.requires_grad_(False) for n, q in m.named_parameters() if "feature_extractor_audio" in n]
     de = {id(q) for n, q in m.named_parameters() if not n.startswith("avhubert.")}; opt = torch.optim.AdamW([{"params": [q for q in ps if id(q) not in de], "lr": LR}, {"params": [q for q in ps if id(q) in de], "lr": LR * 2}], weight_decay=.01); base = [LR, LR * 2]
-    sc = torch.amp.GradScaler("cuda", enabled=dev == "cuda"); t0 = time.time(); it = n = tot = ep = bad = 0; best = (9e9, None); done = lambda: (time.time() - t0) / 3600 / HOURS; small = 0
+    sc = torch.amp.GradScaler("cuda", enabled=dev == "cuda"); t0 = time.time(); it = n = tot = ep = bad = 0; best = (v0[0] + .3 * v0[1], 0) if again else (9e9, None); done = lambda: (time.time() - t0) / 3600 / HOURS; small = 0
     def check():
         nonlocal best, bad
         v = losses(); s = v[0] + .3 * v[1]; good = s < best[0]; bad = 0 if good else bad + 1
-        if good: best = (s, it); torch.save({a: q.detach().half().cpu() for a, q in m.state_dict().items()}, f"{OUT}/big.pt")
+        if good:
+            best = (s, it); torch.save({a: q.detach().half().cpu() for a, q in m.state_dict().items()}, f"{OUT}/big.tmp"); os.replace(f"{OUT}/big.tmp", f"{OUT}/big.pt")
         say(f"  {ep}周目 {it}回 学習 {tot / max(1, n):.3f} 確認 {v}", "← 最良" if good else "", f"{torch.cuda.max_memory_allocated() / 2**30:.1f}GB" if dev == "cuda" else ""); m.train()
     m.train()
     while done() < 1 and bad < 6:
@@ -101,7 +104,7 @@ def main():
             if it in (1, 100): say(f"  {it}回目 {(time.time() - t0) / it:.2f}秒/回 損失 {l.item():.2f}")
             if it % EVERY == 0: check(); tot = n = 0
             if done() >= 1 or bad >= 6: break
-    check(); m.load_state_dict({a: q.float() for a, q in torch.load(f"{OUT}/big.pt", weights_only=True).items()}); say("一番よかったのは", best[1], "回目"); new = test("学習後")
+    check(); m.load_state_dict({a: q.float() for a, q in torch.load(f"{OUT}/big.pt" if os.path.exists(f"{OUT}/big.pt") else again[0], weights_only=True).items()}); say("一番よかったのは", best[1], "回目"); new = test("学習後")
     for g in G:
         for (t, o), (_, z) in list(zip(old[g], new[g]))[:15]: print(f"{g} 正解: {t} | 学習前: {o} | 学習後: {z}", flush=True)
     say("全部おわり")
