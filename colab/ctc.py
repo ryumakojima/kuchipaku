@@ -79,8 +79,20 @@ def main():
     def check():
         nonlocal best, bad
         E.eval(); head.eval(); r = {g: rate(q, read(q)) for g, q in G.items() if q}; s = rate(G["普段の話"], read(swapped(G["普段の話"]))); good = r["普段の話"] < best[0]; bad = 0 if good else bad + 1
-        if good: best = (r["普段の話"], it); torch.save({"avhubert": {a: q.detach().half().cpu() for a, q in E.state_dict().items()}, "head": head.state_dict(), "abc": ABC}, f"{OUT}/ctc.tmp"); os.replace(f"{OUT}/ctc.tmp", f"{OUT}/ctc.pt")
+        if good: best = (r["普段の話"], it); torch.save({"avhubert": slim(E.state_dict()), "head": head.state_dict(), "abc": ABC}, f"{OUT}/ctc.tmp"); os.replace(f"{OUT}/ctc.tmp", f"{OUT}/ctc.pt")
         say(f"  {ep}周目 {it}回 学習 {tot / max(1, n):.3f} かなの間違い", {g: f"{x:.1f}%" for g, x in r.items()}, f"/ すり替え {s:.1f}%", "← 最良" if good else ""); E.train(); head.train()
+    old = [f for f in (f"{OUT}/ctc.pt", os.environ.get("RESUME", "")) if f and os.path.exists(f)]
+    if old:                                                  # 続きから
+        B = torch.load(old[0], weights_only=True); E.load_state_dict({a: q.float() for a, q in B["avhubert"].items()}); head.load_state_dict(B["head"]); say("前回の続きから"); it = HEAD
+        def through(b):
+            V, M = batch(b, False)
+            with amp(): E(pixel_values=V, padding_mask=M)
+        mend(E, through, pack([x for c in tr for x in words(c, 4, 40) if 8 <= len(x["video"]) <= 400])[:300]); check()
+        if os.environ.get("ONLY_TEST"):
+            E.eval(); head.eval()
+            for g, q in G.items():
+                for x, r in list(zip(q, read(q)))[:15]: print(f"{g} {x['text']} | 正解: {x['kana']} | 読み: {r}", flush=True)
+            say("全部おわり"); return
     E.train(); head.train()
     while done() < 1 and bad < PATIENCE:
         ep += 1; hi = 14 if ep <= 2 else 40; X = []

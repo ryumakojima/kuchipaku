@@ -34,6 +34,22 @@ def moving(c):
         if n >= 2: out.append(cut(c, i, i + n))
     return [p for p in out if 10 <= len(p["video"]) <= 400]
 
+def slim(sd):
+    """小さくして保存する。半分の精度に入りきらない大きな値（6万5千以上）があるものは、そのまま。前は無限大になり、読み直すと目の入り口が0になっていた"""
+    return {a: (q.detach().half() if q.is_floating_point() and q.abs().max() < 6e4 else q.detach()).cpu() for a, q in sd.items()}
+
+def mend(net, run, batches):
+    """保存で壊れた BatchNorm の平均とばらつきを、学習用の映像から計算し直す。run(b) は net に b を通す"""
+    import torch
+    bn = [(n, x) for n, x in net.named_modules() if isinstance(x, torch.nn.modules.batchnorm._BatchNorm) and not (torch.isfinite(x.running_var).all() and torch.isfinite(x.running_mean).all())]; rest = [n for n, q in net.named_parameters() if not torch.isfinite(q).all()]
+    say("壊れていた BatchNorm", len(bn), [n for n, _ in bn][:6], "/ 壊れた重み", rest[:5])
+    if not bn: return
+    net.eval(); old = [x.momentum for _, x in bn]
+    for _, x in bn: x.reset_running_stats(); x.momentum = None; x.train()
+    with torch.no_grad(): [run(b) for b in batches]
+    for (_, x), o in zip(bn, old): x.momentum = o; x.eval()
+    say("直した", len(batches), "回分", "大きい値", f"{max(float(x.running_var.max()) for _, x in bn):.3g}")
+
 def main():
     if not os.environ.get("NOSETUP"): subprocess.run(f"{sys.executable} -m pip install -q 'transformers==4.53.3' einops mediapipe python_speech_features librosa deepspeed sentencepiece", shell=True, check=True)
     import torch, torch.nn.functional as F
@@ -96,6 +112,20 @@ def main():
         say(f"== {name}", {g: f"間違い {100 * sum(min(cer(a, b), 9 * len(a)) for a, b in q) / max(1, sum(len(a) for a, _ in q)):.1f}% / 決まり文句 正解{100 * sum(bool(STOCK.search(a)) for a, _ in q) / max(1, len(q)):.0f}% 読み{100 * sum(bool(STOCK.search(b)) for _, b in q) / max(1, len(q)):.0f}%" for g, q in r.items()}); return r
     again = [f for f in (f"{OUT}/big.pt", os.environ.get("RESUME", "")) if f and os.path.exists(f)]      # 途中で切れたら、一番よかった所から続ける
     if again: m.load_state_dict({a: q.float() for a, q in torch.load(again[0], weights_only=True).items()}); say("前回の続きから")
+    def through(b):
+        V, M, _ = batch(b, False)
+        with torch.autocast(dev, dtype=torch.bfloat16, enabled=dev == "cuda"): m.avhubert(pixel_values=V, padding_mask=M)
+    if again: mend(m, through, pack([x for c in tr for x in moving(c)])[:300])
+    if os.environ.get("ONLY_TEST"):
+        choose_dt(); r = test("直したあと"); m.eval()
+        with torch.no_grad():
+            for g, q in G.items():
+                a = [loss_of([z], False).item() for z in q]; b = []
+                for i, z in enumerate(q): v = q[(i + len(q) // 2) % len(q)]["video"]; b.append(loss_of([{**z, "video": torch.cat([v] * math.ceil(len(z["video"]) / len(v)))[:len(z["video"])]}], False).item())
+                say(f"{g}: 正しい映像 {sum(a) / len(a):.3f} / すり替え {sum(b) / len(b):.3f} / 正しい方が良かった {100 * sum(x < y for x, y in zip(a, b)) / len(a):.0f}%")
+        for g in G:
+            for t, o in r[g][:15]: print(f"{g} 正解: {t} | 直したあと: {o}", flush=True)
+        torch.save(slim(m.state_dict()), f"{OUT}/big.tmp"); os.replace(f"{OUT}/big.tmp", f"{OUT}/big.pt"); say("全部おわり"); return
     choose_dt(); old = test("前回まで" if again else "学習前"); v0 = losses(); say("損失", v0)
     ps = [q for n, q in m.named_parameters() if "feature_extractor_audio" not in n]; [q.requires_grad_(False) for n, q in m.named_parameters() if "feature_extractor_audio" in n]
     de = {id(q) for n, q in m.named_parameters() if not n.startswith("avhubert.")}; opt = torch.optim.AdamW([{"params": [q for q in ps if id(q) not in de], "lr": LR}, {"params": [q for q in ps if id(q) in de], "lr": LR * 2}], weight_decay=.01); base = [LR, LR * 2]
@@ -104,7 +134,7 @@ def main():
         nonlocal best, bad
         v = losses(); s = v[0] + .3 * v[1]; good = s < best[0]; bad = 0 if good else bad + 1
         if good:
-            best = (s, it); torch.save({a: q.detach().half().cpu() for a, q in m.state_dict().items()}, f"{OUT}/big.tmp"); os.replace(f"{OUT}/big.tmp", f"{OUT}/big.pt")
+            best = (s, it); torch.save(slim(m.state_dict()), f"{OUT}/big.tmp"); os.replace(f"{OUT}/big.tmp", f"{OUT}/big.pt")
         say(f"  {ep}周目 {it}回 学習 {tot / max(1, n):.3f} 確認 {v}", "← 最良" if good else "", f"{torch.cuda.max_memory_allocated() / 2**30:.1f}GB" if dev == "cuda" else ""); m.train()
     m.train()
     while done() < 1 and bad < 6:
