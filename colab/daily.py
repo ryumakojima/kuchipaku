@@ -65,8 +65,8 @@ def main():
     for f in glob.glob(f"{INPUT}/**/hear.bin", recursive=True):              # colab/hear.py が先に済ませた文字起こしと口の特徴
         with tarfile.open(f) as t: t.extractall(W, filter="data")
     left = [f for f in src if not os.path.exists(f"{TK}/{f[:-4]}.asr")]; say("文字起こしがまだの場面", len(left))
-    if SLOT != "choose": [os.remove(f) for f in glob.glob(f"{W}/feat[0-9]*_*.pt")]      # GPUがあるときは、水増しつきで作り直す
-    if not os.environ.get("NOSETUP") and SLOT != "choose":
+    if SLOT not in ("choose", "colab"): [os.remove(f) for f in glob.glob(f"{W}/feat[0-9]*_*.pt")]      # GPUがあるときは、水増しつきで作り直す
+    if not os.environ.get("NOSETUP") and SLOT not in ("choose", "colab"):
         if left: hear()
         pair(FEAT, "feat", sys.executable, dict(os.environ), TK, fr, each=2); say("口の特徴が終わりました")
     F = {}; [F.update(torch.load(f, weights_only=False)) for f in glob.glob(f"{W}/feat*.pt")]
