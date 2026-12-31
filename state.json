@@ -174,26 +174,7 @@
  "talk2": null,
  "talk3": null,
  "daily": null,
- "mouth": {
-  "name": "mouth",
-  "run": true,
-  "after": [
-   "hear0",
-   "hear1",
-   "hear2",
-   "hear3",
-   "choose"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-n",
-   "ryumakojima/kuchipaku-e",
-   "ryumakojima/kuchipaku-choose",
-   "ryumakojima/kuchipaku-talk0",
-   "ryumakojima/kuchipaku-talk1",
-   "ryumakojima/kuchipaku-talk2",
-   "ryumakojima/kuchipaku-talk3"
-  ]
- },
+ "mouth": null,
  "big": {
   "name": "big",
   "run": false,

@@ -14,24 +14,30 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-{"stream_name":"stdout","time":146.927083729,"data":"[2分] 口�
-{"stream_name":"stdout","time":393.597084254,"data":"[7分] 口�
-{"stream_name":"stdout","time":648.451605526,"data":"[11分] 口�
-{"stream_name":"stdout","time":887.440238548,"data":"[15分] 口�
-{"stream_name":"stdout","time":1140.365738857,"data":"[19分] 口�
-{"stream_name":"stdout","time":1385.714831506,"data":"[23分] 口�
-{"stream_name":"stdout","time":1628.968184308,"data":"[27分] 口�
-{"stream_name":"stdout","time":1892.117524729,"data":"[32分] 口�
-{"stream_name":"stdout","time":2136.669231623,"data":"[36分] 口�
-{"stream_name":"stdout","time":2393.355825664,"data":"[40分] 口�
-{"stream_name":"stdout","time":2636.18572766,"data":"[44分] 口�
-{"stream_name":"stdout","time":2889.565870242,"data":"[48分] 口�
-{"stream_name":"stdout","time":3129.256199887,"data":"[52分] 口�
-{"stream_name":"stdout","time":3385.794501748,"data":"[56分] 口�
-{"stream_name":"stdout","time":3634.767715271,"data":"[61分] 口�
-{"stream_name":"stdout","time":3879.661648365,"data":"[65分] 口�
-{"stream_name":"stdout","time":4134.57447393,"data":"[69分] 口�
-{"stream_name":"stdout","time":4394.503242772,"data":"[73分] 口�
-{"stream_name":"stdout","time":4660.906363995,"data":"[78分] 口�
-{"stream_name":"stdout","time":4927.661106536,"data":"[82分] 口�
-{"stream_name":"stdout","time":5176.165029112,"data":"[86分] 口�
+[2分] 口元 0 / 7192 使える 1
+[7分] 口元 300 / 7192 使える 299
+[11分] 口元 600 / 7192 使える 594
+[15分] 口元 900 / 7192 使える 885
+[19分] 口元 1200 / 7192 使える 1182
+[23分] 口元 1500 / 7192 使える 1477
+[27分] 口元 1800 / 7192 使える 1775
+[32分] 口元 2100 / 7192 使える 2074
+[36分] 口元 2400 / 7192 使える 2367
+[40分] 口元 2700 / 7192 使える 2664
+[44分] 口元 3000 / 7192 使える 2955
+[48分] 口元 3300 / 7192 使える 3251
+[52分] 口元 3600 / 7192 使える 3547
+[56分] 口元 3900 / 7192 使える 3843
+[61分] 口元 4200 / 7192 使える 4141
+[65分] 口元 4500 / 7192 使える 4435
+[69分] 口元 4800 / 7192 使える 4730
+[73分] 口元 5100 / 7192 使える 5022
+[78分] 口元 5400 / 7192 使える 5319
+[82分] 口元 5700 / 7192 使える 5618
+[86分] 口元 6000 / 7192 使える 5913
+[90分] 口元 6300 / 7192 使える 6208
+[94分] 口元 6600 / 7192 使える 6504
+[98分] 口元 6900 / 7192 使える 6798
+[103分] 全部おわり 7083 個 {'talk': '240分', 'press': '258分'}
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
