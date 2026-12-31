@@ -231,13 +231,7 @@
    "ryumakojima/kuchipaku-mouth"
   ]
  },
- "hear0": {
-  "name": "hear",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-talk0"
-  ]
- },
+ "hear0": null,
  "hear1": {
   "name": "hear",
   "run": true,
