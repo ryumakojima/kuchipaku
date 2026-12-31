@@ -223,28 +223,28 @@
  "choose": null,
  "more0": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "more1": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "more2": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
  },
  "more3": {
   "name": "talk",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-lab3"
   ]
