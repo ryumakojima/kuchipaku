@@ -7,7 +7,19 @@ os.environ.update(KAGGLE_API_TOKEN=userdata.get("KAGGLE_API_TOKEN"), PYTHONUNBUF
 for d in (U, M, O): os.makedirs(d, exist_ok=True)
 sh = lambda c: subprocess.run(c, shell=True).returncode; sh("pip install -q kaggle==2.2.6")
 if not os.path.exists(f"{M}/mouth.pt"): sh(f"kaggle kernels output {ME}/kuchipaku-mouth -p {M} --file-pattern '^mouth[.]pt$' > /tmp/m.txt 2>&1")
-assert os.path.exists(f"{M}/mouth.pt"), "Kaggleの mouth.pt がまだありません " + open("/tmp/m.txt").read()[-300:]
+if not os.path.exists(f"{M}/mouth.pt"):                      # Kaggleでまだできていなければ、ここで作る
+    I = "/content/in2"; C = f"{R}/colab"; rd = lambda n: open(f"{C}/{n}", encoding="utf-8").read(); print("口元の映像を、ここで作ります。CPU", os.cpu_count(), flush=True)
+    for k, fs in {"choose": ["talk.pt"], "n": ["long.pt"], "e": ["crops.bin"], **{f"talk{i}": ["takes.bin"] for i in range(4)}}.items():
+        os.makedirs(f"{I}/{k}", exist_ok=True)
+        for f in fs:
+            if not os.path.exists(f"{I}/{k}/{f}"): sh(f"kaggle kernels output {ME}/kuchipaku-{k} -p {I}/{k} --file-pattern '^{f.replace('.', '[.]')}$' > /tmp/m.txt 2>&1")
+            assert os.path.exists(f"{I}/{k}/{f}"), f"{k} の {f} を持ってこられません " + open("/tmp/m.txt").read()[-300:]
+        print("  受け取り", k, flush=True)
+    open("/tmp/mouth.py", "w", encoding="utf-8").write(rd("mouth.py").replace("__FILES__", repr({"kuchipaku.py": rd("kuchipaku.py"), "longlib.py": rd("long.py").replace("__FILES__", "{}", 1)}), 1))
+    q = subprocess.Popen([sys.executable, "-u", "/tmp/mouth.py"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "INPUT": I, "OUT": M, "KUCHI": "/tmp/kuchi_big", "MULTIVSR": "/tmp/kuchi_big/multivsr"})
+    for l in q.stdout:
+        if l.startswith("[") or "rror" in l: print(l[:300].rstrip(), flush=True)
+    assert q.wait() == 0, "口元の映像づくりが止まりました"
 print("口元の映像", round(os.path.getsize(f"{M}/mouth.pt") / 2**30, 1), "GB", flush=True)
 if not os.path.exists(f"{O}/big.pt"): sh(f"kaggle datasets download {ME}/kuchipaku-models -p {U} --unzip > /dev/null 2>&1")
 RES = f"{U}/big.pt" if os.path.exists(f"{U}/big.pt") else ""; print("前回の続き" if RES else "はじめから", flush=True); LOCK = threading.Lock(); seen = [0]
