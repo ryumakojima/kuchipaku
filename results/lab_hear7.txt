@@ -16,3 +16,14 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 口の特徴 3 0 1分
 口の特徴 2 0 2分
 口の特徴 0 0 3分
+口の特徴 0 50 68分
+口の特徴 2 50 74分
+口の特徴 1 50 86分
+口の特徴 3 50 87分
+口の特徴 0 100 149分
+口の特徴 2 100 152分
+口の特徴 1 100 157分
+口の特徴 3 100 168分
+[312分] 全部おわり 4
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

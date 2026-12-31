@@ -18,3 +18,6 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 口の特徴 2 50 76分
 口の特徴 1 50 76分
 口の特徴 3 50 76分
+[266分] 全部おわり 4
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

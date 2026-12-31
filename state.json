@@ -206,49 +206,13 @@
  "more1": null,
  "more2": null,
  "more3": null,
- "hear4": {
-  "name": "hear",
-  "run": true,
-  "after": [
-   "more0"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-more0"
-  ]
- },
- "hear5": {
-  "name": "hear",
-  "run": true,
-  "after": [
-   "more1"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-more1"
-  ]
- },
- "hear6": {
-  "name": "hear",
-  "run": true,
-  "after": [
-   "more2"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-more2"
-  ]
- },
- "hear7": {
-  "name": "hear",
-  "run": true,
-  "after": [
-   "more3"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-more3"
-  ]
- },
+ "hear4": null,
+ "hear5": null,
+ "hear6": null,
+ "hear7": null,
  "choose2": {
   "name": "daily",
-  "run": false,
+  "run": true,
   "after": [
    "more0",
    "more1",
