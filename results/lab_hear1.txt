@@ -28,3 +28,18 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 口の特徴 0 50 78分
 口の特徴 1 50 88分
 口の特徴 2 50 89分
+口の特徴 3 100 149分
+口の特徴 2 100 155分
+口の特徴 0 100 156分
+口の特徴 1 100 164分
+口の特徴 2 150 226分
+口の特徴 0 150 228分
+口の特徴 3 150 235分
+口の特徴 1 150 236分
+時間なので、ここまで 1 185
+時間なので、ここまで 0 191
+時間なので、ここまで 3 182
+時間なので、ここまで 2 193
+[490分] 全部おわり 4
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

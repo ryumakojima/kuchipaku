@@ -232,30 +232,12 @@
   ]
  },
  "hear0": null,
- "hear1": {
-  "name": "hear",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-talk1"
-  ]
- },
- "hear2": {
-  "name": "hear",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-talk2"
-  ]
- },
- "hear3": {
-  "name": "hear",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-talk3"
-  ]
- },
+ "hear1": null,
+ "hear2": null,
+ "hear3": null,
  "choose": {
   "name": "daily",
-  "run": false,
+  "run": true,
   "after": [
    "hear0",
    "hear1",
