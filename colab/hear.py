@@ -5,7 +5,7 @@ if not os.path.exists(R_): subprocess.run(["git", "clone", "-q", "--depth", "1",
 exec(compile(open(f"{R_}/colab/daily.py", encoding="utf-8").read().rsplit('if __name__ == "__main__"', 1)[0].replace("__FILES__", "{}", 1), "daily.py", "exec"), globals())
 def swap(s, a, b): assert s.count(a) == 1, a; return s.replace(a, b)
 ASR = swap(swap(ASR, 'device="cuda", compute_type="float16"', 'device="cpu", compute_type="int8", cpu_threads=2'), "LIM = 1.7", "LIM = 5.5").replace("i % 500", "i % 50")
-FEAT = re.sub(r"CP = 2 if .*? else 1", "CP = 1", swap(FEAT, "LIM = 3.2", "LIM = 4.8")).replace("i % 500", "i % 50").replace('f"/feat{r}.pt"', 'f"/feat" + os.environ["PART"] + f"_{r}.pt"').replace("import torch\n", "import torch; torch.set_num_threads(1)\n", 1)
+FEAT = re.sub(r"CP = 2 if .*? else 1", "CP = 1", swap(FEAT, "LIM = 3.2", "LIM = float(os.environ['FEAT_HOURS'])")).replace("i % 500", "i % 50").replace('f"/feat{r}.pt"', 'f"/feat" + os.environ["PART"] + f"_{r}.pt"').replace("import torch\n", "import torch; torch.set_num_threads(1)\n", 1)
 
 def spread(code, name, exe, n, *a):
     open(f"{W}/{name}.py", "w", encoding="utf-8").write(code); ps = [subprocess.Popen([exe, "-u", f"{W}/{name}.py", str(r), str(n), *a], env={**os.environ, "KUCHI": W, "PART": PART, "OMP_NUM_THREADS": str(max(1, os.cpu_count() // n))}) for r in range(n)]
@@ -24,6 +24,6 @@ def main():
         with tarfile.open(f"{OUT}/hear.bin", "w") as t:
             for f in glob.glob(f"{TK}/*.asr") + glob.glob(f"{W}/feat*.pt"): t.add(f, os.path.relpath(f, W))
     spread(ASR, "asr", f"{V}/bin/python", 2, TK); pack(); say("文字起こしが終わりました", len(glob.glob(f"{TK}/*.asr")))
-    spread(FEAT, "feat", sys.executable, os.cpu_count(), TK, fr); pack(); say("全部おわり", len(glob.glob(f"{W}/feat*.pt")))
+    os.environ["FEAT_HOURS"] = str(max(1, 10.7 - (time.time() - T0) / 3600)); spread(FEAT, "feat", sys.executable, os.cpu_count(), TK, fr); pack(); say("全部おわり", len(glob.glob(f"{W}/feat*.pt")))
 
 if __name__ == "__main__": main()

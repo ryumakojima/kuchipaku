@@ -199,20 +199,140 @@
   "run": false,
   "gpu": true,
   "after": [
-   "hear0",
-   "hear1",
-   "hear2",
-   "hear3",
-   "choose",
-   "mouth"
+   "mouth",
+   "more0",
+   "more1",
+   "more2",
+   "more3",
+   "hear4",
+   "hear5",
+   "hear6",
+   "hear7",
+   "choose2",
+   "mouth2"
   ],
   "from": [
-   "ryumakojima/kuchipaku-mouth"
+   "ryumakojima/kuchipaku-mouth",
+   "ryumakojima/kuchipaku-mouth2"
   ]
  },
  "hear0": null,
  "hear1": null,
  "hear2": null,
  "hear3": null,
- "choose": null
+ "choose": null,
+ "more0": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "more1": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "more2": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "more3": {
+  "name": "talk",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-lab3"
+  ]
+ },
+ "hear4": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "more0"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-more0"
+  ]
+ },
+ "hear5": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "more1"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-more1"
+  ]
+ },
+ "hear6": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "more2"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-more2"
+  ]
+ },
+ "hear7": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "more3"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-more3"
+  ]
+ },
+ "choose2": {
+  "name": "daily",
+  "run": false,
+  "after": [
+   "more0",
+   "more1",
+   "more2",
+   "more3",
+   "hear4",
+   "hear5",
+   "hear6",
+   "hear7"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-more0",
+   "ryumakojima/kuchipaku-more1",
+   "ryumakojima/kuchipaku-more2",
+   "ryumakojima/kuchipaku-more3",
+   "ryumakojima/kuchipaku-hear4",
+   "ryumakojima/kuchipaku-hear5",
+   "ryumakojima/kuchipaku-hear6",
+   "ryumakojima/kuchipaku-hear7"
+  ]
+ },
+ "mouth2": {
+  "name": "mouth",
+  "run": false,
+  "after": [
+   "more0",
+   "more1",
+   "more2",
+   "more3",
+   "hear4",
+   "hear5",
+   "hear6",
+   "hear7",
+   "choose2"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-choose2",
+   "ryumakojima/kuchipaku-more0",
+   "ryumakojima/kuchipaku-more1",
+   "ryumakojima/kuchipaku-more2",
+   "ryumakojima/kuchipaku-more3"
+  ]
+ }
 }

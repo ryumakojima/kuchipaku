@@ -1,7 +1,7 @@
 """大型モデル（AVista）の学習用に、口元だけの映像（88×88）を作る（CPUだけ）。結果は mouth.pt
 普段の話 = colab/daily.py の choose が選んだ所（talk.pt）、会見 = 前に切り出した顔（crops.bin）のうち、普段の話と同じくらいの量"""
 import glob, hashlib, json, math, multiprocessing as mp, os, random, re, subprocess, sys, tarfile, time
-FILES = __FILES__
+FILES = __FILES__; SLOT = "__SLOT__"      # mouth2 = 2回目に切り出した普段の話だけ（会見は1回目の mouth に入っている）
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); T0 = time.time(); TK, CR = f"{W}/takes", f"{W}/crops"
 LIMIT = float(os.environ.get("HOURS", 8)) * 3600; SIZE, IDX = 88, (5, 411, 199, 187)      # 目印の番号と大きさは、AVistaの公式コードと同じ
 sh = lambda c: subprocess.run(c, shell=True, check=True); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
@@ -40,8 +40,8 @@ def main():
     talk = torch.load(glob.glob(f"{INPUT}/**/talk.pt", recursive=True)[0], weights_only=False); far = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16) % 8 == 0; rnd = random.Random(0); A = []
     for c in talk:
         if os.path.exists(f"{TK}/{c['file']}"): A.append({"kind": "talk", "src": c["src"], "who": c["who"], "chars": c["chars"], "path": f"{TK}/{c['file']}", "a": c["from"], "b": c["from"] + len(c["feats"][0])})
-    src = json.load(open(f"{W}/src_v.json", encoding="utf-8")); N = {}; [N.update(json.load(open(f))) for f in glob.glob(f"{W}/crop[0-9]*.json")]; good = {}
-    for c in torch.load(glob.glob(f"{INPUT}/**/long.pt", recursive=True)[0], weights_only=False): good.setdefault(c["src"], []).append(c["text"])      # 口と文が合っていると確かめたものだけ
+    two = SLOT == "mouth2"; src = {} if two else json.load(open(f"{W}/src_v.json", encoding="utf-8")); N = {}; [N.update(json.load(open(f))) for f in glob.glob(f"{W}/crop[0-9]*.json")]; good = {}
+    for c in [] if two else torch.load(glob.glob(f"{INPUT}/**/long.pt", recursive=True)[0], weights_only=False): good.setdefault(c["src"], []).append(c["text"])      # 口と文が合っていると確かめたものだけ
     P = []
     for f, s in src.items():
         if s.startswith("http") or f not in N or not os.path.exists(f"{TK}/{f[:-4]}.asr") or not os.path.exists(f"{CR}/{f[:-4]}.mp4"): continue
