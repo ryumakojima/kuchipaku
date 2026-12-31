@@ -1,0 +1,18 @@
+[2分] 場面 495 個 / CPU 4
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[3分] 切り出し方 tight
+文字起こし 0 0 0分
+文字起こし 1 0 0分
+文字起こし 0 50 26分
+文字起こし 1 50 28分
+文字起こし 0 100 57分
+文字起こし 1 100 58分
+文字起こし 1 150 87分
+文字起こし 0 150 87分
+文字起こし 1 200 115分
+文字起こし 0 200 118分
+[149分] 文字起こしが終わりました 495
+口の特徴 3 0 1分
+口の特徴 2 0 2分
+口の特徴 0 0 2分
+口の特徴 1 0 4分
