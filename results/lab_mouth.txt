@@ -32,3 +32,6 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 {"stream_name":"stdout","time":3879.661648365,"data":"[65分] 口�
 {"stream_name":"stdout","time":4134.57447393,"data":"[69分] 口�
 {"stream_name":"stdout","time":4394.503242772,"data":"[73分] 口�
+{"stream_name":"stdout","time":4660.906363995,"data":"[78分] 口�
+{"stream_name":"stdout","time":4927.661106536,"data":"[82分] 口�
+{"stream_name":"stdout","time":5176.165029112,"data":"[86分] 口�
