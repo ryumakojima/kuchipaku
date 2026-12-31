@@ -54,7 +54,7 @@ def main():
                 v = (v * random.uniform(.8, 1.2) + random.uniform(-.1, .1)).clamp(0, 1); dx, dy = random.randint(-5, 5), random.randint(-5, 5); v = torch.roll(v, (dy, dx), (1, 2)); w = random.randint(0, min(10, len(v) // 6)); s = random.randint(0, len(v) - w); v[s:s + w] = v.mean()
             V[i, :len(v), 0] = (v - .421) / .165; M[i, :len(v)] = False; Z[i, :len(Y[i])] = torch.tensor(Y[i])
         return V.to(dev), M.to(dev), Z.to(dev)
-    amp = lambda: torch.autocast("cuda", dtype=torch.float16, enabled=dev == "cuda")
+    DT = [None]; amp = lambda: torch.autocast(dev, dtype=DT[0] or torch.bfloat16, enabled=DT[0] is not None)      # 計算の細かさ。下の choose_dt が決める
     def loss_of(xs, train):
         V, M, Z = batch(xs, train)
         with amp(): g = m(pixel_values=V, padding_mask=M, decoder_input_ids=Z[:, :-1], decoder_attention_mask=(Z[:, :-1] != pad).long(), use_cache=False).logits
@@ -71,6 +71,22 @@ def main():
         with torch.no_grad():
             for x in G.values(): r.append(round(sum(loss_of([z], False).item() for z in x) / max(1, len(x)), 3))
         return r
+    def choose_dt():
+        """実物のモデルで、細かさごとの損失を比べる。ふつうの精度(32)と同じ答えになる、軽いものを使う。32でも壊れるなら、場所を出してすぐ止める（前に、最初から nan のまま学習したことがある）"""
+        m.eval(); xs = [z for x in G.values() for z in x[:5]]
+        def one(dt):
+            DT[0] = dt
+            with torch.no_grad(): return [loss_of([z], False).item() for z in xs]
+        full = one(None); say("計算の確認 32:", [round(x, 2) for x in full])
+        if not all(map(math.isfinite, full)):
+            say("壊れた値を持つ重み", [n for n, q in list(m.named_parameters()) + list(m.named_buffers()) if q.is_floating_point() and not torch.isfinite(q).all()][:10]); seen = []; hs = [h.register_forward_hook(lambda mo, i, o, n=n: seen.append(n) if torch.is_tensor(o) and not torch.isfinite(o).all() else None) for n, h in m.named_modules()]
+            one(None); [h.remove() for h in hs]; say("最初に壊れた場所", seen[:8]); raise SystemExit("ふつうの精度でも計算が壊れています")
+        pick = None
+        for name, dt in (("bf16", torch.bfloat16), ("fp16", torch.float16)) if dev == "cuda" else ():
+            if dt == torch.bfloat16 and not torch.cuda.is_bf16_supported(including_emulation=False): continue
+            v = one(dt); ok = all(math.isfinite(a) and abs(a - b) < .1 + .05 * b for a, b in zip(v, full)); say(f"計算の確認 {name}:", [round(x, 2) for x in v], "使える" if ok else "使えない")
+            if ok and pick is None: pick = dt
+        DT[0] = pick; say("使う細かさ", pick or "32")
     def read(x):
         V, M, _ = batch([x], False)
         with torch.no_grad(), amp(): e = m.avhubert(pixel_values=V, padding_mask=M); o = m.generate(input_values=torch.zeros(1, V.shape[1], 104, device=dev), padding_mask=M, encoder_outputs=e, num_beams=5, max_new_tokens=50)
@@ -80,10 +96,10 @@ def main():
         say(f"== {name}", {g: f"間違い {100 * sum(min(cer(a, b), 9 * len(a)) for a, b in q) / max(1, sum(len(a) for a, _ in q)):.1f}% / 決まり文句 正解{100 * sum(bool(STOCK.search(a)) for a, _ in q) / max(1, len(q)):.0f}% 読み{100 * sum(bool(STOCK.search(b)) for _, b in q) / max(1, len(q)):.0f}%" for g, q in r.items()}); return r
     again = [f for f in (f"{OUT}/big.pt", os.environ.get("RESUME", "")) if f and os.path.exists(f)]      # 途中で切れたら、一番よかった所から続ける
     if again: m.load_state_dict({a: q.float() for a, q in torch.load(again[0], weights_only=True).items()}); say("前回の続きから")
-    old = test("前回まで" if again else "学習前"); v0 = losses(); say("損失", v0)
+    choose_dt(); old = test("前回まで" if again else "学習前"); v0 = losses(); say("損失", v0)
     ps = [q for n, q in m.named_parameters() if "feature_extractor_audio" not in n]; [q.requires_grad_(False) for n, q in m.named_parameters() if "feature_extractor_audio" in n]
     de = {id(q) for n, q in m.named_parameters() if not n.startswith("avhubert.")}; opt = torch.optim.AdamW([{"params": [q for q in ps if id(q) not in de], "lr": LR}, {"params": [q for q in ps if id(q) in de], "lr": LR * 2}], weight_decay=.01); base = [LR, LR * 2]
-    sc = torch.amp.GradScaler("cuda", enabled=dev == "cuda"); t0 = time.time(); it = n = tot = ep = bad = 0; best = (v0[0] + .3 * v0[1], 0) if again else (9e9, None); done = lambda: (time.time() - t0) / 3600 / HOURS; small = 0
+    sc = torch.amp.GradScaler("cuda", enabled=DT[0] == torch.float16); nan = 0; t0 = time.time(); it = n = tot = ep = bad = 0; best = (v0[0] + .3 * v0[1], 0) if again else (9e9, None); done = lambda: (time.time() - t0) / 3600 / HOURS; small = 0
     def check():
         nonlocal best, bad
         v = losses(); s = v[0] + .3 * v[1]; good = s < best[0]; bad = 0 if good else bad + 1
@@ -95,7 +111,9 @@ def main():
         ep += 1
         for b in pack([x for c in tr for x in moving(c)]):
             try:
-                l = loss_of(b, True); opt.zero_grad(set_to_none=True); sc.scale(l).backward()
+                l = loss_of(b, True); opt.zero_grad(set_to_none=True)
+                if not torch.isfinite(l): nan += 1; assert nan < 50, "損失が壊れた回数が多いので止めます"; continue
+                sc.scale(l).backward()
             except torch.cuda.OutOfMemoryError:
                 l = None; opt.zero_grad(set_to_none=True); torch.cuda.empty_cache(); FRAMES_ = globals()["FRAMES"]; globals()["FRAMES"] = max(200, int(FRAMES_ * .8)); small += 1; say("メモリが足りないので、一度に載せる量を減らします", globals()["FRAMES"]); assert small < 8, "メモリが足りません"; break
             sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(ps, 1.); f = min(1, (it + 1) / 500) * (.5 * (1 + math.cos(math.pi * min(1, done()))) + .02)
