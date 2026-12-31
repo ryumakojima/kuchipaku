@@ -24,3 +24,7 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 口の特徴 0 0 2分
 口の特徴 2 0 2分
 口の特徴 1 0 4分
+口の特徴 3 50 78分
+口の特徴 0 50 78分
+口の特徴 1 50 88分
+口の特徴 2 50 89分
