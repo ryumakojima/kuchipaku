@@ -44,7 +44,7 @@ if todo or left:
     a = '[r::n]):'; assert F.count(a) == 1 and F.count('sorted(glob.glob(d + "/*.mp4")') == 1; F = F.replace('sorted(glob.glob(d + "/*.mp4")', 'sorted([z for z in glob.glob(d + "/*.mp4") if os.path.basename(z) in TODO]')
     a = "    except Exception as e: print(f, str(e)[-200:])"; assert F.count(a) == 1; F = F.replace(a, a + "\n    if i % 150 == 149: torch.save(out, os.environ['KUCHI'] + f'/feat8_{r}.pt')")
     open(f"{W}/feat.py", "w", encoding="utf-8").write(F); T = threading.Thread(target=g["hear"]) if left else None; T and T.start()
-    P = [subprocess.Popen([sys.executable, "-u", f"{W}/feat.py", str(r), "2", f"{W}/takes", fr], env=dict(os.environ)) for r in range(2)] if todo else []; last = time.time()
+    N = 4 if os.cpu_count() >= 8 and torch.cuda.get_device_properties(0).total_memory > 20 * 2**30 else 2; P = [subprocess.Popen([sys.executable, "-u", f"{W}/feat.py", str(r), str(N), f"{W}/takes", fr], env=dict(os.environ)) for r in range(N)] if todo else []; last = time.time()
     while any(p.poll() is None for p in P) or (T and T.is_alive()):
         time.sleep(10)
         if time.time() - last > 1500: last = time.time(); pack("途中")
