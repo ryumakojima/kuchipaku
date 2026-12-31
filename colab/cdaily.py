@@ -1,5 +1,5 @@
 """ColabのGPUで、会見を減らした学習（colab/daily.py）をする。セルから %run で呼ぶ。途中で切れても、もう一度動かせば続きから
-途中経過と結果は、自分用のKaggleデータ kuchipaku-daily（非公開）に置く。顔の動画は置かない"""
+途中経過と結果は、自分用のKaggleデータ kuchipaku-models（非公開）に置く。顔の動画は置かない"""
 import glob, json, os, re, shutil, subprocess, sys, tarfile, threading, time
 from google.colab import userdata
 R = "/content/repo"; W = "/tmp/kuchi"; I = "/content/in"; O = "/content/out"; U = "/content/up"; ME = "ryumakojima"
@@ -16,11 +16,11 @@ def out(k, *files):
         if not os.path.exists(f"{d}/{f}"): sh(f"kaggle kernels output {ME}/kuchipaku-{k} -p {d} --file-pattern '^{re.escape(f)}$' > /dev/null 2>&1", True)
     return [f for f in files if os.path.exists(f"{d}/{f}")]
 print("前の結果:", out("q", "kuchipaku_state.bin"), out("n", "long.pt"), [out(f"talk{i}", "takes.bin", "takes.csv", "credits.csv") for i in range(4)], [out(f"hear{i}", "hear.bin") for i in range(4)], flush=True)
-sh(f"kaggle datasets download {ME}/kuchipaku-daily -p {U} --unzip > /dev/null 2>&1", True)      # 前回の途中経過（はじめてなら、ない）
+sh(f"kaggle datasets download {ME}/kuchipaku-models -p {U} --unzip > /dev/null 2>&1", True)      # 前回の途中経過（はじめてなら、ない）
 if os.path.exists(f"{U}/hear.bin"): os.makedirs(f"{I}/mine", exist_ok=True); shutil.copy(f"{U}/hear.bin", f"{I}/mine/hear.bin"); print("前回の続きから", flush=True)
 
 def save(note):
-    json.dump({"title": "kuchipaku-daily", "id": f"{ME}/kuchipaku-daily", "licenses": [{"name": "other"}]}, open(f"{U}/dataset-metadata.json", "w"))
+    json.dump({"title": "kuchipaku-models", "id": f"{ME}/kuchipaku-models", "licenses": [{"name": "other"}]}, open(f"{U}/dataset-metadata.json", "w"))
     if sh(f"kaggle datasets version -p {U} -m '{note}' > /tmp/up.txt 2>&1", True) or "rror" in open("/tmp/up.txt").read(): sh(f"kaggle datasets create -p {U} > /tmp/up.txt 2>&1", True)
     print("保存:", note, open("/tmp/up.txt").read()[-150:].strip(), flush=True)
 
