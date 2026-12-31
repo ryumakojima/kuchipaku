@@ -19,3 +19,16 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 {"stream_name":"stdout","time":648.451605526,"data":"[11分] 口�
 {"stream_name":"stdout","time":887.440238548,"data":"[15分] 口�
 {"stream_name":"stdout","time":1140.365738857,"data":"[19分] 口�
+{"stream_name":"stdout","time":1385.714831506,"data":"[23分] 口�
+{"stream_name":"stdout","time":1628.968184308,"data":"[27分] 口�
+{"stream_name":"stdout","time":1892.117524729,"data":"[32分] 口�
+{"stream_name":"stdout","time":2136.669231623,"data":"[36分] 口�
+{"stream_name":"stdout","time":2393.355825664,"data":"[40分] 口�
+{"stream_name":"stdout","time":2636.18572766,"data":"[44分] 口�
+{"stream_name":"stdout","time":2889.565870242,"data":"[48分] 口�
+{"stream_name":"stdout","time":3129.256199887,"data":"[52分] 口�
+{"stream_name":"stdout","time":3385.794501748,"data":"[56分] 口�
+{"stream_name":"stdout","time":3634.767715271,"data":"[61分] 口�
+{"stream_name":"stdout","time":3879.661648365,"data":"[65分] 口�
+{"stream_name":"stdout","time":4134.57447393,"data":"[69分] 口�
+{"stream_name":"stdout","time":4394.503242772,"data":"[73分] 口�
