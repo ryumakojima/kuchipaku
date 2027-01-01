@@ -3,7 +3,7 @@
 import glob, json, math, os, random, re, subprocess, sys, time
 FILES = __FILES__
 INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); T0 = time.time(); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
-REPO = os.environ.get("MODEL", "enactic/avista-large"); HOURS = float(os.environ.get("TRAIN_HOURS", 5)); LR = float(os.environ.get("LR", 3e-5)); FRAMES = int(os.environ.get("FRAMES", 700)); EVERY = int(os.environ.get("EVERY", 1000))
+REPO = os.environ.get("MODEL", "enactic/avista-large"); HOURS = float(os.environ.get("TRAIN_HOURS", 9)); LR = float(os.environ.get("LR", 3e-5)); FRAMES = int(os.environ.get("FRAMES", 700)); EVERY = int(os.environ.get("EVERY", 1000)); STOP = int(os.environ.get("PATIENCE", 8))
 STOCK = re.compile("と思い|と考えて|いただ|ございま|というふうに|していき|ております|お願い"); HOLD = re.compile("高木 豊|i☆Ris|崇城|Sojo|Harada|matvlive|マイナビ")
 
 def cer(a, b):
@@ -97,6 +97,12 @@ def main():
             V[i, :len(v), 0] = (v - .421) / .165; M[i, :len(v)] = False; Z[i, :len(Y[i])] = torch.tensor(Y[i])
         return V.to(dev), M.to(dev), Z.to(dev)
     DT = [None]; amp = lambda: torch.autocast(dev, dtype=DT[0] or torch.bfloat16, enabled=DT[0] is not None)      # 計算の細かさ。下の choose_dt が決める
+    eye = m.avhubert.feature_extractor_video; eye0 = eye.forward; EYE32 = [False]
+    def eye32(x, *a, **k):
+        """目の入り口（ResNet）は値が6万5千を超えるので、fp16 のときはここだけ普通の精度で計算する（KaggleのT4は bf16 が使えない）"""
+        if not EYE32[0]: return eye0(x, *a, **k)
+        with torch.autocast(dev, enabled=False): return eye0(x.float(), *a, **k)
+    eye.forward = eye32
     def loss_of(xs, train):
         V, M, Z = batch(xs, train)
         with amp(): e = m.avhubert(pixel_values=V, padding_mask=M); g = m(encoder_outputs=e, padding_mask=M, decoder_input_ids=Z[:, :-1], decoder_attention_mask=(Z[:, :-1] != pad).long(), use_cache=False).logits
@@ -127,11 +133,13 @@ def main():
             say("壊れた値を持つ重み", [n for n, q in list(m.named_parameters()) + list(m.named_buffers()) if q.is_floating_point() and not torch.isfinite(q).all()][:10]); seen = []; hs = [h.register_forward_hook(lambda mo, i, o, n=n: seen.append(n) if torch.is_tensor(o) and not torch.isfinite(o).all() else None) for n, h in m.named_modules()]
             one(None); [h.remove() for h in hs]; say("最初に壊れた場所", seen[:8]); raise SystemExit("ふつうの精度でも計算が壊れています")
         pick = None
-        for name, dt in (("bf16", torch.bfloat16), ("fp16", torch.float16)) if dev == "cuda" else ():
+        for name, dt, e32 in (("bf16", torch.bfloat16, False), ("fp16", torch.float16, False), ("fp16（目の入り口だけ32）", torch.float16, True)) if dev == "cuda" else ():
+            if pick is not None: break
+            EYE32[0] = e32
             if dt == torch.bfloat16 and not torch.cuda.is_bf16_supported(including_emulation=False): continue
             v = one(dt); ok = all(math.isfinite(a) and abs(a - b) < .1 + .05 * b for a, b in zip(v, full)); say(f"計算の確認 {name}:", [round(x, 2) for x in v], "使える" if ok else "使えない")
             if ok and pick is None: pick = dt
-        DT[0] = pick; say("使う細かさ", pick or "32")
+        EYE32[0] = EYE32[0] and pick is not None; DT[0] = pick; say("使う細かさ", pick or "32")
     def read(x):
         V, M, _ = batch([x], False)
         with torch.no_grad(), amp(): e = m.avhubert(pixel_values=V, padding_mask=M); o = m.generate(input_values=torch.zeros(1, V.shape[1], 104, device=dev), padding_mask=M, encoder_outputs=e, num_beams=5, max_new_tokens=50)
@@ -177,7 +185,7 @@ def main():
             best = (s, it); torch.save(slim(m.state_dict()), f"{OUT}/big.tmp"); os.replace(f"{OUT}/big.tmp", f"{OUT}/big.pt")
         say(f"  {ep}周目 {it}回 学習 {tot / max(1, n):.3f} かな {sum(ctc) / max(1, len(ctc)):.2f} 確認 {v} 間違い {q}", "← 最良" if good else "", f"{torch.cuda.max_memory_allocated() / 2**30:.1f}GB" if dev == "cuda" else ""); m.train(); ctc.clear()
     m.train()
-    while done() < 1 and bad < 6:
+    while done() < 1 and bad < STOP:
         ep += 1
         for b in pack([x for x in (tempo(x) for c in even(tr) for x in moving(c)) if 0 < 2 * len(reading(x["text"])) <= len(x["video"])]):
             try:
@@ -191,7 +199,7 @@ def main():
             sc.step(opt); sc.update(); it += 1; tot += l.item(); n += 1
             if it in (1, 100): say(f"  {it}回目 {(time.time() - t0) / it:.2f}秒/回 損失 {l.item():.2f}")
             if it % EVERY == 0: check(); tot = n = 0
-            if done() >= 1 or bad >= 6: break
+            if done() >= 1 or bad >= STOP: break
     check(); m.load_state_dict({a: q.float() for a, q in torch.load(f"{OUT}/big.pt" if os.path.exists(f"{OUT}/big.pt") else again[0], weights_only=True).items()}); say("一番よかったのは", best[1], "回目"); new = test("学習後")
     for g in G:
         for (t, o), (_, z) in list(zip(old[g], new[g]))[:15]: print(f"{g} 正解: {t} | 学習前: {o} | 学習後: {z}", flush=True)
