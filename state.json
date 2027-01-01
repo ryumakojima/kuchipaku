@@ -217,7 +217,7 @@
  "mouth3": null,
  "prep": {
   "name": "prep",
-  "run": false,
+  "run": true,
   "data": [
    "selfishgene/sfhq-t2i-synthetic-faces-from-text-2-image-models"
   ],
