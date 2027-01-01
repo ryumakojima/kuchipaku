@@ -120,7 +120,7 @@ def lab(s, key="lab"):
     t, C, name = s[key], ROOT / "colab", f"{USER}/kuchipaku-{key}"
     if any(s.get(k) for k in t.get("after", [])): return print(key, "は、ほかの仕事が終わるのを待っています")
     if not t.get("run"):
-        code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8"), "longlib.py": (C / "long.py").read_text(encoding="utf-8").replace("__FILES__", "{}", 1)}), 1).replace("__SLOT__", key, 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", [])
+        code = (C / f"{t['name']}.py").read_text(encoding="utf-8").replace("__FILES__", repr({"kuchipaku.py": (C / "kuchipaku.py").read_text(encoding="utf-8"), "longlib.py": (C / "long.py").read_text(encoding="utf-8").replace("__FILES__", "{}", 1)}), 1).replace("__SLOT__", key, 1); src = source(s); src["kernel_sources"] = src["kernel_sources"] + t.get("from", []); src["dataset_sources"] = src["dataset_sources"] + t.get("data", [])
         with tempfile.TemporaryDirectory() as d:
             Path(d, "run.py").write_text(code, encoding="utf-8")
             Path(d, "kernel-metadata.json").write_text(json.dumps({"id": name, "title": f"kuchipaku-{key}", "code_file": "run.py", "language": "python", "kernel_type": "script",
@@ -326,7 +326,7 @@ def main():
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
     for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3", "hear0", "hear1", "hear2", "hear3", "choose", "daily", "mouth",
-                "more0", "more1", "more2", "more3", "hear4", "hear5", "hear6", "hear7", "choose2", "mouth2", "mouth3", "big"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
+                "more0", "more1", "more2", "more3", "hear4", "hear5", "hear6", "hear7", "choose2", "mouth2", "mouth3", "prep", "big"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
