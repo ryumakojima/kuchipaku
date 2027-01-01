@@ -215,24 +215,5 @@
  "choose2": null,
  "mouth2": null,
  "mouth3": null,
- "prep": {
-  "name": "prep",
-  "run": true,
-  "data": [
-   "selfishgene/sfhq-t2i-synthetic-faces-from-text-2-image-models"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-choose",
-   "ryumakojima/kuchipaku-choose2",
-   "ryumakojima/kuchipaku-talk0",
-   "ryumakojima/kuchipaku-talk1",
-   "ryumakojima/kuchipaku-talk2",
-   "ryumakojima/kuchipaku-talk3",
-   "ryumakojima/kuchipaku-more0",
-   "ryumakojima/kuchipaku-more1",
-   "ryumakojima/kuchipaku-more2",
-   "ryumakojima/kuchipaku-more3",
-   "ryumakojima/kuchipaku-mouth"
-  ]
- }
+ "prep": null
 }
