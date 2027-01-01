@@ -214,17 +214,5 @@
  "hear7": null,
  "choose2": null,
  "mouth2": null,
- "mouth3": {
-  "name": "mouth",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-n",
-   "ryumakojima/kuchipaku-e",
-   "ryumakojima/kuchipaku-choose",
-   "ryumakojima/kuchipaku-talk0",
-   "ryumakojima/kuchipaku-talk1",
-   "ryumakojima/kuchipaku-talk2",
-   "ryumakojima/kuchipaku-talk3"
-  ]
- }
+ "mouth3": null
 }
