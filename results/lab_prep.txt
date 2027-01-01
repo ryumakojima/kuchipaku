@@ -1,1 +1,30 @@
-
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+[0分] 顔の表 ['/kaggle/input/datasets/selfishgene/sfhq-t2i-synthetic-faces-from-text-2-image-models/SFHQ_T2I_dataset.csv']
+[1分] 顔の画像 122726 → 条件に合う大人 54434
+  例: Close-up of a 84-year-old Southeast Asian person with bob grayscale hair and amber eyes, with eyes looking off-camera. porcelain skin tone, thoughtful expressio
+  例: Photograph of a 56 year old Hui person with a melancholy look, wearing a visor, with eyes crinkled in laughter and Dreamy deep green eyes. Defined by the sharp
+  例: An extreme wide shot of a 53 year old Central Asian middle-aged guy,  with a heartbroken expression, full-figured, during a thunderstorm, at the stroke of midni
+  例: Studio portrait of a 30 year old Middle Eastern middle-aged husband,  with a panic expression, with a conch piercing, with silver-gray faux hawk hair, With the
+  例: Portrait of a 71 year old Danish husband,  with a grieving expression, bokeh, wide lens, at high noon, with dirty blond hair with chunky highlights, with head t
+  例: A wide-angle shot of a 30 year old Middle Eastern sister with confused expression and pony tail sandy hair, open pale blue eyes, photo taken next to a glass wii
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[1分]   顔 0 使える 0
+[2分]   顔 1000 使える 531
+[2分]   顔 2000 使える 1053
+[3分]   顔 3000 使える 1576
+[3分]   顔 4000 使える 2123
+[4分]   顔 5000 使える 2684
+[4分] 顔 3000 191MB
+[4分] 音声の材料 4728 385分
