@@ -17,3 +17,11 @@
 [16分 6/19本 計6分] 1_cbiqjcez.mp4 14分見て 2個 0.4分 (231秒)
   落とした 1_c4lfpzos.mp4 854 39MB 北大OCW 株本裕史
   落とした 1_u0fggykt.mp4 854 49MB 北大OCW 株本裕史
+[18分 7/19本 計6分] 1_yiublhip.mp4 30分見て 0個 0.0分 (481秒)
+  落とした 1_8ojx9koh.mp4 1280 124MB 北大OCW 石垣将宏
+[19分 8/19本 計11分] 1_bmreevnw.mp4 30分見て 30個 5.4分 (631秒)
+  落とした 1_4l8z2s0d.mp4 1280 115MB 北大OCW 石垣将宏
+[20分 9/19本 計11分] 1_sevkan4h.mp4 19分見て 0個 0.0分 (255秒)
+{"stream_name":"stdout","time":1232.106074263,"data":"  落とした 1_ub7tunbh.mp4 960 4MB 北大OCW 三輪修一郎�
+[21分 10/19本 計12分] 1_c4lfpzos.mp4 14分見て 2個 0.4分 (239秒)
+{"stream_name":"stdout","time":1248.835887567,"data":"  落とした 1_hx7andbx.mp4 1280 49MB 北大OCW 三輪修一郎�
