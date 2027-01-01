@@ -116,3 +116,4 @@
 [0分] 全部おわり
   cells[i][c] = re.sub('\\\\\|', '|', cell)
   text = re.sub(r'_', '\_', text) # Escape underscores in display text
+【判断 1/1】Internet Archive は使わない。CC や Public Domain の印が付いていても、テレビ・アニメ・CM などの無断アップロードがほとんどで、印を信用できない

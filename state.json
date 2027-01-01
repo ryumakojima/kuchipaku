@@ -216,5 +216,10 @@
  "mouth2": null,
  "mouth3": null,
  "prep": null,
- "ia": null
+ "ia": null,
+ "hoku": {
+  "name": "hoku",
+  "run": false,
+  "from": []
+ }
 }
