@@ -3,3 +3,19 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [7分] 切り出し方 tight
 文字起こし 1 0 1分
 文字起こし 0 0 1分
+文字起こし 0 50 25分
+文字起こし 1 50 26分
+文字起こし 1 100 51分
+文字起こし 0 100 51分
+[73分] 文字起こしが終わりました 258
+口の特徴 3 0 1分
+口の特徴 0 0 4分
+口の特徴 1 0 4分
+口の特徴 2 0 4分
+口の特徴 3 50 134分
+口の特徴 1 50 141分
+口の特徴 0 50 142分
+口の特徴 2 50 145分
+[252分] 全部おわり 4
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
