@@ -1,0 +1,5 @@
+[3分] 場面 341 個 / CPU 4
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[4分] 切り出し方 tight
+文字起こし 0 0 1分
+文字起こし 1 0 1分
