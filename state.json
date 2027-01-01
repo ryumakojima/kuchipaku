@@ -237,7 +237,7 @@
  },
  "mouth3": {
   "name": "mouth",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-n",
    "ryumakojima/kuchipaku-e",
