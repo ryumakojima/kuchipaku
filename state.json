@@ -196,28 +196,28 @@
  "hoku": null,
  "hoku0": {
   "name": "hokucut",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-hoku"
   ]
  },
  "hoku1": {
   "name": "hokucut",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-hoku"
   ]
  },
  "hoku2": {
   "name": "hokucut",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-hoku"
   ]
  },
  "hoku3": {
   "name": "hokucut",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-hoku"
   ]
