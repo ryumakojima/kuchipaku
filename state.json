@@ -194,37 +194,13 @@
  "prep": null,
  "ia": null,
  "hoku": null,
- "hoku0": {
-  "name": "hokucut",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-hoku"
-  ]
- },
- "hoku1": {
-  "name": "hokucut",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-hoku"
-  ]
- },
- "hoku2": {
-  "name": "hokucut",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-hoku"
-  ]
- },
- "hoku3": {
-  "name": "hokucut",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-hoku"
-  ]
- },
+ "hoku0": null,
+ "hoku1": null,
+ "hoku2": null,
+ "hoku3": null,
  "hear20": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "after": [
    "hoku0"
   ],
@@ -234,7 +210,7 @@
  },
  "hear21": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "after": [
    "hoku1"
   ],
@@ -244,7 +220,7 @@
  },
  "hear22": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "after": [
    "hoku2"
   ],
@@ -254,7 +230,7 @@
  },
  "hear23": {
   "name": "hear",
-  "run": false,
+  "run": true,
   "after": [
    "hoku3"
   ],
