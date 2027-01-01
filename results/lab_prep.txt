@@ -28,3 +28,8 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 [4分]   顔 5000 使える 2684
 [4分] 顔 3000 191MB
 [4分] 音声の材料 4728 385分
+[9分] 音声 4724 385分 746MB 長さのずれ 2.0
+[9分] 本物 100
+{"stream_name":"stdout","time":561.038822297,"data":"[9分] �
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
