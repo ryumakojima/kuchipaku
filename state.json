@@ -190,11 +190,13 @@
    "hear6",
    "hear7",
    "choose2",
-   "mouth2"
+   "mouth2",
+   "mouth3"
   ],
   "from": [
    "ryumakojima/kuchipaku-mouth",
-   "ryumakojima/kuchipaku-mouth2"
+   "ryumakojima/kuchipaku-mouth2",
+   "ryumakojima/kuchipaku-mouth3"
   ]
  },
  "hear0": null,
@@ -231,6 +233,19 @@
    "ryumakojima/kuchipaku-more1",
    "ryumakojima/kuchipaku-more2",
    "ryumakojima/kuchipaku-more3"
+  ]
+ },
+ "mouth3": {
+  "name": "mouth",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-n",
+   "ryumakojima/kuchipaku-e",
+   "ryumakojima/kuchipaku-choose",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-talk1",
+   "ryumakojima/kuchipaku-talk2",
+   "ryumakojima/kuchipaku-talk3"
   ]
  }
 }

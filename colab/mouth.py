@@ -1,7 +1,7 @@
 """大型モデル（AVista）の学習用に、口元だけの映像（88×88）を作る（CPUだけ）。結果は mouth.pt
 普段の話 = colab/daily.py の choose が選んだ所（talk.pt）、会見 = 前に切り出した顔（crops.bin）のうち、普段の話と同じくらいの量"""
 import glob, hashlib, json, math, multiprocessing as mp, os, random, re, subprocess, sys, tarfile, time
-FILES = __FILES__; SLOT = "__SLOT__"      # mouth2 = 2回目に切り出した普段の話だけ（会見は1回目の mouth に入っている）
+FILES = __FILES__; SLOT = "__SLOT__"      # mouth2 = 2回目に切り出した普段の話だけ（会見は1回目の mouth に入っている） / mouth3 = 1回目に入れなかった会見の残りだけ
 W = os.environ.setdefault("KUCHI", "/tmp/kuchi"); INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); os.environ.setdefault("MULTIVSR", f"{W}/multivsr"); T0 = time.time(); TK, CR = f"{W}/takes", f"{W}/crops"
 LIMIT = float(os.environ.get("HOURS", 8)) * 3600; SIZE, IDX = 88, (5, 411, 199, 187)      # 目印の番号と大きさは、AVistaの公式コードと同じ
 sh = lambda c: subprocess.run(c, shell=True, check=True); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
@@ -55,6 +55,11 @@ def main():
         d = c["b"] - c["a"]; g = far(c["src"]); lim = 25 * 40 if g else 25 * 240
         if use.get(c["src"], 0) > lim or (not g and n > size): continue
         use[c["src"]] = use.get(c["src"], 0) + d; n += 0 if g else d; keep.append(c)
+    if SLOT == "mouth3":                                     # 同じ順番で選び直し、選ばれなかったものだけ。1本15分まで
+        had = {id(c) for c in keep}; use, keep, A = {}, [], []
+        for c in P:
+            if id(c) in had or far(c["src"]) or use.get(c["src"], 0) > 25 * 900: continue
+            use[c["src"]] = use.get(c["src"], 0) + c["b"] - c["a"]; keep.append(c)
     J = A + keep; rnd.shuffle(J); say(f"普段の話 {len(A)}個 {size / 1500:.0f}分 / 会見 {len(keep)}個 {sum(c['b'] - c['a'] for c in keep) / 1500:.0f}分"); out = []
     with mp.get_context("fork").Pool(int(os.environ.get("CPUS", os.cpu_count()))) as pool:
         for i, (n, v) in enumerate(pool.imap_unordered(work, [(n, c["path"], c["a"], c["b"]) for n, c in enumerate(J)], chunksize=4)):
