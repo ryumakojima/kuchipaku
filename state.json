@@ -175,30 +175,6 @@
  "talk3": null,
  "daily": null,
  "mouth": null,
- "big": {
-  "name": "big",
-  "run": false,
-  "gpu": true,
-  "after": [
-   "mouth",
-   "more0",
-   "more1",
-   "more2",
-   "more3",
-   "hear4",
-   "hear5",
-   "hear6",
-   "hear7",
-   "choose2",
-   "mouth2",
-   "mouth3"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-mouth",
-   "ryumakojima/kuchipaku-mouth2",
-   "ryumakojima/kuchipaku-mouth3"
-  ]
- },
  "hear0": null,
  "hear1": null,
  "hear2": null,
@@ -217,5 +193,154 @@
  "mouth3": null,
  "prep": null,
  "ia": null,
- "hoku": null
+ "hoku": null,
+ "hoku0": {
+  "name": "hokucut",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-hoku"
+  ]
+ },
+ "hoku1": {
+  "name": "hokucut",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-hoku"
+  ]
+ },
+ "hoku2": {
+  "name": "hokucut",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-hoku"
+  ]
+ },
+ "hoku3": {
+  "name": "hokucut",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-hoku"
+  ]
+ },
+ "hear20": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "hoku0"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku0"
+  ]
+ },
+ "hear21": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "hoku1"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku1"
+  ]
+ },
+ "hear22": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "hoku2"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku2"
+  ]
+ },
+ "hear23": {
+  "name": "hear",
+  "run": false,
+  "after": [
+   "hoku3"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku3"
+  ]
+ },
+ "choose3": {
+  "name": "daily",
+  "run": false,
+  "after": [
+   "hoku0",
+   "hoku1",
+   "hoku2",
+   "hoku3",
+   "hear20",
+   "hear21",
+   "hear22",
+   "hear23"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku0",
+   "ryumakojima/kuchipaku-hoku1",
+   "ryumakojima/kuchipaku-hoku2",
+   "ryumakojima/kuchipaku-hoku3",
+   "ryumakojima/kuchipaku-hear20",
+   "ryumakojima/kuchipaku-hear21",
+   "ryumakojima/kuchipaku-hear22",
+   "ryumakojima/kuchipaku-hear23"
+  ]
+ },
+ "mouth4": {
+  "name": "mouth",
+  "run": false,
+  "after": [
+   "hoku0",
+   "hoku1",
+   "hoku2",
+   "hoku3",
+   "hear20",
+   "hear21",
+   "hear22",
+   "hear23",
+   "choose3"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-hoku0",
+   "ryumakojima/kuchipaku-hoku1",
+   "ryumakojima/kuchipaku-hoku2",
+   "ryumakojima/kuchipaku-hoku3",
+   "ryumakojima/kuchipaku-choose3"
+  ]
+ },
+ "big": {
+  "name": "big",
+  "run": false,
+  "gpu": true,
+  "after": [
+   "mouth",
+   "more0",
+   "more1",
+   "more2",
+   "more3",
+   "hear4",
+   "hear5",
+   "hear6",
+   "hear7",
+   "choose2",
+   "mouth2",
+   "mouth3",
+   "hoku0",
+   "hoku1",
+   "hoku2",
+   "hoku3",
+   "hear20",
+   "hear21",
+   "hear22",
+   "hear23",
+   "choose3",
+   "mouth4"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-mouth",
+   "ryumakojima/kuchipaku-mouth2",
+   "ryumakojima/kuchipaku-mouth3",
+   "ryumakojima/kuchipaku-mouth4"
+  ]
+ }
 }

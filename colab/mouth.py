@@ -40,7 +40,7 @@ def main():
     talk = torch.load(glob.glob(f"{INPUT}/**/talk.pt", recursive=True)[0], weights_only=False); far = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16) % 8 == 0; rnd = random.Random(0); A = []
     for c in talk:
         if os.path.exists(f"{TK}/{c['file']}"): A.append({"kind": "talk", "src": c["src"], "who": c["who"], "chars": c["chars"], "path": f"{TK}/{c['file']}", "a": c["from"], "b": c["from"] + len(c["feats"][0])})
-    two = SLOT == "mouth2"; src = {} if two else json.load(open(f"{W}/src_v.json", encoding="utf-8")); N = {}; [N.update(json.load(open(f))) for f in glob.glob(f"{W}/crop[0-9]*.json")]; good = {}
+    two = SLOT in ("mouth2", "mouth4"); src = {} if two else json.load(open(f"{W}/src_v.json", encoding="utf-8")); N = {}; [N.update(json.load(open(f))) for f in glob.glob(f"{W}/crop[0-9]*.json")]; good = {}
     for c in [] if two else torch.load(glob.glob(f"{INPUT}/**/long.pt", recursive=True)[0], weights_only=False): good.setdefault(c["src"], []).append(c["text"])      # 口と文が合っていると確かめたものだけ
     P = []
     for f, s in src.items():
