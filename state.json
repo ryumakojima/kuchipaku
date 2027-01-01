@@ -216,9 +216,5 @@
  "mouth2": null,
  "mouth3": null,
  "prep": null,
- "ia": {
-  "name": "find3",
-  "run": true,
-  "from": []
- }
+ "ia": null
 }
