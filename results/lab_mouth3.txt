@@ -1,0 +1,34 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+[2分] 普段の話 0個 245分 / 会見 10558個 624分
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+{"stream_name":"stdout","time":145.646743929,"data":"[2分] 口�
+{"stream_name":"stdout","time":331.881903119,"data":"[6分] 口�
+{"stream_name":"stdout","time":516.089201821,"data":"[9分] 口�
+{"stream_name":"stdout","time":702.100749259,"data":"[12分] 口�
+{"stream_name":"stdout","time":891.749946467,"data":"[15分] 口�
+{"stream_name":"stdout","time":1071.409977142,"data":"[18分] 口�
+{"stream_name":"stdout","time":1262.48429013,"data":"[21分] 口�
+{"stream_name":"stdout","time":1460.851357575,"data":"[24分] 口�
+{"stream_name":"stdout","time":1658.757811715,"data":"[28分] 口�
+{"stream_name":"stdout","time":1838.272325799,"data":"[31分] 口�
+{"stream_name":"stdout","time":2016.217090191,"data":"[34分] 口�
+{"stream_name":"stdout","time":2197.240401673,"data":"[37分] 口�
+{"stream_name":"stdout","time":2382.850221595,"data":"[40分] 口�
+{"stream_name":"stdout","time":2564.738778783,"data":"[43分] 口�
+{"stream_name":"stdout","time":2750.979117973,"data":"[46分] 口�
+{"stream_name":"stdout","time":2940.281204908,"data":"[49分] 口�
+{"stream_name":"stdout","time":3127.038714749,"data":"[52分] 口�
+{"stream_name":"stdout","time":3305.957697125,"data":"[55分] 口�

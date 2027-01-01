@@ -213,28 +213,7 @@
  "hear6": null,
  "hear7": null,
  "choose2": null,
- "mouth2": {
-  "name": "mouth",
-  "run": true,
-  "after": [
-   "more0",
-   "more1",
-   "more2",
-   "more3",
-   "hear4",
-   "hear5",
-   "hear6",
-   "hear7",
-   "choose2"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-choose2",
-   "ryumakojima/kuchipaku-more0",
-   "ryumakojima/kuchipaku-more1",
-   "ryumakojima/kuchipaku-more2",
-   "ryumakojima/kuchipaku-more3"
-  ]
- },
+ "mouth2": null,
  "mouth3": {
   "name": "mouth",
   "run": true,
