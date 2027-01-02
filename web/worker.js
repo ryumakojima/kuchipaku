@@ -1,5 +1,5 @@
 // 口の映像（96×96、25fps）→ 日本語。すべてこの端末の中で計算する
-const BIG = new URLSearchParams(self.location.search).get("m") === "big", AT = BIG ? "b/" : "m/", KEEP = BIG ? "sushipack-big-" : "kuchipaku-";      // 大型モデルは b/、標準は m/
+const PICK = new URLSearchParams(self.location.search).get("m") || "std", BIG = PICK !== "std", AT = { std: "m/", mid: "c/", big: "b/" }[PICK], KEEP = { std: "kuchipaku-", mid: "sushipack-mid-", big: "sushipack-big-" }[PICK];      // m/ = トロ、c/ = 中トロ（大トロを4ビットにしたもの）、b/ = 大トロ
 let LAYERS = 12, HEADS = 12, DIM = 64, FEAT = 512, LONG = 85;
 const SIZE = BIG ? 88 * 88 : 96 * 96 * 3, BATCH = 8;
 let count = 0, ort, S = {}, meta, tokens, ban, gpu = false, keepUsual = null;

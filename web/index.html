@@ -79,7 +79,7 @@ dialog textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-1px}
     <div class="keys"><button id="del">消す</button><button data-k="、">、</button><button data-k="。">。</button><button data-k="？">？</button><button id="copy">コピー</button></div>
   </div>
 </main>
-<footer><div><select id="model" aria-label="読み取りに使うモデル"><option value="std">トロ 1.0・約20時間分を学習</option><option value="big">大トロ 1.0・約24時間分を学習</option></select><a href="https://ryumakojima.com">© Ryuma Kojima</a></div></footer>
+<footer><div><select id="model" aria-label="読み取りに使うモデル"><option value="std">トロ 1.0・約20時間分を学習</option><option value="mid">中トロ 1.0・約24時間分を学習</option><option value="big">大トロ 1.0・約24時間分を学習</option></select><a href="https://ryumakojima.com">© Ryuma Kojima</a></div></footer>
 <dialog id="words" aria-labelledby="wt">
   <h2 id="wt">よく使う文</h2>
   <p>ここにある文は、認識されやすくなります。1行に1つ。コピーした文は自動で入り、そのときの口の動きも覚えて、使うほど認識されやすくなります。覚えたものは、この端末の中だけに残ります。</p>
@@ -100,17 +100,17 @@ if (navigator.serviceWorker && !crossOriginIsolated) {              // 初回だ
 
 // ---- どちらのモデルで読むか ----
 const keepIt = { get(k) { try { return localStorage[k]; } catch {} }, set(k, v) { try { v ? localStorage[k] = v : delete localStorage[k]; } catch {} } };
-const fell = keepIt.get("busy") === "big"; keepIt.set("busy", "");      // 大型モデルの計算中にページが落ちた（メモリ不足）なら、標準に戻す
+const NAME = { std: "トロ", mid: "中トロ", big: "大トロ" }, fell = NAME[keepIt.get("busy")]; keepIt.set("busy", "");      // 大型モデルの計算中にページが落ちた（メモリ不足）なら、標準に戻す
 if (fell) { keepIt.set("model", ""); const u = new URL(location); u.searchParams.delete("m"); history.replaceState(null, "", u); }
-const BIG = !fell && (Q.get("m") || keepIt.get("model")) === "big";
-const mark = on => { if (BIG) keepIt.set("busy", on ? "big" : ""); };
+const want = Q.get("m") || keepIt.get("model"), PICK = !fell && NAME[want] ? want : "std", BIG = PICK !== "std";
+const mark = on => { if (BIG) keepIt.set("busy", on ? PICK : ""); };
 addEventListener("pagehide", () => mark(false));
 $("open").hidden = BIG;                                           // 大型モデルは、よく使う文をまだ使わない
-$("model").value = BIG ? "big" : "std";
+$("model").value = PICK;
 $("model").onchange = e => { try { localStorage.model = e.target.value; } catch {} const u = new URL(location); u.searchParams.delete("m"); location.replace(u); };
 
 // ---- AI ----
-const ai = new Worker(BIG ? "worker.js?m=big" : "worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0, frame = null;       // 切り抜く範囲。学習時の構図に合わせる
+const ai = new Worker(BIG ? `worker.js?m=${PICK}` : "worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0, frame = null;       // 切り抜く範囲。学習時の構図に合わせる
 ai.onmessage = ({ data: m }) => ({
   load() { got = m.got / m.total; idle(); },
   ready() { mark(false); ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } frame = m.frame; idle(); },
@@ -123,9 +123,9 @@ ai.onmessage = ({ data: m }) => ({
   error() { mark(false); console.error(m.message); rec = null; bar(0); state("err", ready ? "AIが止まりました" : "AIを読み込めませんでした", "ページを開き直してください"); },
 })[m.type]();
 
-fetch(BIG ? "b/meta.json" : "m/meta.json", { cache: "no-cache" }).then(r => r.ok && r.json(), () => null).then(m => {
+fetch({ std: "m/", mid: "c/", big: "b/" }[PICK] + "meta.json", { cache: "no-cache" }).then(r => r.ok && r.json(), () => null).then(m => {
   const mb = m && Math.round(Object.values(m.files).reduce((a, f) => a + f.bytes, 0) / 1e7) * 10;
-  if (st === "off") state("off", "口を映す", fell ? "大トロは、この端末ではメモリが足りず止まったので、トロに戻しました" : m ? `初回のみ、モデルデータ（約${mb}MB）を読み込みます。${BIG ? "スマホだと落ちることがあります" : ""}` : "AIは学習中。いまはカメラの映り方だけ試せます");
+  if (st === "off") state("off", "口を映す", fell ? `${fell}は、この端末ではメモリが足りず止まったので、トロに戻しました` : m ? `初回のみ、モデルデータ（約${mb}MB）を読み込みます。${BIG ? "スマホだと落ちることがあります" : ""}` : "AIは学習中。いまはカメラの映り方だけ試せます");
 });
 
 // ---- 画面 ----
