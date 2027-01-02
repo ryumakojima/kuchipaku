@@ -33,7 +33,7 @@ A new version of the following files was downloaded from https://huggingface.co/
 [3分] 壊れていた BatchNorm 0 [] / 壊れた重み []
 [4分] 計算の確認 32: [1.14, 4.49, 2.46, 2.22, 2.84, 2.7, 0.96, 1.74, 0.64, 3.95]
 [4分] 計算の確認 fp16: [nan, nan, nan, nan, nan, nan, nan, nan, nan, nan] 使えない
-{"stream_name":"stdout","time":219.525431793,"data":"[4分] 計算の確認 fp16（目の�
+[4分] 計算の確認 fp16（目の入り口だけ32）: [nan, nan, nan, nan, nan, nan, nan, nan, nan, nan] 使えない
 [4分] 使う細かさ 32
 [4分] == 前回まで {'普段の話': '間違い 88.4% / 決まり文句 正解3% 読み10%', '会見など': '間違い 60.8% / 決まり文句 正解13% 読み8%'}
 [5分] 損失 [3.177, 2.009]
@@ -47,3 +47,8 @@ A new version of the following files was downloaded from https://huggingface.co/
 [80分]   3周目 5000回 学習 2.476 かな 2.48 確認 [3.223, 2.034] 間違い [88.0, 61.6]  9.2GB
 [96分]   4周目 6000回 学習 2.445 かな 2.45 確認 [3.204, 2.02] 間違い [87.3, 60.8]  9.2GB
 [110分]   4周目 7000回 学習 2.413 かな 2.43 確認 [3.219, 2.02] 間違い [88.5, 59.9]  9.2GB
+[126分]   5周目 8000回 学習 2.379 かな 2.40 確認 [3.185, 2.03] 間違い [90.0, 63.5]  9.2GB
+[126分]   5周目 8000回 学習 0.000 かな 0.00 確認 [3.185, 2.03] 間違い [90.0, 63.5]  9.2GB
+Killed
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

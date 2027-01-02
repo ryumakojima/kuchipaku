@@ -206,31 +206,7 @@
  "mouth4": null,
  "big": null,
  "move": null,
- "big2": {
-  "name": "big",
-  "run": true,
-  "gpu": true,
-  "data": [
-   "ryumakojima/kuchipaku-zunda"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-mouth",
-   "ryumakojima/kuchipaku-mouth2",
-   "ryumakojima/kuchipaku-mouth3",
-   "ryumakojima/kuchipaku-mouth4",
-   "ryumakojima/kuchipaku-big"
-  ]
- },
+ "big2": null,
  "bigweb": null,
- "bigweb4": {
-  "name": "bigweb",
-  "run": true,
-  "from": [
-   "ryumakojima/kuchipaku-big",
-   "ryumakojima/kuchipaku-mouth",
-   "ryumakojima/kuchipaku-talk0",
-   "ryumakojima/kuchipaku-hoku0",
-   "ryumakojima/kuchipaku-hoku1"
-  ]
- }
+ "bigweb4": null
 }

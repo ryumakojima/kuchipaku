@@ -1,0 +1,64 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[2分] 口元の枠 496 枚 a=0.590 b=[0.43577096 0.00138402] c=[-0.09892391 -0.02280667] ずれ（枠の半分に対する%）: 大きさ 4 横 2 縦 4
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[2027-01-02 11:01:14,592] [WARNING] [real_accelerator.py:213:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_avhubert.py
+- configuration_resnet.py
+- decoder.py
+- modeling_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[2分] {'encoder_layers': 24, 'encoder_embed_dim': 1024, 'encoder_attention_heads': 16, 'modality_fuse': 'concat', 'decoder_embed_dim': 1024, 'decoder_layers': 9, 'decoder_attention_heads': 8, 'decoder_learned_pos': False, 'max_target_positions': 2048, 'share_decoder_input_output_embed': True, 'do_sta
+[2分] /kaggle/input/notebooks/ryumakojima/kuchipaku-big/big.pt 壊れた重み []
+[6分] 元のモデルで読んだ
+/kaggle/src/script.py:71: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting 
+  p = f"{out}/{name}_f32.onnx"; torch.onnx.export(net, args, p, input_names=i, output_names=o, dynamic_axes=dyn, opset_version=17, dynamo=False)
+[7分] 書き出した（4ビット） encoder
+[7分] 書き出した（4ビット） decoder
+[8分] 普段の話 60文: 元のモデル 86.3% / ブラウザ用 87.2% / 同じ答え 18
+   感じますね | が始まって | が始まって
+   からこうその前にやっぱり人間であること | のをちょっと前にやっていきたいと | のところをちょっとまとめていきたいと
+   まだまだっていう選手でももちろんすごい | 目が見えていない自由なんですねもっとすごく | 目が見えていない非常に少ないですもうもっとすごく
+   他の人からの評価っていうのはもちろんその | の産業紹介というのはもちろんの | の産業障害というのがもちろんの
+   じゃないっていうのが本当に深いところか | って自分は本当に揺らいところ | って自分が本当に揺らいところ
+[9分] 会見など 60文: 元のモデル 65.0% / ブラウザ用 65.9% / 同じ答え 29
+   今回の事項人類にとっての新たな教訓と受け | 国際の事情人類尊重新たな競争調査を | 国際法上人類尊重新たな条約を作って
+   被爆に据えというのは親の体を通して原爆放 | の地点というのはそのタイプの穴を通して原爆放射 | の地点というのはそのギャップの穴を通して原爆放射
+   日本大震災のために被災地での雇用の確保 | の方々の御見解をお聞かせください | の方々の御見解をお聞かせください
+   禁されます | にされます | にされます
+   しい恋愛を与えられるために | を踏まえたこれらに沿う新聞の予約と思われる | を踏まえたこの感触シープレイアウトシップと思えば約
+[9分] かかった時間（映像1秒あたり） {'visual': '0.14秒', 'encoder': '0.16秒', 'decoder': '0.07秒'}
+[9分] 大きさ {'tokens': '0MB', 'visual': '45MB', 'encoder': '226MB', 'decoder': '95MB'}
+[9分] 全部おわり
+Exception ignored in: <function FaceLandmarker.__del__ at 0x784a3a233c40>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/dist-packages/mediapipe/tasks/python/vision/face_landmarker.py", line 3369, in __del__
+  File "/usr/local/lib/python3.13/dist-packages/mediapipe/tasks/python/vision/face_landmarker.py", line 3346, in close
+  File "/usr/local/lib/python3.13/dist-packages/mediapipe/tasks/python/core/async_result_dispatcher.py", line 283, in close
+AttributeError: 'NoneType' object has no attribute 'SHUTTING_DOWN'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
