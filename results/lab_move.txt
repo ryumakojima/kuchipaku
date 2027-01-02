@@ -13,3 +13,4 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7f67a401c6d0, name=CpuAccelerator
 [4分] 動きの見本 99 / 顔 198
 [4分]   そのまま 3 個 7コマ/秒
+[17分]   そのまま 51 個 8コマ/秒
