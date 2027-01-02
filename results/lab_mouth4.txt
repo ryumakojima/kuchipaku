@@ -14,7 +14,12 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-{"stream_name":"stdout","time":113.829348824,"data":"[2分] 口�
-{"stream_name":"stdout","time":475.552813608,"data":"[8分] 口�
-{"stream_name":"stdout","time":827.870044284,"data":"[14分] 口�
-{"stream_name":"stdout","time":1190.457607415,"data":"[20分] 口�
+[2分] 口元 0 / 1699 使える 1
+[8分] 口元 300 / 1699 使える 301
+[14分] 口元 600 / 1699 使える 601
+[20分] 口元 900 / 1699 使える 901
+[26分] 口元 1200 / 1699 使える 1201
+[33分] 口元 1500 / 1699 使える 1501
+[37分] 全部おわり 1699 個 {'talk': '184分', 'press': '0分'}
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text

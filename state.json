@@ -203,31 +203,10 @@
  "hear22": null,
  "hear23": null,
  "choose3": null,
- "mouth4": {
-  "name": "mouth",
-  "run": true,
-  "after": [
-   "hoku0",
-   "hoku1",
-   "hoku2",
-   "hoku3",
-   "hear20",
-   "hear21",
-   "hear22",
-   "hear23",
-   "choose3"
-  ],
-  "from": [
-   "ryumakojima/kuchipaku-hoku0",
-   "ryumakojima/kuchipaku-hoku1",
-   "ryumakojima/kuchipaku-hoku2",
-   "ryumakojima/kuchipaku-hoku3",
-   "ryumakojima/kuchipaku-choose3"
-  ]
- },
+ "mouth4": null,
  "big": {
   "name": "big",
-  "run": false,
+  "run": true,
   "gpu": true,
   "after": [
    "mouth",
