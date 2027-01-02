@@ -18,7 +18,16 @@
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.6 KuchiMaru,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) 20px 0}
+header{border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
+header>div,footer>div{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:520px;margin:0 auto;padding:0 20px}
+nav{display:flex;gap:18px}
+nav a{display:flex;align-items:center;min-height:48px;color:var(--blue);font-size:15px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.4;padding-bottom:env(safe-area-inset-bottom)}
+footer>div{min-height:38px}
+footer span{white-space:nowrap}
+footer a{color:inherit;text-decoration:none;white-space:nowrap}
+footer a:hover{text-decoration:underline;text-underline-offset:3px}
 h1{margin:0;font:400 28px/1.2 Engraved,KuchiMaru,sans-serif;letter-spacing:-.045em}
 h1 a{display:flex;align-items:center;min-height:48px;color:inherit;text-decoration:none}
 #open,#forget{border:0;background:none;color:var(--blue);font:inherit;font-size:15px;padding:8px 0;min-height:48px;cursor:pointer}
@@ -32,7 +41,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;font-size:18px;l
 #shut{min-height:50px;border:0;border-radius:10px;background:var(--blue);color:var(--on-blue);font:inherit;font-weight:500;cursor:pointer}
 textarea{flex:1;min-height:90px;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;font-size:26px;line-height:1.55;padding:10px 20px}
 textarea::placeholder{color:var(--muted);opacity:.8}
-#tray{background:var(--card);border-radius:14px 14px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#tray{background:var(--card);border-radius:14px 14px 0 0;padding:0 14px 14px;display:grid;gap:12px}
 #cands{display:flex;gap:8px;min-height:60px;margin:0 -14px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
 #cands:empty{min-height:14px;padding:0}
 #cands button{flex:none;border:0;border-radius:10px;background:var(--key);color:inherit;font:inherit;padding:0 16px;min-height:48px;white-space:nowrap;cursor:pointer}
@@ -61,8 +70,8 @@ dialog textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-1px}
 </style>
 </head>
 <body>
+<header><div><h1><a href="https://ryumakojima.com/sushipack/?lang=ja">Sushipack</a></h1><nav><a href="https://ryumakojima.com/sushipack/?lang=ja">紹介</a><button id="open">よく使う文</button></nav></div></header>
 <main>
-  <header><h1><a href="https://ryumakojima.com/sushipack/?lang=ja">Sushipack</a></h1><button id="open">よく使う文</button></header>
   <textarea id="out" aria-label="入力した文" placeholder="声を出さずに口を動かすと、ここに文字が出ます"></textarea>
   <div id="tray">
     <div id="cands" aria-label="ほかの候補"></div>
@@ -70,6 +79,7 @@ dialog textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-1px}
     <div class="keys"><button id="del">消す</button><button data-k="、">、</button><button data-k="。">。</button><button data-k="？">？</button><button id="copy">コピー</button></div>
   </div>
 </main>
+<footer><div><span>約20時間分の動画を学習済み</span><a href="https://ryumakojima.com">© Ryuma Kojima</a></div></footer>
 <dialog id="words" aria-labelledby="wt">
   <h2 id="wt">よく使う文</h2>
   <p>ここにある文は、認識されやすくなります。1行に1つ。コピーした文は自動で入り、そのときの口の動きも覚えて、使うほど認識されやすくなります。覚えたものは、この端末の中だけに残ります。</p>
