@@ -158,7 +158,7 @@ def main():
     def test(name):
         m.eval(); r = {g: [(z["text"], read(z)) for z in x] for g, x in G.items()}
         say(f"== {name}", {g: f"間違い {100 * sum(min(cer(a, b), 9 * len(a)) for a, b in q) / max(1, sum(len(a) for a, _ in q)):.1f}% / 決まり文句 正解{100 * sum(bool(STOCK.search(a)) for a, _ in q) / max(1, len(q)):.0f}% 読み{100 * sum(bool(STOCK.search(b)) for _, b in q) / max(1, len(q)):.0f}%" for g, q in r.items()}); return r
-    again = [f for f in (f"{OUT}/big.pt", os.environ.get("RESUME", "")) if f and os.path.exists(f)]      # 途中で切れたら、一番よかった所から続ける
+    again = [f for f in (f"{OUT}/big.pt", os.environ.get("RESUME", ""), *glob.glob(f"{INPUT}/**/big.pt", recursive=True)) if f and os.path.exists(f)]      # 途中で切れたら、一番よかった所から続ける
     if again: m.load_state_dict({a: q.float() for a, q in torch.load(again[0], weights_only=True).items()}); say("前回の続きから")
     def through(b):
         V, M, _ = batch(b, False)
