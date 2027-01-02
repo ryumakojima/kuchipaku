@@ -14,3 +14,7 @@
 
 - 学習が1回終わるたびに `export.py` がモデルをブラウザ用に変換し、`web.yml` がGitHub Pagesに載せる
 - `web/lib/` は onnxruntime-web 1.31.1 と、顔の位置を取る BlazeFace（MediaPipe）
+
+### 大型モデル
+
+ページの下で「大型」を選ぶと使える。[AVista large](https://huggingface.co/enactic/avista-large)（Enactic、Apache-2.0）を、口の映像だけで読めるように日本語の動画 約24時間で学習し直したもの。研究用・非商用。`colab/big.py` で学習し、`colab/bigweb.py` でブラウザ用に変換する。

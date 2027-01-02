@@ -1,19 +1,22 @@
 // 口の映像（96×96、25fps）→ 日本語。すべてこの端末の中で計算する
-const LAYERS = 12, HEADS = 12, DIM = 64, SIZE = 96 * 96 * 3, BATCH = 8;
+const BIG = new URLSearchParams(self.location.search).get("m") === "big", AT = BIG ? "b/" : "m/", KEEP = BIG ? "sushipack-big-" : "kuchipaku-";      // 大型モデルは b/、標準は m/
+let LAYERS = 12, HEADS = 12, DIM = 64, FEAT = 512, LONG = 85;
+const SIZE = BIG ? 88 * 88 : 96 * 96 * 3, BATCH = 8;
 let count = 0, ort, S = {}, meta, tokens, ban, gpu = false, keepUsual = null;
 const post = (type, x = {}) => postMessage({ type, ...x });
 
 async function load() {
-  const m = await fetch("m/meta.json", { cache: "no-cache" }).catch(() => null);
+  const m = await fetch(AT + "meta.json", { cache: "no-cache" }).catch(() => null);
   if (!m || !m.ok) return post("nomodel");
   meta = await m.json();
-  const cache = self.caches ? await caches.open("kuchipaku-" + meta.version).catch(() => null) : null;
-  if (cache) for (const k of await caches.keys()) if (k.startsWith("kuchipaku-") && !k.endsWith(meta.version)) caches.delete(k);
+  if (BIG) { [LAYERS, , , HEADS, , DIM] = meta.shape; FEAT = meta.feat; LONG = 150; }
+  const cache = self.caches ? await caches.open(KEEP + meta.version).catch(() => null) : null;
+  if (cache) for (const k of await caches.keys()) if (k.startsWith(KEEP) && !k.endsWith(meta.version)) caches.delete(k);
   const total = Object.values(meta.files).reduce((a, f) => a + f.bytes, 0); let got = 0;
   const read = async name => {
     const f = meta.files[name], out = new Uint8Array(f.bytes); let at = 0;
     for (const p of f.parts) {
-      const url = `m/${p}?v=${meta.version}`;
+      const url = `${AT}${p}?v=${meta.version}`;
       let r = cache && await cache.match(url), fresh = !r;
       if (fresh) { r = await fetch(url); if (!r.ok) throw new Error(`${p}: ${r.status}`); }
       const from = at, rd = r.body.getReader();
@@ -23,10 +26,11 @@ async function load() {
     return out;
   };
   tokens = JSON.parse(new TextDecoder().decode(await read("tokens"))).map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0)));
-  ban = new Uint8Array(51865).fill(1); ban[meta.eot] = 0;        // 日本語の文に出ない文字（ハングルなど）は選ばない
+  ban = new Uint8Array(meta.vocab || 51865).fill(1); ban[meta.eot] = 0;        // 日本語の文に出ない文字（ハングルなど）は選ばない
   tokens.forEach((b, i) => {
     const t = new TextDecoder().decode(b).replace(/\uFFFD/g, "");
-    ban[i] = !/^[\u3040-\u30ff\u4e00-\u9fff々〆a-zA-Z0-9 ]*$/.test(t) || b.some(c => c >= 0xc0 && (c < 0xe3 || c > 0xe9)) ? 1 : 0;
+    if (i === meta.eot) return;
+    ban[i] = !t && BIG || !/^[\u3040-\u30ff\u4e00-\u9fff々〆a-zA-Z0-9 ]*$/.test(t) || b.some(c => c >= 0xc0 && (c < 0xe3 || c > 0xe9)) ? 1 : 0;
   });
   gpu = !!(self.navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null));
   ort = await import(gpu ? "./lib/ort.webgpu.min.mjs" : "./lib/ort.wasm.min.mjs");
@@ -46,12 +50,12 @@ async function load() {
   await store(read).catch(e => console.warn(e));
   if (keepUsual && keepUsual.version === meta.version) for (const [k, v] of keepUsual.map) usual.has(k) || usual.set(k, v);
   if (chars) gather();
-  await said("readonly", s => s.getAll()).then(a => { samples = a; post("known", { n: a.length }); setTimeout(recall, 800); }).catch(e => console.warn(e));
-  post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing });
+  if (!BIG) await said("readonly", s => s.getAll()).then(a => { samples = a; post("known", { n: a.length }); setTimeout(recall, 800); }).catch(e => console.warn(e));
+  post("ready", { gpu, threads: ort.env.wasm.numThreads, framing: meta.framing, frame: meta.frame });
 }
 const testFrames = () => Float32Array.from({ length: BATCH * 5 * SIZE }, (_, i) => (i * 37 % 256) / 255);
 async function see(x, n) {
-  const r = await S.visual.run({ frames: new ort.Tensor("float32", x, [n, 15, 96, 96]) });
+  const r = await S.visual.run({ frames: new ort.Tensor("float32", x, BIG ? [n, 5, 88, 88] : [n, 15, 96, 96]) });
   return r.feats.data.slice();
 }
 
@@ -65,18 +69,19 @@ async function pump(j, end) {
     for (let b = 0; b < c; b++) for (let k = 0; k < 5; k++) x.set(j.frames[j.done + b + k - 2] || zero, (b * 5 + k) * SIZE);
     for (let b = 0; b < c; b++) j.move.push(motion(j.frames[j.done + b - 1], j.frames[j.done + b]));
     const f = await see(x, BATCH);
-    j.feats.push(f.subarray(0, c * 512)); j.done += c;
+    j.feats.push(f.subarray(0, c * FEAT)); j.done += c;
     for (let i = 0; i < j.done - 2; i++) j.frames[i] = null;
     if (end) post("progress", { done: j.done, total: n });
   }
 }
 function motion(a, b) {                       // 口のあたりの動きの大きさ
   if (!a || !b) return 0; let s = 0;
+  if (BIG) { for (let y = 20; y < 78; y += 2) for (let x = 16; x < 72; x += 2) s += Math.abs(a[y * 88 + x] - b[y * 88 + x]); return s; }
   for (let y = 30; y < 74; y += 2) for (let x = 24; x < 72; x += 2) s += Math.abs(a[(y * 96 + x) * 3 + 1] - b[(y * 96 + x) * 3 + 1]);
   return s;
 }
 const RULE = { a: .85, min: 10 };              // よく使う文の選び方。a = 出やすさを引く強さ、min = これより合えば先頭に出す
-const LONG = 85, MIN = 30;                     // モデルが一度に読めるのは20文字くらいまで。長いときは口が止まったところで区切る
+const MIN = 30;                     // モデルが一度に読めるのは20文字くらいまで。長いときは口が止まったところで区切る
 function pieces(move) {
   const n = move.length, v = move.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += move[Math.min(n - 1, Math.max(0, i + k))]; return s; });
   const out = []; let a = 0;
@@ -89,12 +94,12 @@ function pieces(move) {
 }
 async function finish(j) {
   await pump(j, true); if (j.dead) return;
-  const f = new Float32Array(j.done * 512); let at = 0;
+  const f = new Float32Array(j.done * FEAT); let at = 0;
   for (const p of j.feats) { f.set(p, at); at += p.length; }
   const cuts = j.whole ? [[0, j.done]] : pieces(j.move), got = [];
   for (const [a, b] of cuts) {
     const u = Math.max(0, a - 2), w = Math.min(j.done, b + 2);
-    const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f.slice(u * 512, w * 512), [1, w - u, 512]) })).cross;
+    const cross = (await S.encoder.run({ feats: new ort.Tensor("float32", f.slice(u * FEAT, w * FEAT), [1, w - u, FEAT]) })).cross;
     const g = await beam(cross, j.beam || 5, j.max || 20 + Math.ceil((w - u) / 25 * 20)); got.push(g);
     if (j.dead) return;
     post("part", { text: got.map(g => g.texts[0] || "").join("") });                    // 先に自由に読んだ文を出しておき、そのあと一覧と比べる
@@ -108,7 +113,7 @@ async function finish(j) {
   const top = got.map(g => g.texts[0] || ""), texts = [top.join("")];      // ほかの候補は、1か所だけ入れかえたもの
   for (let k = 1; k < 7 && texts.length < 7; k++) for (let i = got.length - 1; i >= 0 && texts.length < 7; i--) if (got[i].texts[k]) { const t = top.map((x, q) => q === i ? got[i].texts[k] : x).join(""); if (!texts.includes(t)) texts.push(t); }
   j.over = true; setTimeout(weigh, 500); setTimeout(recall, 600);
-  if (cuts.length === 1) { const [a, b] = cuts[0]; recent.set(j.id, f.slice(Math.max(0, a - 2) * 512, Math.min(j.done, b + 2) * 512)); if (recent.size > 20) recent.delete(recent.keys().next().value); }
+  if (cuts.length === 1 && !BIG) { const [a, b] = cuts[0]; recent.set(j.id, f.slice(Math.max(0, a - 2) * 512, Math.min(j.done, b + 2) * 512)); if (recent.size > 20) recent.delete(recent.keys().next().value); }
   post("result", { id: cuts.length === 1 ? j.id : null, texts: texts.filter(Boolean), ids: got.flatMap(g => g.ids), cuts, feats: j.debug ? f : null, near: j.debug ? got.map(g => ({ raw: g.raw, near: g.near })) : null, ms: performance.now() - j.t0 });
 }
 const empty = () => new ort.Tensor("float32", new Float32Array(0), [LAYERS, 2, 1, HEADS, 0, DIM]);
@@ -161,7 +166,7 @@ async function store(read) {                   // はじめから入っている
 function gather() {
   const seen = new Set(); list = [...mine, ...stock].filter(p => !seen.has(p.key) && seen.add(p.key));
   const known = list.filter(p => usual.has(p.key)); each = known.length ? known.reduce((a, p) => a + usual.get(p.key).at(-1), 0) / known.reduce((a, p) => a + p.size, 0) : 0;
-  tree = list.length ? grow(list) : null; if (S.decoder) weigh();
+  tree = list.length && !BIG ? grow(list) : null;                  // 大型モデルは、自由に読むだけ if (S.decoder) weigh();
 }
 function grow(items) {                         // 文の一覧 → 同じ書き出しをまとめた木。u = そこまでの出やすさ、g = その先にある文の段の点
   const root = { kids: new Map() };

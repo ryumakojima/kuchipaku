@@ -28,7 +28,12 @@ jobs:
             kaggle kernels output "${{ github.repository_owner }}/kuchipaku-web" -p web --file-pattern '(^|/)m/.*'
             test -f web/m/meta.json
           fi
-          du -sh web
+          if [ -f web/big.txt ]; then            # 大型モデル（colab/bigweb.py が作ったもの）
+            pip install -q kaggle==2.2.6
+            kaggle kernels output "${{ github.repository_owner }}/$(cat web/big.txt)" -p web --file-pattern '(^|/)b/.*'
+            test -f web/b/meta.json
+          fi
+          du -sh web web/m web/b || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -25,7 +25,7 @@ nav a{display:flex;align-items:center;min-height:48px;color:var(--blue);font-siz
 nav a:hover{text-decoration:underline;text-underline-offset:4px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.4;padding-bottom:env(safe-area-inset-bottom)}
 footer>div{min-height:38px}
-footer span{white-space:nowrap}
+footer select{min-width:0;max-width:64%;min-height:38px;margin-left:-4px;border:0;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
 footer a{color:inherit;text-decoration:none;white-space:nowrap}
 footer a:hover{text-decoration:underline;text-underline-offset:3px}
 h1{margin:0;font:400 28px/1.2 Engraved,KuchiMaru,sans-serif;letter-spacing:-.045em}
@@ -79,7 +79,7 @@ dialog textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-1px}
     <div class="keys"><button id="del">消す</button><button data-k="、">、</button><button data-k="。">。</button><button data-k="？">？</button><button id="copy">コピー</button></div>
   </div>
 </main>
-<footer><div><span>約20時間分の動画を学習済み</span><a href="https://ryumakojima.com">© Ryuma Kojima</a></div></footer>
+<footer><div><select id="model" aria-label="読み取りに使うモデル"><option value="std">標準（約20時間分を学習済み）</option><option value="big">大型（約24時間分を学習済み）</option></select><a href="https://ryumakojima.com">© Ryuma Kojima</a></div></footer>
 <dialog id="words" aria-labelledby="wt">
   <h2 id="wt">よく使う文</h2>
   <p>ここにある文は、認識されやすくなります。1行に1つ。コピーした文は自動で入り、そのときの口の動きも覚えて、使うほど認識されやすくなります。覚えたものは、この端末の中だけに残ります。</p>
@@ -98,11 +98,17 @@ if (navigator.serviceWorker && !crossOriginIsolated) {              // 初回だ
   if (once && !Q.has("nosw")) { location.reload(); await new Promise(() => {}); }
 }
 
+// ---- どちらのモデルで読むか ----
+const BIG = (Q.get("m") || (() => { try { return localStorage.model; } catch {} })()) === "big";
+$("open").hidden = BIG;                                           // 大型モデルは、よく使う文をまだ使わない
+$("model").value = BIG ? "big" : "std";
+$("model").onchange = e => { try { localStorage.model = e.target.value; } catch {} const u = new URL(location); u.searchParams.delete("m"); location.replace(u); };
+
 // ---- AI ----
-const ai = new Worker("worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0;       // 切り抜く範囲。学習時の構図に合わせる
+const ai = new Worker(BIG ? "worker.js?m=big" : "worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0, frame = null;       // 切り抜く範囲。学習時の構図に合わせる
 ai.onmessage = ({ data: m }) => ({
   load() { got = m.got / m.total; idle(); },
-  ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } idle(); },
+  ready() { ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } frame = m.frame; idle(); },
   nomodel() { noModel = true; idle(); },
   progress() { bar(m.done / m.total); },
   part() { state("read", m.text); },
@@ -112,8 +118,9 @@ ai.onmessage = ({ data: m }) => ({
   error() { console.error(m.message); rec = null; bar(0); state("err", ready ? "AIが止まりました" : "AIを読み込めませんでした", "ページを開き直してください"); },
 })[m.type]();
 
-fetch("m/meta.json", { method: "HEAD", cache: "no-cache" }).then(r => r.ok, () => false).then(ok => {
-  if (st === "off") state("off", "口を映す", ok ? "初回のみ、モデルデータ（約400MB）を読み込みます" : "AIは学習中。いまはカメラの映り方だけ試せます");
+fetch(BIG ? "b/meta.json" : "m/meta.json", { cache: "no-cache" }).then(r => r.ok && r.json(), () => null).then(m => {
+  const mb = m && Math.round(Object.values(m.files).reduce((a, f) => a + f.bytes, 0) / 1e7) * 10;
+  if (st === "off") state("off", "口を映す", m ? `初回のみ、モデルデータ（約${mb}MB）を読み込みます` : "AIは学習中。いまはカメラの映り方だけ試せます");
 });
 
 // ---- 画面 ----
@@ -198,7 +205,7 @@ function grab(t) {
     busy = true; const k = Math.max(W, H) / 128;
     sc.fillStyle = "#000"; sc.fillRect(0, 0, 128, 128); sc.drawImage(cam, (128 - W / k) / 2, (128 - H / k) / 2, W / k, H / k);
     detect(W, H).then(d => {
-      if (d) { box = d; lost = 0; if (rec) rec.dets.push({ t, ...d }); } else lost++;
+      if (d) { box = d; lost = 0; if (rec) rec.dets.push(frame ? { t, x: d.mx + frame[1] * (d.x - d.mx), y: d.my + frame[2] * d.s + frame[3] * (d.y - d.my), s: frame[0] * d.s } : { t, ...d }); } else lost++;
       const s = !!box && lost < 8; if (s !== seen) { seen = s; idle(); }
     }).finally(() => { busy = false; });
   }
@@ -239,11 +246,21 @@ function flush(end) {
   if (send.length) { if (DEBUG) (window.crops ||= []).push(...send); ai.postMessage({ type: "frames", frames: send }); }
 }
 function cut(f, x, y, s) {
+  if (BIG) return lips(f, x, y, s);
   const o = new Float32Array(96 * 96 * 3), k = CROP / (2 * f.r), half = half0 * s, st = 2 * half / 96, X0 = (x - half - f.x + f.r) * k, Y0 = (y + down0 * s - half - f.y + f.r) * k, d = st * k, p = f.px;
   for (let j = 0, q = 0; j < 96; j++) for (let i = 0; i < 96; i++, q += 3) for (let u = 0; u < 4; u++) {
     const a = Math.min(CROP - 1.001, Math.max(0, X0 + (i + .25 + .5 * (u & 1)) * d - .5)), b = Math.min(CROP - 1.001, Math.max(0, Y0 + (j + .25 + .5 * (u >> 1)) * d - .5));
     const ia = a | 0, ib = b | 0, fa = a - ia, fb = b - ib, z = (ib * CROP + ia) * 4;
     for (let c = 0; c < 3; c++) o[q + c] += (p[z + c] * (1 - fa) * (1 - fb) + p[z + 4 + c] * fa * (1 - fb) + p[z + CROP * 4 + c] * (1 - fa) * fb + p[z + CROP * 4 + 4 + c] * fa * fb) / 1020;
+  }
+  return o;
+}
+function lips(f, x, y, s) {                                          // 大型モデル用。口元だけの、88×88の白黒
+  const o = new Float32Array(88 * 88), k = CROP / (2 * f.r), d = 2 * s * k / 88, X0 = (x - s - f.x + f.r) * k, Y0 = (y - s - f.y + f.r) * k, p = f.px;
+  for (let j = 0, q = 0; j < 88; j++) for (let i = 0; i < 88; i++, q++) {
+    const a = Math.min(CROP - 1.001, Math.max(0, X0 + (i + .5) * d - .5)), b = Math.min(CROP - 1.001, Math.max(0, Y0 + (j + .5) * d - .5)), ia = a | 0, ib = b | 0, fa = a - ia, fb = b - ib, z = (ib * CROP + ia) * 4;
+    const g = z => .299 * p[z] + .587 * p[z + 1] + .114 * p[z + 2];
+    o[q] = ((g(z) * (1 - fa) * (1 - fb) + g(z + 4) * fa * (1 - fb) + g(z + CROP * 4) * (1 - fa) * fb + g(z + CROP * 4 + 4) * fa * fb) / 255 - .421) / .165;
   }
   return o;
 }
