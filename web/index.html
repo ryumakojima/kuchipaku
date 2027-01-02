@@ -199,7 +199,9 @@ async function detect(W, H) {
   return { x: (bx - ox) * k, y: (by - oy - .116 * bw) * k, s: .561 * bw * k, mx: (mx - ox) * k, my: (my - oy) * k };
 }
 let box = null, seen = false, busy = false, count = 0, lost = 0, soft = null;
-function grab(t) {
+let fed = 0;                                                       // 最後にカメラの絵を受け取った時刻
+function grab() {
+  const t = fed = performance.now() / 1000;                        // 映像の時刻は、進まないスマホがあるので使わない
   const W = cam.videoWidth, H = cam.videoHeight; if (!W) return;
   if (!busy && count++ % 2 === 0) {
     busy = true; const k = Math.max(W, H) / 128;
@@ -224,7 +226,7 @@ function grab(t) {
 let rec = null;
 function add(f) {
   const p = rec.prev; if (!p) { rec.t0 = f.t; rec.prev = f; return; }
-  const mid = (p.t + f.t) / 2;
+  const mid = (p.t + f.t) / 2; rec.n++;
   while (rec.t0 + rec.q.length / FPS < mid) rec.q.push({ ...p, t: rec.t0 + rec.q.length / FPS });
   rec.prev = f; bar(Math.min(1, (f.t - rec.t0) / MAX)); flush(false);
   if (f.t - rec.t0 >= MAX) stop();
@@ -264,11 +266,13 @@ function lips(f, x, y, s) {                                          // 大型�
   }
   return o;
 }
-function start() { rec = { dets: [], q: [], raw: [], sent: 0, prev: null, t0: 0 }; clear(); if (DEBUG) window.crops = []; ai.postMessage({ type: "start", opt: DEBUG ? { debug: true, max: +Q.get("max") || 60 } : {} }); state("rec", "口パク中。終わったら押す"); }
+function start() { rec = { dets: [], q: [], raw: [], sent: 0, prev: null, t0: 0, n: 0, at: performance.now() }; clear(); if (DEBUG) window.crops = []; ai.postMessage({ type: "start", opt: DEBUG ? { debug: true, max: +Q.get("max") || 60 } : {} }); state("rec", "口パク中。終わったら押す"); }
 function stop() {
-  if (!rec) return; const r = rec, p = r.prev; if (p) r.q.push({ ...p, t: r.t0 + r.q.length / FPS });
+  if (!rec || performance.now() - rec.at < 250) return;            // 1回の押しが2回ぶんに数えられても、止めない
+  const r = rec, p = r.prev; if (p) r.q.push({ ...p, t: r.t0 + r.q.length / FPS });
   flush(true); rec = null; bar(0);
-  if (r.sent < 10) { ai.postMessage({ type: "cancel" }); state("on", r.dets.length ? "短すぎました。押してから口を動かしてください" : "顔が見えませんでした"); return; }
+  if (r.sent < 10) { ai.postMessage({ type: "cancel" }); state("on", r.dets.length ? "短すぎました。押してから口を動かしてください" : "顔が見えませんでした", `${((performance.now() - r.at) / 1000).toFixed(1)}秒・カメラ${r.n}枚・顔${r.dets.length}回`); return; }
+  if (r.n < 4 * r.q.length / FPS) { ai.postMessage({ type: "cancel" }); return state("on", "カメラが追いつきませんでした。もう一度お試しください", `${(r.q.length / FPS).toFixed(1)}秒・カメラ${r.n}枚`); }
   state("read", "読んでいます"); ai.postMessage({ type: "stop" });
 }
 
@@ -279,8 +283,9 @@ async function open() {
   try { cam.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); await cam.play(); }
   catch (e) { return state("off", "カメラが使えません", "ブラウザの設定でこのサイトのカメラを許可して、もう一度押してください"); }
   st = "on"; idle(); ai.postMessage({ type: "load" });
-  const loop = (_, m) => { try { grab(m.mediaTime); } finally { cam.requestVideoFrameCallback(loop); } };
-  if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(loop); else setInterval(() => grab(performance.now() / 1000), 1000 / 30);
+  const loop = () => { try { grab(); } finally { cam.requestVideoFrameCallback(loop); } };
+  if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(loop);
+  setInterval(() => { if (performance.now() / 1000 - fed > (cam.requestVideoFrameCallback ? .15 : .02)) grab(); }, 1000 / 30);      // 絵の知らせが止まっても、自分で取りに行く
 }
 function press() {
   if (st === "off") return open();

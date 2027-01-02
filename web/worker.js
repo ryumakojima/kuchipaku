@@ -268,7 +268,7 @@ onmessage = ({ data: m }) => {
   if (m.type === "learn") run(() => remember(m.pairs).catch(e => console.warn(e)));
   if (m.type === "forget") run(async () => { samples = []; await said("readwrite", s => s.clear()).catch(e => console.warn(e)); post("known", { n: 0 }); });
   if (m.type === "start") { if (job) job.dead = true; job = { frames: [], feats: [], move: [], done: 0, t0: 0, id: ++count, ...m.opt }; }
-  if (m.type === "frames" && job) { const j = job; for (const f of m.frames) j.frames.push(f); if (S.decoder) run(() => pump(j)); }
+  if (m.type === "frames" && job) { const j = job; for (const f of m.frames) j.frames.push(f); if (S.decoder && !BIG) run(() => pump(j)); }      // 大型モデルは重いので、撮り終わってから計算する（撮影中に計算すると、スマホのカメラが止まる）
   if (m.type === "stop" && job) { const j = job; j.t0 = performance.now(); run(() => finish(j)); }
   if (m.type === "cancel" && job) { job.dead = true; job = null; setTimeout(weigh, 500); }
 };
