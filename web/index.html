@@ -103,8 +103,8 @@ const keepIt = { get(k) { try { return localStorage[k]; } catch {} }, set(k, v) 
 const fell = keepIt.get("busy") === "big"; keepIt.set("busy", "");      // 大型モデルの計算中にページが落ちた（メモリ不足）なら、標準に戻す
 if (fell) { keepIt.set("model", ""); const u = new URL(location); u.searchParams.delete("m"); history.replaceState(null, "", u); }
 const BIG = !fell && (Q.get("m") || keepIt.get("model")) === "big";
-const busy = on => { if (BIG) keepIt.set("busy", on ? "big" : ""); };
-addEventListener("pagehide", () => busy(false));
+const mark = on => { if (BIG) keepIt.set("busy", on ? "big" : ""); };
+addEventListener("pagehide", () => mark(false));
 $("open").hidden = BIG;                                           // 大型モデルは、よく使う文をまだ使わない
 $("model").value = BIG ? "big" : "std";
 $("model").onchange = e => { try { localStorage.model = e.target.value; } catch {} const u = new URL(location); u.searchParams.delete("m"); location.replace(u); };
@@ -113,14 +113,14 @@ $("model").onchange = e => { try { localStorage.model = e.target.value; } catch 
 const ai = new Worker(BIG ? "worker.js?m=big" : "worker.js", { type: "module" }); let ready = false, noModel = false, got = 0, half0 = 1.05, down0 = 0, frame = null;       // 切り抜く範囲。学習時の構図に合わせる
 ai.onmessage = ({ data: m }) => ({
   load() { got = m.got / m.total; idle(); },
-  ready() { busy(false); ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } frame = m.frame; idle(); },
+  ready() { mark(false); ready = true; if (m.framing === "tight") { half0 = .84; down0 = .4; } frame = m.frame; idle(); },
   nomodel() { noModel = true; idle(); },
   progress() { bar(m.done / m.total); },
   part() { state("read", m.text); },
-  result() { busy(false); window.last = m; show(m.texts); if (m.id && m.texts.length) spoken.push({ id: m.id, text: m.texts[0] }); },
+  result() { mark(false); window.last = m; show(m.texts); if (m.id && m.texts.length) spoken.push({ id: m.id, text: m.texts[0] }); },
   known() { $("forget").hidden = !m.n; $("forget").textContent = `覚えた口の動きを消す（${m.n}回ぶん）`; },
   usual() { try { localStorage.usual = JSON.stringify(m); } catch {} },
-  error() { busy(false); console.error(m.message); rec = null; bar(0); state("err", ready ? "AIが止まりました" : "AIを読み込めませんでした", "ページを開き直してください"); },
+  error() { mark(false); console.error(m.message); rec = null; bar(0); state("err", ready ? "AIが止まりました" : "AIを読み込めませんでした", "ページを開き直してください"); },
 })[m.type]();
 
 fetch(BIG ? "b/meta.json" : "m/meta.json", { cache: "no-cache" }).then(r => r.ok && r.json(), () => null).then(m => {
@@ -281,7 +281,7 @@ function stop() {
   flush(true); rec = null; bar(0);
   if (r.sent < 10) { ai.postMessage({ type: "cancel" }); state("on", r.dets.length ? "短すぎました。押してから口を動かしてください" : "顔が見えませんでした", `${((performance.now() - r.at) / 1000).toFixed(1)}秒・カメラ${r.n}枚・顔${r.dets.length}回`); return; }
   if (r.n < 4 * r.q.length / FPS) { ai.postMessage({ type: "cancel" }); return state("on", "カメラが追いつきませんでした。もう一度お試しください", `${(r.q.length / FPS).toFixed(1)}秒・カメラ${r.n}枚`); }
-  state("read", "読んでいます"); busy(true); ai.postMessage({ type: "stop" });
+  state("read", "読んでいます"); mark(true); ai.postMessage({ type: "stop" });
 }
 
 // ---- 「口」を押す: 1回押して始め、もう1回で終わり。押しっぱなしでもよい ----
@@ -290,7 +290,7 @@ async function open() {
   state("wait", "カメラを準備しています");
   try { cam.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); await cam.play(); }
   catch (e) { return state("off", "カメラが使えません", "ブラウザの設定でこのサイトのカメラを許可して、もう一度押してください"); }
-  st = "on"; idle(); busy(true); ai.postMessage({ type: "load" });
+  st = "on"; idle(); mark(true); ai.postMessage({ type: "load" });
   const loop = () => { try { grab(); } finally { cam.requestVideoFrameCallback(loop); } };
   if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(loop);
   setInterval(() => { if (performance.now() / 1000 - fed > (cam.requestVideoFrameCallback ? .15 : .02)) grab(); }, 1000 / 30);      // 絵の知らせが止まっても、自分で取りに行く
