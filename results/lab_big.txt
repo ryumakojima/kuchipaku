@@ -1,0 +1,40 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- processing_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_avhubert.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_resnet.py
+- configuration_resnet.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/enactic/avista-large:
+- modeling_avhubert.py
+- modeling_resnet.py
+- decoder.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[2分] enactic/avista-large 482M cuda Tesla T4 番号 3000 3001 3002 0
+[2分] 学習: 普段の話 561分 / 会見 866分 / 確認 {'普段の話': 150, '会見など': 60}
+[2分] 計算の確認 32: [6.97, 6.75, 4.95, 4.23, 5.52, 4.25, 3.9, 2.6, 1.99, 4.35]
+[2分] 計算の確認 fp16: [nan, nan, nan, nan, nan, nan, nan, nan, nan, nan] 使えない
+{"stream_name":"stdout","time":141.681615261,"data":"[2分] 計算の確認 fp16（目の�
+[2分] 使う細かさ 32
+[3分] == 学習前 {'普段の話': '間違い 103.4% / 決まり文句 正解3% 読み38%', '会見など': '間違い 88.0% / 決まり文句 正解13% 読み32%'}
+[3分] 損失 [5.651, 4.047]
+[4分] 速い読み方での間違い [99.7, 86.4]
+[5分]   1回目 85.25秒/回 損失 7.32
+[6分]   100回目 1.65秒/回 損失 5.54
