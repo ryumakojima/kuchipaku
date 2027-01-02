@@ -238,5 +238,26 @@
    "ryumakojima/kuchipaku-mouth3",
    "ryumakojima/kuchipaku-mouth4"
   ]
+ },
+ "move": {
+  "name": "move",
+  "run": false,
+  "gpu": true,
+  "data": [
+   "ryumakojima/kuchipaku-ctc"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-prep",
+   "ryumakojima/kuchipaku-choose",
+   "ryumakojima/kuchipaku-choose2",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-talk1",
+   "ryumakojima/kuchipaku-talk2",
+   "ryumakojima/kuchipaku-talk3",
+   "ryumakojima/kuchipaku-more0",
+   "ryumakojima/kuchipaku-more1",
+   "ryumakojima/kuchipaku-more2",
+   "ryumakojima/kuchipaku-more3"
+  ]
  }
 }
