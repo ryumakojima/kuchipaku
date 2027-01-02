@@ -205,5 +205,20 @@
  "choose3": null,
  "mouth4": null,
  "big": null,
- "move": null
+ "move": null,
+ "big2": {
+  "name": "big",
+  "run": false,
+  "gpu": true,
+  "data": [
+   "ryumakojima/kuchipaku-zunda"
+  ],
+  "from": [
+   "ryumakojima/kuchipaku-mouth",
+   "ryumakojima/kuchipaku-mouth2",
+   "ryumakojima/kuchipaku-mouth3",
+   "ryumakojima/kuchipaku-mouth4",
+   "ryumakojima/kuchipaku-big"
+  ]
+ }
 }
