@@ -241,7 +241,7 @@
  },
  "move": {
   "name": "move",
-  "run": false,
+  "run": true,
   "gpu": true,
   "data": [
    "ryumakojima/kuchipaku-ctc"
