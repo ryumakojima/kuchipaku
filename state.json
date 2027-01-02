@@ -223,7 +223,7 @@
  },
  "bigweb": {
   "name": "bigweb",
-  "run": false,
+  "run": true,
   "from": [
    "ryumakojima/kuchipaku-big",
    "ryumakojima/kuchipaku-mouth",
