@@ -208,7 +208,7 @@
  "move": null,
  "big2": {
   "name": "big",
-  "run": false,
+  "run": true,
   "gpu": true,
   "data": [
    "ryumakojima/kuchipaku-zunda"
