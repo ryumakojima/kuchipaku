@@ -221,5 +221,16 @@
    "ryumakojima/kuchipaku-big"
   ]
  },
- "bigweb": null
+ "bigweb": null,
+ "bigweb4": {
+  "name": "bigweb",
+  "run": false,
+  "from": [
+   "ryumakojima/kuchipaku-big",
+   "ryumakojima/kuchipaku-mouth",
+   "ryumakojima/kuchipaku-talk0",
+   "ryumakojima/kuchipaku-hoku0",
+   "ryumakojima/kuchipaku-hoku1"
+  ]
+ }
 }

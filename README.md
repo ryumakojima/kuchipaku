@@ -17,4 +17,4 @@
 
 ### 大型モデル
 
-ページの下で「大型」を選ぶと使える。[AVista large](https://huggingface.co/enactic/avista-large)（Enactic、Apache-2.0）を、口の映像だけで読めるように日本語の動画 約24時間で学習し直したもの。研究用・非商用。`colab/big.py` で学習し、`colab/bigweb.py` でブラウザ用に変換する。
+名前は「大トロ 1.0」（もとからあるモデルは「トロ 1.0」）。ページの下で選べる。スマホではメモリが足りずに落ちることがある。[AVista large](https://huggingface.co/enactic/avista-large)（Enactic、Apache-2.0）を、口の映像だけで読めるように日本語の動画 約24時間で学習し直したもの。研究用・非商用。`colab/big.py` で学習し、`colab/bigweb.py` でブラウザ用に変換する。

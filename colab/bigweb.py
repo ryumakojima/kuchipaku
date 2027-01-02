@@ -2,7 +2,7 @@
 入り口は colab/mouth.py と同じ 88×88 の白黒の口元、前後2コマずつ重ねて5枚。ブラウザの顔検出（BlazeFace）から口元の枠を出す係数も、本物の映像で合わせる"""
 import base64, glob, hashlib, json, math, os, random, re, subprocess, sys, tarfile, time
 FILES = __FILES__; SLOT = "__SLOT__"; INPUT = os.environ.get("INPUT", "/kaggle/input"); OUT = os.environ.get("OUT", "/kaggle/working"); W = os.environ.get("WORK", "/tmp/bw"); B = f"{OUT}/b"; T0 = time.time(); say = lambda *a: print(f"[{(time.time() - T0) / 60:.0f}分]", *a, flush=True)
-if __name__ == "__main__" and not os.environ.get("NOSETUP"): subprocess.run(f"{sys.executable} -m pip install -q 'transformers==4.53.3' einops mediapipe python_speech_features librosa deepspeed sentencepiece onnx onnxruntime", shell=True, check=True)
+if __name__ == "__main__" and not os.environ.get("NOSETUP"): subprocess.run(f"{sys.executable} -m pip install -q 'transformers==4.53.3' einops mediapipe python_speech_features librosa deepspeed sentencepiece onnx onnx_ir onnxruntime", shell=True, check=True)
 import torch, torch.nn as nn, torch.nn.functional as F
 HOLD = re.compile("高木 豊|i☆Ris|崇城|Sojo|Harada|matvlive|マイナビ")
 
@@ -70,6 +70,9 @@ def export(m, prompt, out):
         for name, net, args, i, o, dyn in (("visual", V, (torch.rand(8, 5, 88, 88),), ["frames"], ["feats"], {"frames": {0: "T"}, "feats": {0: "T"}}), ("encoder", E, (f,), ["feats"], ["cross"], {"feats": {1: "T"}, "cross": {4: "T"}}), ("decoder", D, (torch.tensor([[prompt, prompt]]), past, cr), ["ids", "past", "cross"], ["logp", "present"], {"ids": {0: "B", 1: "L"}, "past": {2: "B", 4: "P"}, "cross": {4: "T"}, "logp": {0: "B"}, "present": {2: "B", 4: "N"}})):
             p = f"{out}/{name}_f32.onnx"; torch.onnx.export(net, args, p, input_names=i, output_names=o, dynamic_axes=dyn, opset_version=17, dynamo=False)
             if name == "visual": os.replace(p, f"{out}/{name}.onnx"); continue
+            if "4" in SLOT:                                       # 4ビット版。大きさとメモリが半分くらいになる
+                import onnx; from onnxruntime.quantization.matmul_nbits_quantizer import MatMulNBitsQuantizer as N4
+                q = N4(onnx.load(p), block_size=32, is_symmetric=True, accuracy_level=4); q.process(); q.model.save_model_to_file(f"{out}/{name}.onnx"); del q; os.remove(p); say("書き出した（4ビット）", name); continue
             quantize_dynamic(p, f"{out}/{name}.onnx", weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gather"], per_channel=True); os.remove(p); say("書き出した", name)
     return shape, c.encoder_embed_dim
 
