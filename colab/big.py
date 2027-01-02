@@ -71,11 +71,19 @@ def mend(net, run, batches):
     for (_, x), o in zip(bn, old): x.momentum = o; x.eval()
     say("直した", len(batches), "回分", "大きい値", f"{max(float(x.running_var.max()) for _, x in bn):.3g}")
 
+def fit(cs, most=450):
+    """Kaggleのメモリにおさまるように、会見だけのファイルは most 分までにする（確認用は全部残す）"""
+    if any(c["kind"] == "talk" for c in cs): return cs
+    random.shuffle(cs); n, out = 0, []
+    for c in cs:
+        if c.get("held") or n < most * 1500: out.append(c); n += len(c["video"])
+    return out
+
 def main():
     if not os.environ.get("NOSETUP"): subprocess.run(f"{sys.executable} -m pip install -q 'transformers==4.53.3' einops mediapipe python_speech_features librosa deepspeed sentencepiece pykakasi", shell=True, check=True)
     import torch, torch.nn.functional as F
     from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
-    D = [c for f in glob.glob(f"{INPUT}/**/mouth.pt", recursive=True) for c in torch.load(f, weights_only=False)]; dev = "cuda" if torch.cuda.is_available() else "cpu"
+    D = [c for f in glob.glob(f"{INPUT}/**/mouth.pt", recursive=True) for c in fit(torch.load(f, weights_only=False))]; dev = "cuda" if torch.cuda.is_available() else "cpu"
     p = AutoProcessor.from_pretrained(REPO, trust_remote_code=True); m = AutoModelForSpeechSeq2Seq.from_pretrained(REPO, trust_remote_code=True).float().to(dev); tk = p.tokenizer; bos, eos, pad = (tk.convert_tokens_to_ids(x) for x in ("<s>", "</s>", "<pad>")); unk = tk.unk_token_id
     say(REPO, f"{sum(q.numel() for q in m.parameters()) / 1e6:.0f}M", dev, torch.cuda.get_device_name(0) if dev == "cuda" else "", "番号", bos, eos, pad, unk)
     held = [c for c in D if c.get("held") or (c["kind"] == "talk" and HOLD.search(c["who"]))]; H = {id(c) for c in held}; tr = [c for c in D if id(c) not in H]; mins = lambda cs: sum(len(c["video"]) for c in cs) / 1500; rnd = random.Random(0)

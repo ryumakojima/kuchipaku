@@ -131,9 +131,9 @@ def lab(s, key="lab"):
         elif not WAIT.search(out): s[key] = None
         return
     c, out = kaggle("status", name); print(out)
-    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{key if t['name'] in ('talk', 'hear', 'hokucut') or key in ('choose', 'choose2', 'choose3', 'mouth2', 'mouth3', 'mouth4') else t['name']}.txt")
+    if c == 0 and "RUNNING" in out.upper(): return peek(name, 25, f"lab_{key if t['name'] in ('talk', 'hear', 'hokucut') or key in ('choose', 'choose2', 'choose3', 'mouth2', 'mouth3', 'mouth4', 'big2') else t['name']}.txt")
     if c or not re.search("COMPLETE|ERROR|CANCEL", out.upper()): return
-    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{key if t['name'] in ('talk', 'hear', 'hokucut') or key in ('choose', 'choose2', 'choose3', 'mouth2', 'mouth3', 'mouth4') else t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
+    s[key] = None; RESULTS.mkdir(exist_ok=True); (RESULTS / f"lab_{key if t['name'] in ('talk', 'hear', 'hokucut') or key in ('choose', 'choose2', 'choose3', 'mouth2', 'mouth3', 'mouth4', 'big2') else t['name']}.txt").write_text(tidy(kaggle("logs", name)[1])[-60000:] + "\n", encoding="utf-8")
 
 
 def push_extra(s):
@@ -326,7 +326,7 @@ def main():
     if s.get("colab"): colab(s)
     if s.get("takes"): takes(s)
     for key in ("lab", "lab2", "lab3", "v", "w", "p", "q", "talk0", "talk1", "talk2", "talk3", "hear0", "hear1", "hear2", "hear3", "choose", "daily", "mouth",
-                "more0", "more1", "more2", "more3", "hear4", "hear5", "hear6", "hear7", "choose2", "mouth2", "mouth3", "prep", "ia", "hoku", "hoku0", "hoku1", "hoku2", "hoku3", "hear20", "hear21", "hear22", "hear23", "choose3", "mouth4", "move", "big"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
+                "more0", "more1", "more2", "more3", "hear4", "hear5", "hear6", "hear7", "choose2", "mouth2", "mouth3", "prep", "ia", "hoku", "hoku0", "hoku1", "hoku2", "hoku3", "hear20", "hear21", "hear22", "hear23", "choose3", "mouth4", "move", "big", "big2"):      # talk = 会見以外の話し声を切り出す（colab/talk.py）
         if s.get(key): lab(s, key)
     web(s)                             # 次の学習を始める前に、いまのモデルを変換に回す
     if not (s["running"] or s["done"] or s["stopped"] or (s.get("colab") and s.get("extra") != "n")): push(s)
